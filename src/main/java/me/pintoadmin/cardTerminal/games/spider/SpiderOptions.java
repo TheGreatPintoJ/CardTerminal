@@ -122,8 +122,8 @@ public class SpiderOptions extends GameOptions {
                 }
 
                 String seed = map.get("seed").toString();
-                int moves = (int) map.get("moves");
-                long elapsed = (long) map.get("elapsed");
+                int moves = Integer.parseInt(map.get("moves").toString());
+                long elapsed = Long.parseLong(map.get("elapsed").toString());
 
                 Main.drawRectangle(W / 2 + 1, startY + i, W - 3, startY + i + 4);
                 Main.drawText(3 * W / 4, startY + i, map.get("time").toString());
