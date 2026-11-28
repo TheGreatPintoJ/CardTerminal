@@ -122,7 +122,7 @@ public class SolitaireOptions extends GameOptions {
             int i = 0;
             for (Map<String, Object> map : StatsManager.getGames("solitaire").reversed()) {
                 if (startY + i + 4 >= H - 2) {
-                    Main.drawText(3 * W / 4, startY + i, "...");
+                    Main.drawText(3 * W / 4, startY + i, "● ● ●");
                     break;
                 }
 

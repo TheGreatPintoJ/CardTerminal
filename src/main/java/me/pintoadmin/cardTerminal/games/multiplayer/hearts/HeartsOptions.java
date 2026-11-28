@@ -151,7 +151,7 @@ public class HeartsOptions extends GameOptions {
             int i = 1;
             for (Map<String, Object> map : StatsManager.getGames("hearts").reversed()) {
                 if (startY + i + 6 >= H - 2) {
-                    Main.drawText(3 * W / 4, startY + i, "...");
+                    Main.drawText(3 * W / 4, startY + i, "● ● ●");
                     break;
                 }
 
