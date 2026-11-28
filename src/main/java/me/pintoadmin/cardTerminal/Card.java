@@ -212,9 +212,11 @@ public class Card {
 
         // Draw card suit
         char cardSuit = suit.toChar();
+        g.setForegroundColor(suit.isRed() ? TextColor.ANSI.RED : TextColor.ANSI.WHITE);
         g.setCharacter(x + 1, y + 2, cardSuit);
         g.setCharacter(x + 4, y + 3, cardSuit);
         g.setCharacter(x + 7, y + 4, cardSuit);
+        g.setForegroundColor(cardTextColor);
     }
 
     private void drawCardBack(int x, int y) throws IOException {
