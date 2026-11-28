@@ -139,7 +139,8 @@ public class HeartsOptions extends GameOptions {
             List<Map<String, Object>> games = StatsManager.getGames("hearts");
             List<Map<String, Object>> filtered =
                     games.stream().filter(m -> m.get("winner") == m.get("player")).toList();
-            int winPercent = (int) (((double) filtered.size() / (double) games.size()) * 100);
+            double winPercent =
+                    ((int) (((double) filtered.size() / (double) games.size()) * 1000) / 10d);
             Main.drawTextRight(W - 2, startY++, winPercent + "%");
 
             Main.drawRectangle(W / 2, rectStart, W - 2, startY++);
