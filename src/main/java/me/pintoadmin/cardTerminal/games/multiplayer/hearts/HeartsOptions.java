@@ -118,29 +118,36 @@ public class HeartsOptions extends GameOptions {
             Main.drawRectangle(W / 2, 1, W - 2, startY);
             Main.drawText(3 * W / 4, 1, " Keybinds ");
 
-            Main.drawRectangle(W / 2, startY + 1, W - 2, startY + 5);
-            Main.drawText(3 * W / 4, startY + 1, " Statistics ");
-            Main.drawTextLeft(W / 2 + 1, startY + 2, "Average Time");
+            startY++;
+            int rectStart = startY++;
+
+            Main.drawTextLeft(W / 2 + 1, startY, "Average Time");
             Main.drawTextRight(
                     W - 2,
-                    startY + 2,
+                    startY++,
                     String.valueOf(StatsManager.getAverageLong("elapsed", "hearts") / 1000.0));
-            Main.drawTextLeft(W / 2 + 1, startY + 3, "Average Score");
-            Main.drawTextRight(
-                    W - 2,
-                    startY + 3,
-                    String.valueOf(StatsManager.getAverageInt("score", "hearts")));
-            Main.drawTextLeft(W / 2 + 1, startY + 4, "Average Deals");
-            Main.drawTextRight(
-                    W - 2,
-                    startY + 4,
-                    String.valueOf(StatsManager.getAverageInt("deals", "hearts")));
 
-            startY += 7;
+            Main.drawTextLeft(W / 2 + 1, startY, "Average Score");
+            Main.drawTextRight(
+                    W - 2, startY++, String.valueOf(StatsManager.getAverageInt("score", "hearts")));
 
-            Main.drawRectangle(W / 2, startY - 1, W - 2, H - 2);
-            Main.drawText(3 * W / 4, startY - 1, " History ");
-            int i = 0;
+            Main.drawTextLeft(W / 2 + 1, startY, "Average Deals");
+            Main.drawTextRight(
+                    W - 2, startY++, String.valueOf(StatsManager.getAverageInt("deals", "hearts")));
+
+            Main.drawTextLeft(W / 2 + 1, startY, "Win Percentage");
+            List<Map<String, Object>> games = StatsManager.getGames("hearts");
+            List<Map<String, Object>> filtered =
+                    games.stream().filter(m -> m.get("winner") == m.get("player")).toList();
+            int winPercent = (int) (((double) filtered.size() / (double) games.size()) * 100);
+            Main.drawTextRight(W - 2, startY++, winPercent + "%");
+
+            Main.drawRectangle(W / 2, rectStart, W - 2, startY++);
+            Main.drawText(3 * W / 4, rectStart, " Statistics ");
+
+            Main.drawRectangle(W / 2, startY, W - 2, H - 2);
+            Main.drawText(3 * W / 4, startY, " History ");
+            int i = 1;
             for (Map<String, Object> map : StatsManager.getGames("hearts").reversed()) {
                 if (startY + i + 6 >= H - 2) {
                     Main.drawText(3 * W / 4, startY + i, "...");

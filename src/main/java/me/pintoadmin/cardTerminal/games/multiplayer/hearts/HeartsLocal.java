@@ -570,6 +570,6 @@ public class HeartsLocal extends Game {
                 LocalDateTime.now().format(DateTimeFormatter.ofPattern("MM-dd-yyyy, hh:mm:ss a"));
         public final int score = scores.get(localPlayer);
         public final int deals = deal;
-        public final boolean remote = localPlayer == 0;
+        public final boolean remote = localPlayer != 0;
     }
 }
