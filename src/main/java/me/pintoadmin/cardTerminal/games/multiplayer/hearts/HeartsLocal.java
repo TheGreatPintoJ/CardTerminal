@@ -100,6 +100,13 @@ public class HeartsLocal extends Game {
             lastDeal = deal;
             holdingScores = false;
         }
+        if (currentPlayerturn == localPlayer) {
+            List<Card> playable = getPlayableCards(ourCards);
+            if (!playable.isEmpty()) {
+                selectedCard = ourCards.indexOf(playable.getFirst());
+                if (selectedCard == -1) selectedCard = 0;
+            }
+        }
     }
 
     /**
@@ -482,6 +489,7 @@ public class HeartsLocal extends Game {
     @Override
     public Action handleInput(KeyStroke keyStroke) {
         if (keyStroke.getKeyType() != KeyType.Escape) escapeCount = 0;
+        boolean cursorValid = selectedCard >= 0 && selectedCard < ourCards.size();
         switch (keyStroke.getKeyType()) {
             case Escape:
                 if (escapeCount < 2) {
@@ -502,7 +510,6 @@ public class HeartsLocal extends Game {
             case Character:
                 // Ignore cards while paused or if the cursor is stale (e.g. empty hand during the
                 // score pause). An exception here would kill the key-handler thread.
-                boolean cursorValid = selectedCard >= 0 && selectedCard < ourCards.size();
                 if (keyStroke.getCharacter() == ' ' && cursorValid && !holdingScores) {
                     if (gameState == HeartsEngine.GameState.PASSING && !passedCards) {
                         Card selected = ourCards.get(selectedCard);
