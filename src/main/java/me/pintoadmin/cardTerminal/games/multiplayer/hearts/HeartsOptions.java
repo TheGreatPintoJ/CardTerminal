@@ -31,6 +31,8 @@ public class HeartsOptions extends GameOptions {
                     put("Move cursor", "◀ ▲ ▼ ▶");
                     put("Select/Deselect Card (play card)", "Space");
                     put("Pass selected cards", "Enter");
+                    put("Show scores", "Tab");
+                    put("Leave/End", "Escape (x3)");
                 }
             };
 
