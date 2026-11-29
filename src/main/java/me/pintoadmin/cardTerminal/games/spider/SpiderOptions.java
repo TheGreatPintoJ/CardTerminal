@@ -57,11 +57,12 @@ public class SpiderOptions extends GameOptions {
         Main.drawRectangle(0, 0, W - 1, H - 1);
         Main.drawText(W / 2, 0, " " + getName() + " ");
 
-        resetOptionY();
-        drawStrOption(
+        Column col = new Column();
+        col.resetOptionY();
+        col.drawStrOption(
                 () -> selectedOption == Option.SEED, "SEED", SEED, String.valueOf(suggestedSeed));
-        drawEnumOption(() -> selectedOption == Option.TYPE, "TYPE", type);
-        drawButtonOption(() -> selectedOption == Option.PLAY, "Play");
+        col.drawEnumOption(() -> selectedOption == Option.TYPE, "TYPE", type);
+        col.drawButtonOption(() -> selectedOption == Option.PLAY, "Play");
 
         {
             int startY = 2;

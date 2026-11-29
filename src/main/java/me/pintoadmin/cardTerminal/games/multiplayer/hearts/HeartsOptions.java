@@ -66,23 +66,24 @@ public class HeartsOptions extends GameOptions {
         Main.drawRectangle(0, 0, W - 1, H - 1);
         Main.drawText(W / 2, 0, " " + getName() + " ");
 
-        resetOptionY();
-        addOptionY(1);
-        drawStrOption(
+        Column col = new Column();
+        col.resetOptionY();
+        col.addOptionY(1);
+        col.drawStrOption(
                 () -> selectedOption == Option.SEED, "SEED", SEED, String.valueOf(suggestedSeed));
-        drawIntOption(() -> selectedOption == Option.ENDPOINTS, "ENDING POINTS", endingPoints);
-        drawIntOption(() -> selectedOption == Option.HOST_PORT, "PORT", hostPort);
-        Main.drawRectangle(1, 1, W / 2 - 1, getOptionY());
+        col.drawIntOption(() -> selectedOption == Option.ENDPOINTS, "ENDING POINTS", endingPoints);
+        col.drawIntOption(() -> selectedOption == Option.HOST_PORT, "PORT", hostPort);
+        Main.drawRectangle(1, 1, W / 2 - 1, col.getOptionY());
 
-        drawButtonOption(() -> selectedOption == Option.PLAY_HOST, "Host");
+        col.drawButtonOption(() -> selectedOption == Option.PLAY_HOST, "Host");
 
-        int blockStart = getOptionY();
-        addOptionY(1);
-        drawStrOption(() -> selectedOption == Option.HOST, "HOST", host, "");
-        drawIntOption(() -> selectedOption == Option.JOIN_PORT, "PORT", joinPort);
-        Main.drawRectangle(1, blockStart, W / 2 - 1, getOptionY());
+        int blockStart = col.getOptionY();
+        col.addOptionY(1);
+        col.drawStrOption(() -> selectedOption == Option.HOST, "HOST", host, "");
+        col.drawIntOption(() -> selectedOption == Option.JOIN_PORT, "PORT", joinPort);
+        Main.drawRectangle(1, blockStart, W / 2 - 1, col.getOptionY());
 
-        drawButtonOption(() -> selectedOption == Option.PLAY_JOIN, "Join");
+        col.drawButtonOption(() -> selectedOption == Option.PLAY_JOIN, "Join");
 
         {
             int startY = 2;
