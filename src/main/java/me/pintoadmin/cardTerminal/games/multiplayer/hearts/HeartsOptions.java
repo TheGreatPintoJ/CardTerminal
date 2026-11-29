@@ -17,8 +17,9 @@ public class HeartsOptions extends GameOptions {
     private long suggestedSeed = new Random().nextLong();
     private String SEED = "";
     private int endingPoints = 100;
+    private int hostPort = 51337;
     private String host = "";
-    private int port = 51337;
+    private int joinPort = 51337;
 
     private final Supplier<Integer> W = () -> g.getSize().getColumns();
     private final Supplier<Integer> H = () -> g.getSize().getRows();
@@ -39,9 +40,10 @@ public class HeartsOptions extends GameOptions {
     private enum Option {
         SEED,
         ENDPOINTS,
+        HOST_PORT,
         PLAY_HOST,
         HOST,
-        PORT,
+        JOIN_PORT,
         PLAY_JOIN
     }
 
@@ -64,47 +66,23 @@ public class HeartsOptions extends GameOptions {
         Main.drawRectangle(0, 0, W - 1, H - 1);
         Main.drawText(W / 2, 0, " " + getName() + " ");
 
-        Main.drawRectangle(1, 1, W / 2 - 1, 8);
+        resetOptionY();
+        addOptionY(1);
+        drawStrOption(
+                () -> selectedOption == Option.SEED, "SEED", SEED, String.valueOf(suggestedSeed));
+        drawIntOption(() -> selectedOption == Option.ENDPOINTS, "ENDING POINTS", endingPoints);
+        drawIntOption(() -> selectedOption == Option.HOST_PORT, "PORT", hostPort);
+        Main.drawRectangle(1, 1, W / 2 - 1, getOptionY());
 
-        if (selectedOption == Option.SEED) g.enableModifiers(SGR.REVERSE);
-        Main.drawRectangle(8, 2, W / 2 - 2, 4);
-        g.disableModifiers(SGR.REVERSE);
-        Main.drawTextLeft(2, 3, "SEED:");
-        if (SEED.isBlank()) g.setForegroundColor(new TextColor.RGB(100, 100, 100));
-        Main.drawTextLeft(9, 3, String.valueOf(SEED.isBlank() ? suggestedSeed : SEED));
-        if (SEED.isBlank()) g.setForegroundColor(TextColor.ANSI.WHITE);
+        drawButtonOption(() -> selectedOption == Option.PLAY_HOST, "Host");
 
-        if (selectedOption == Option.ENDPOINTS) g.enableModifiers(SGR.REVERSE);
-        Main.drawRectangle(17, 5, W / 2 - 2, 7);
-        g.disableModifiers(SGR.REVERSE);
-        Main.drawTextLeft(2, 6, "ENDING POINTS:");
-        g.setCharacter(18, 6, '<');
-        Main.drawText(Math.abs((17 + W) / 4), 6, String.valueOf(endingPoints));
-        g.setCharacter(W / 2 - 3, 6, '>');
+        int blockStart = getOptionY();
+        addOptionY(1);
+        drawStrOption(() -> selectedOption == Option.HOST, "HOST", host, "");
+        drawIntOption(() -> selectedOption == Option.JOIN_PORT, "PORT", joinPort);
+        Main.drawRectangle(1, blockStart, W / 2 - 1, getOptionY());
 
-        if (selectedOption == Option.PLAY_HOST) g.enableModifiers(SGR.REVERSE);
-        Main.drawText(W / 4, 8, " Host ");
-        g.disableModifiers(SGR.REVERSE);
-
-        Main.drawRectangle(1, 9, W / 2 - 1, 16);
-
-        if (selectedOption == HeartsOptions.Option.HOST) g.enableModifiers(SGR.REVERSE);
-        Main.drawRectangle(8, 10, W / 2 - 2, 12);
-        g.disableModifiers(SGR.REVERSE);
-        Main.drawTextLeft(2, 11, "HOST:");
-        Main.drawTextLeft(9, 11, host);
-
-        if (selectedOption == HeartsOptions.Option.PORT) g.enableModifiers(SGR.REVERSE);
-        Main.drawRectangle(17, 13, W / 2 - 2, 15);
-        g.disableModifiers(SGR.REVERSE);
-        Main.drawTextLeft(2, 14, "PORT:");
-        g.setCharacter(18, 14, '<');
-        Main.drawText(Math.abs((17 + W) / 4), 14, String.valueOf(port));
-        g.setCharacter(W / 2 - 3, 14, '>');
-
-        if (selectedOption == HeartsOptions.Option.PLAY_JOIN) g.enableModifiers(SGR.REVERSE);
-        Main.drawText(W / 4, 16, " Join ");
-        g.disableModifiers(SGR.REVERSE);
+        drawButtonOption(() -> selectedOption == Option.PLAY_JOIN, "Join");
 
         {
             int startY = 2;
@@ -192,7 +170,7 @@ public class HeartsOptions extends GameOptions {
     }
 
     private void join() {
-        Main.getInstance().setCurrentScreen(new HeartsRemote(host, port));
+        Main.getInstance().setCurrentScreen(new HeartsRemote(host, joinPort));
     }
 
     @Override
@@ -231,11 +209,13 @@ public class HeartsOptions extends GameOptions {
                     case ArrowLeft:
                         if (selectedOption == Option.ENDPOINTS && endingPoints > 0)
                             endingPoints -= 5;
-                        if (selectedOption == Option.PORT && port > 0) port--;
+                        if (selectedOption == Option.HOST_PORT && hostPort > 0) hostPort--;
+                        if (selectedOption == Option.JOIN_PORT && joinPort > 0) joinPort--;
                         break;
                     case ArrowRight:
                         if (selectedOption == Option.ENDPOINTS) endingPoints += 5;
-                        if (selectedOption == Option.PORT) port++;
+                        if (selectedOption == Option.HOST_PORT && hostPort <= 65535) hostPort++;
+                        if (selectedOption == Option.JOIN_PORT && joinPort <= 65535) joinPort++;
                         break;
                 }
                 build();
