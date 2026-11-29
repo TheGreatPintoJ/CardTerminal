@@ -69,58 +69,78 @@ public class SpiderOptions extends GameOptions {
                         String.valueOf(suggestedSeed)));
         col.add(new Column.EnumOption(() -> selectedOption == Option.TYPE, "TYPE", type));
         col.add(new Column.ButtonOption(0, () -> selectedOption == Option.PLAY, "Play"));
+
         col.draw();
 
         {
-            int startY = 2;
-            for (Map.Entry<String, String> entry : keybinds.entrySet()) {
-                String k = entry.getKey();
-                String v = entry.getValue();
+            //            int startY = 2;
+            //            for (Map.Entry<String, String> entry : keybinds.entrySet()) { // keeping
+            // in until history adapted for gameoptions methods
+            //                startY++;
+            //            }
+            col2.add(new Column.StringMapInfo("Keybinds", keybinds));
 
-                Main.drawTextLeft(W / 2 + 1, startY, k);
-                Main.drawTextRight(W - 2, startY, v);
+            HashMap<String, String> statsMap =
+                    new HashMap<>() {
+                        {
+                            put(
+                                    "Average Time",
+                                    String.valueOf(
+                                            StatsManager.getAverageLong("time", "spider")
+                                                    / 1000.0));
+                            put(
+                                    "Average Moves",
+                                    String.valueOf(StatsManager.getAverageInt("moves", "spider")));
+                        }
+                    };
+            col2.add(new Column.StringMapInfo("Statistics", statsMap));
 
-                startY++;
+            col2.startContainer();
+            for (Map<String, Object> game : StatsManager.getGames("spider").reversed()) {
+                String seed = game.get("seed").toString();
+                String moves = game.get("moves").toString();
+                String elapsed = game.get("elapsed").toString();
+
+                col2.add(
+                        new Column.StringMapInfo(
+                                game.get("time").toString(),
+                                new HashMap<>() {
+                                    {
+                                        put("Seed", seed);
+                                        put("Moves", moves);
+                                        put("Elapsed", elapsed);
+                                    }
+                                }));
             }
-            Main.drawRectangle(W / 2, 1, W - 2, startY);
-            Main.drawText(3 * W / 4, 1, " Keybinds ");
+            col2.endContainer("History");
 
-            Main.drawRectangle(W / 2, startY + 1, W - 2, startY + 4);
-            Main.drawText(3 * W / 4, startY + 1, " Statistics ");
-            Main.drawTextLeft(W / 2 + 1, startY + 2, "Average Time");
-            Main.drawTextRight(
-                    W - 2,
-                    startY + 2,
-                    String.valueOf(StatsManager.getAverageLong("time", "spider") / 1000.0));
-            Main.drawTextLeft(W / 2 + 1, startY + 3, "Average Moves");
-            Main.drawTextRight(
-                    W - 2,
-                    startY + 3,
-                    String.valueOf(StatsManager.getAverageInt("moves", "spider")));
+            //            Main.drawRectangle(W / 2, startY + 5, W - 2, H - 2);
+            //            Main.drawText(3 * W / 4, startY + 5, " History ");
+            //            startY += 6;
+            //            int i = 0;
+            //            for (Map<String, Object> map : StatsManager.getGames("spider").reversed())
+            // {
+            //                if (startY + i + 4 >= H - 2) {
+            //                    Main.drawText(3 * W / 4, startY + i, "● ● ●");
+            //                    break;
+            //                }
+            //
+            //                String seed = map.get("seed").toString();
+            //                int moves = Integer.parseInt(map.get("moves").toString());
+            //                long elapsed = Long.parseLong(map.get("elapsed").toString());
+            //
+            //                Main.drawRectangle(W / 2 + 1, startY + i, W - 3, startY + i + 4);
+            //                Main.drawText(3 * W / 4, startY + i, map.get("time").toString());
+            //
+            //                Main.drawTextLeft(W / 2 + 2, startY + i + 1, "Seed: " + seed);
+            //                Main.drawTextLeft(W / 2 + 2, startY + i + 2, "Moves: " + moves);
+            //                Main.drawTextLeft(W / 2 + 2, startY + i + 3, "Time: " + (elapsed /
+            // 1000.0));
+            //
+            //                i += 5;
+            //            }
 
-            Main.drawRectangle(W / 2, startY + 5, W - 2, H - 2);
-            Main.drawText(3 * W / 4, startY + 5, " History ");
-            startY += 6;
-            int i = 0;
-            for (Map<String, Object> map : StatsManager.getGames("spider").reversed()) {
-                if (startY + i + 4 >= H - 2) {
-                    Main.drawText(3 * W / 4, startY + i, "● ● ●");
-                    break;
-                }
-
-                String seed = map.get("seed").toString();
-                int moves = Integer.parseInt(map.get("moves").toString());
-                long elapsed = Long.parseLong(map.get("elapsed").toString());
-
-                Main.drawRectangle(W / 2 + 1, startY + i, W - 3, startY + i + 4);
-                Main.drawText(3 * W / 4, startY + i, map.get("time").toString());
-
-                Main.drawTextLeft(W / 2 + 2, startY + i + 1, "Seed: " + seed);
-                Main.drawTextLeft(W / 2 + 2, startY + i + 2, "Moves: " + moves);
-                Main.drawTextLeft(W / 2 + 2, startY + i + 3, "Time: " + (elapsed / 1000.0));
-
-                i += 5;
-            }
+            col2.draw();
         }
 
         screen.refresh(Screen.RefreshType.AUTOMATIC);

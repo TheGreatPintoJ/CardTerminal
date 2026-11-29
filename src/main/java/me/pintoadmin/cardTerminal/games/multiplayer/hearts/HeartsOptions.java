@@ -85,7 +85,7 @@ public class HeartsOptions extends GameOptions {
         col.add(
                 new Column.IntegerOption(
                         () -> selectedOption == Option.HOST_PORT, "PORT", hostPort));
-        col.endContainer();
+        col.endContainer("");
         col.add(new Column.ButtonOption(-1, () -> selectedOption == Option.PLAY_HOST, "Host"));
 
         col.startContainer();
@@ -93,7 +93,7 @@ public class HeartsOptions extends GameOptions {
         col.add(
                 new Column.IntegerOption(
                         () -> selectedOption == Option.JOIN_PORT, "PORT", joinPort));
-        col.endContainer();
+        col.endContainer("");
         col.add(new Column.ButtonOption(-1, () -> selectedOption == Option.PLAY_JOIN, "Join"));
 
         col.draw();

@@ -73,13 +73,25 @@ public abstract class GameOptions extends CustomScreen {
                         containerStart = optionY;
                         increment.accept(1);
                     }
-                } else if (entry instanceof EndContainer) {
+                } else if (entry instanceof EndContainer(String title)) {
                     if (containerActive) {
                         containerActive = false;
                         Main.drawRectangle(
                                 startX.getAsInt(), containerStart, endX.getAsInt(), optionY);
+                        Main.drawText(
+                                W / columns.size() / 2 + (index.getAsInt() * (W / columns.size())),
+                                containerStart,
+                                " " + title + " ");
                         increment.accept(1);
                     }
+                } else if (entry instanceof StringMapInfo i) {
+                    i.draw(
+                            containerActive,
+                            increment,
+                            index.getAsInt(),
+                            startX.getAsInt(),
+                            optionY,
+                            endX.getAsInt());
                 }
             }
         }
@@ -207,7 +219,40 @@ public abstract class GameOptions extends CustomScreen {
 
         private record StartContainer() {}
 
-        private record EndContainer() {}
+        private record EndContainer(String title) {}
+
+        public record StringMapInfo(String title, Map<String, String> stringMap) {
+            private static final TextGraphics g = Main.g;
+            private static final int W = g.getSize().getColumns();
+
+            public void draw(
+                    boolean container,
+                    Consumer<Integer> increment,
+                    int index,
+                    int startX,
+                    int y,
+                    int endX) {
+                startX += (container ? 1 : 0);
+                endX += (container ? -1 : 0);
+                Main.drawRectangle(startX, y, endX, y + stringMap.size() + 1);
+                Main.drawText(
+                        W / columns.size() / 2 + (index * (W / columns.size())),
+                        y,
+                        " " + title + " ");
+                y++;
+                for (Map.Entry<String, String> entry : stringMap.entrySet()) {
+                    String k = entry.getKey();
+                    String v = entry.getValue();
+
+                    Main.drawTextLeft(startX + 2, y, k);
+                    Main.drawTextRight(endX - 1, y, v);
+
+                    y++;
+                }
+
+                increment.accept(stringMap.size() + 2);
+            }
+        }
 
         private record Increment(int amount) {
             public void run(Consumer<Integer> increment) {
@@ -219,8 +264,8 @@ public abstract class GameOptions extends CustomScreen {
             add(new StartContainer());
         }
 
-        public void endContainer() {
-            add(new EndContainer());
+        public void endContainer(String title) {
+            add(new EndContainer(title));
         }
 
         public void increment(int amount) {
