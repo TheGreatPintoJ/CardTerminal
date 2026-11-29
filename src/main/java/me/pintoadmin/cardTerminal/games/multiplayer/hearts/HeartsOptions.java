@@ -4,8 +4,10 @@ import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.graphics.*;
 import com.googlecode.lanterna.input.*;
 import com.googlecode.lanterna.screen.*;
+import java.awt.*;
 import java.io.*;
 import java.util.*;
+import java.util.List;
 import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.screens.*;
@@ -70,22 +72,33 @@ public class HeartsOptions extends GameOptions {
         Column col = new Column();
         Column col2 = new Column();
 
-        col.addOptionY(1);
-        col.drawStrOption(
-                () -> selectedOption == Option.SEED, "SEED", SEED, String.valueOf(suggestedSeed));
-        col.drawIntOption(() -> selectedOption == Option.ENDPOINTS, "ENDING POINTS", endingPoints);
-        col.drawIntOption(() -> selectedOption == Option.HOST_PORT, "PORT", hostPort);
-        Main.drawRectangle(1, 1, W / 2 - 1, col.getOptionY());
+        col.add(new Column.Increment(1));
+        col.add(
+                new Column.StringOption(
+                        () -> selectedOption == Option.SEED,
+                        "SEED",
+                        SEED,
+                        String.valueOf(suggestedSeed)));
+        col.add(
+                new Column.IntegerOption(
+                        () -> selectedOption == Option.ENDPOINTS, "ENDING POINTS", endingPoints));
+        col.add(
+                new Column.IntegerOption(
+                        () -> selectedOption == Option.HOST_PORT, "PORT", hostPort));
+        //        Main.drawRectangle(1, 1, W / 2 - 1, col.getOptionY());
 
-        col.drawButtonOption(() -> selectedOption == Option.PLAY_HOST, "Host");
+        col.add(new Column.ButtonOption(() -> selectedOption == Option.PLAY_HOST, "Host"));
 
-        int blockStart = col.getOptionY();
-        col.addOptionY(1);
-        col.drawStrOption(() -> selectedOption == Option.HOST, "HOST", host, "");
-        col.drawIntOption(() -> selectedOption == Option.JOIN_PORT, "PORT", joinPort);
-        Main.drawRectangle(1, blockStart, W / 2 - 1, col.getOptionY());
+        col.add(new Column.Increment(1));
+        //        int blockStart = col.getOptionY();
+        col.add(new Column.StringOption(() -> selectedOption == Option.HOST, "HOST", host, ""));
+        col.add(
+                new Column.IntegerOption(
+                        () -> selectedOption == Option.JOIN_PORT, "PORT", joinPort));
+        //        Main.drawRectangle(1, blockStart, W / 2 - 1, col.getOptionY());
 
-        col.drawButtonOption(() -> selectedOption == Option.PLAY_JOIN, "Join");
+        col.add(new Column.ButtonOption(() -> selectedOption == Option.PLAY_JOIN, "Join"));
+        col.draw();
 
         {
             int startY = 2;

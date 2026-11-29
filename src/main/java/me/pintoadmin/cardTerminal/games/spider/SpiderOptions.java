@@ -61,10 +61,15 @@ public class SpiderOptions extends GameOptions {
         Column col = new Column();
         Column col2 = new Column();
 
-        col.drawStrOption(
-                () -> selectedOption == Option.SEED, "SEED", SEED, String.valueOf(suggestedSeed));
-        col.drawEnumOption(() -> selectedOption == Option.TYPE, "TYPE", type);
-        col.drawButtonOption(() -> selectedOption == Option.PLAY, "Play");
+        col.add(
+                new Column.StringOption(
+                        () -> selectedOption == Option.SEED,
+                        "SEED",
+                        SEED,
+                        String.valueOf(suggestedSeed)));
+        col.add(new Column.EnumOption(() -> selectedOption == Option.TYPE, "TYPE", type));
+        col.add(new Column.ButtonOption(() -> selectedOption == Option.PLAY, "Play"));
+        col.draw();
 
         {
             int startY = 2;

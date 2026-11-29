@@ -2,6 +2,7 @@ package me.pintoadmin.cardTerminal.games.solitaire;
 
 import com.googlecode.lanterna.SGR;
 import com.googlecode.lanterna.graphics.TextGraphics;
+import com.googlecode.lanterna.gui2.*;
 import com.googlecode.lanterna.input.KeyStroke;
 import com.googlecode.lanterna.input.KeyType;
 import com.googlecode.lanterna.screen.Screen;
@@ -66,11 +67,18 @@ public class SolitaireOptions extends GameOptions {
         Column col = new Column();
         Column col2 = new Column();
 
-        col.drawStrOption(
-                () -> selectedOption == Option.SEED, "SEED", SEED, String.valueOf(suggestedSeed));
-        col.drawEnumOption(() -> selectedOption == Option.TYPE, "TYPE", type);
-        col.drawBoolOption(() -> selectedOption == Option.AUTOPLAY, "AutoPlay", autoPlay);
-        col.drawButtonOption(() -> selectedOption == Option.PLAY, "Play");
+        col.add(
+                new Column.StringOption(
+                        () -> selectedOption == Option.SEED,
+                        "SEED",
+                        SEED,
+                        String.valueOf(suggestedSeed)));
+        col.add(new Column.EnumOption(() -> selectedOption == Option.TYPE, "TYPE", type));
+        col.add(
+                new Column.BoolOption(
+                        () -> selectedOption == Option.AUTOPLAY, "AutoPlay", autoPlay));
+        col.add(new Column.ButtonOption(() -> selectedOption == Option.PLAY, "Play"));
+        col.draw();
 
         {
             int startY = 2;
