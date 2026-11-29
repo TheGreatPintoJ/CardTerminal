@@ -77,7 +77,7 @@ public class SolitaireOptions extends GameOptions {
         col.add(
                 new Column.BoolOption(
                         () -> selectedOption == Option.AUTOPLAY, "AutoPlay", autoPlay));
-        col.add(new Column.ButtonOption(() -> selectedOption == Option.PLAY, "Play"));
+        col.add(new Column.ButtonOption(0, () -> selectedOption == Option.PLAY, "Play"));
         col.draw();
 
         {

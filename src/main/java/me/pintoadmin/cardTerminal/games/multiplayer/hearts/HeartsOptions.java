@@ -72,7 +72,7 @@ public class HeartsOptions extends GameOptions {
         Column col = new Column();
         Column col2 = new Column();
 
-        col.add(new Column.Increment(1));
+        col.startContainer();
         col.add(
                 new Column.StringOption(
                         () -> selectedOption == Option.SEED,
@@ -85,19 +85,17 @@ public class HeartsOptions extends GameOptions {
         col.add(
                 new Column.IntegerOption(
                         () -> selectedOption == Option.HOST_PORT, "PORT", hostPort));
-        //        Main.drawRectangle(1, 1, W / 2 - 1, col.getOptionY());
+        col.endContainer();
+        col.add(new Column.ButtonOption(-1, () -> selectedOption == Option.PLAY_HOST, "Host"));
 
-        col.add(new Column.ButtonOption(() -> selectedOption == Option.PLAY_HOST, "Host"));
-
-        col.add(new Column.Increment(1));
-        //        int blockStart = col.getOptionY();
+        col.startContainer();
         col.add(new Column.StringOption(() -> selectedOption == Option.HOST, "HOST", host, ""));
         col.add(
                 new Column.IntegerOption(
                         () -> selectedOption == Option.JOIN_PORT, "PORT", joinPort));
-        //        Main.drawRectangle(1, blockStart, W / 2 - 1, col.getOptionY());
+        col.endContainer();
+        col.add(new Column.ButtonOption(-1, () -> selectedOption == Option.PLAY_JOIN, "Join"));
 
-        col.add(new Column.ButtonOption(() -> selectedOption == Option.PLAY_JOIN, "Join"));
         col.draw();
 
         {

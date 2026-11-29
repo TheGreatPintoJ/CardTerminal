@@ -46,24 +46,40 @@ public abstract class GameOptions extends CustomScreen {
 
         public void draw() {
             Consumer<Integer> increment = (i) -> optionY += i;
+            boolean containerActive = false;
+            int containerStart = optionY;
             for (Record entry : entries) {
                 if (entry instanceof StringOption o) {
-                    o.draw(increment, startX.getAsInt(), optionY, endX.getAsInt());
+                    o.draw(containerActive, increment, startX.getAsInt(), optionY, endX.getAsInt());
                 } else if (entry instanceof IntegerOption o) {
-                    o.draw(increment, startX.getAsInt(), optionY, endX.getAsInt());
+                    o.draw(containerActive, increment, startX.getAsInt(), optionY, endX.getAsInt());
                 } else if (entry instanceof EnumOption o) {
                     o.draw(
+                            containerActive,
                             increment,
                             index.getAsInt(),
                             startX.getAsInt(),
                             optionY,
                             endX.getAsInt());
                 } else if (entry instanceof BoolOption o) {
-                    o.draw(increment, startX.getAsInt(), optionY, endX.getAsInt());
+                    o.draw(containerActive, increment, startX.getAsInt(), optionY, endX.getAsInt());
                 } else if (entry instanceof ButtonOption o) {
-                    o.draw(increment, index.getAsInt(), optionY);
+                    o.draw(index.getAsInt(), optionY);
                 } else if (entry instanceof Increment i) {
                     i.run(increment);
+                } else if (entry instanceof StartContainer) {
+                    if (!containerActive) {
+                        containerActive = true;
+                        containerStart = optionY;
+                        increment.accept(1);
+                    }
+                } else if (entry instanceof EndContainer) {
+                    if (containerActive) {
+                        containerActive = false;
+                        Main.drawRectangle(
+                                startX.getAsInt(), containerStart, endX.getAsInt(), optionY);
+                        increment.accept(1);
+                    }
                 }
             }
         }
@@ -76,7 +92,14 @@ public abstract class GameOptions extends CustomScreen {
                 BooleanSupplier selected, String name, String value, String def) {
             private static final TextGraphics g = Main.g;
 
-            public void draw(Consumer<Integer> increment, int startX, int startY, int endX) {
+            public void draw(
+                    boolean container,
+                    Consumer<Integer> increment,
+                    int startX,
+                    int startY,
+                    int endX) {
+                startX += (container ? 1 : 0);
+                endX += (container ? -1 : 0);
                 if (selected.getAsBoolean()) g.enableModifiers(SGR.REVERSE);
                 int xOffset = startX + name.length() + 2;
                 Main.drawRectangle(xOffset, startY, endX, startY + 2);
@@ -95,7 +118,14 @@ public abstract class GameOptions extends CustomScreen {
             private static final TextGraphics g = Main.g;
             private static final int W = g.getSize().getColumns();
 
-            public void draw(Consumer<Integer> increment, int startX, int startY, int endX) {
+            public void draw(
+                    boolean container,
+                    Consumer<Integer> increment,
+                    int startX,
+                    int startY,
+                    int endX) {
+                startX += (container ? 1 : 0);
+                endX += (container ? -1 : 0);
                 if (selected.getAsBoolean()) g.enableModifiers(SGR.REVERSE);
                 int xOffset = startX + name.length() + 2;
                 Main.drawRectangle(xOffset, startY, endX, startY + 2);
@@ -114,7 +144,14 @@ public abstract class GameOptions extends CustomScreen {
             private static final int W = g.getSize().getColumns();
 
             public void draw(
-                    Consumer<Integer> increment, int index, int startX, int startY, int endX) {
+                    boolean container,
+                    Consumer<Integer> increment,
+                    int index,
+                    int startX,
+                    int startY,
+                    int endX) {
+                startX += (container ? 1 : 0);
+                endX += (container ? -1 : 0);
                 if (selected.getAsBoolean()) g.enableModifiers(SGR.REVERSE);
                 int xOffset = startX + name.length() + 2;
                 Main.drawRectangle(xOffset, startY, endX, startY + 2);
@@ -134,7 +171,14 @@ public abstract class GameOptions extends CustomScreen {
         public record BoolOption(BooleanSupplier selected, String name, boolean value) {
             private static final TextGraphics g = Main.g;
 
-            public void draw(Consumer<Integer> increment, int startX, int startY, int endX) {
+            public void draw(
+                    boolean container,
+                    Consumer<Integer> increment,
+                    int startX,
+                    int startY,
+                    int endX) {
+                startX += (container ? 1 : 0);
+                endX += (container ? -1 : 0);
                 if (selected.getAsBoolean()) g.enableModifiers(SGR.REVERSE);
                 Main.drawRectangle(endX - 4, startY, endX, startY + 2);
                 Main.drawText(endX - 2, startY + 1, value ? " X " : "   ");
@@ -145,26 +189,42 @@ public abstract class GameOptions extends CustomScreen {
             }
         }
 
-        public record ButtonOption(BooleanSupplier selected, String name) {
+        public record ButtonOption(int yOffset, BooleanSupplier selected, String name) {
             private static final TextGraphics g = Main.g;
             private static final int W = g.getSize().getColumns();
 
-            public void draw(Consumer<Integer> increment, int index, int startY) {
+            public void draw(/*Consumer<Integer> increment,*/ int index, int startY) {
                 if (selected.getAsBoolean()) g.enableModifiers(SGR.REVERSE);
                 Main.drawText(
                         W / columns.size() / 2 + (index * (W / columns.size())),
-                        startY,
+                        startY + yOffset,
                         " " + name + " ");
                 g.disableModifiers(SGR.REVERSE);
 
-                increment.accept(3);
+                //                increment.accept(1);
             }
         }
 
-        public record Increment(int amount) {
+        private record StartContainer() {}
+
+        private record EndContainer() {}
+
+        private record Increment(int amount) {
             public void run(Consumer<Integer> increment) {
                 increment.accept(amount);
             }
+        }
+
+        public void startContainer() {
+            add(new StartContainer());
+        }
+
+        public void endContainer() {
+            add(new EndContainer());
+        }
+
+        public void increment(int amount) {
+            add(new Increment(amount));
         }
 
         public void addOptionY(int offset) {
