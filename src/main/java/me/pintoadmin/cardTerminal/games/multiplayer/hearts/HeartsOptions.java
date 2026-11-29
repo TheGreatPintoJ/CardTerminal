@@ -66,8 +66,10 @@ public class HeartsOptions extends GameOptions {
         Main.drawRectangle(0, 0, W - 1, H - 1);
         Main.drawText(W / 2, 0, " " + getName() + " ");
 
+        reset();
         Column col = new Column();
-        col.resetOptionY();
+        Column col2 = new Column();
+
         col.addOptionY(1);
         col.drawStrOption(
                 () -> selectedOption == Option.SEED, "SEED", SEED, String.valueOf(suggestedSeed));
