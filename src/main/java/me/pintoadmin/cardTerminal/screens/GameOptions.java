@@ -48,7 +48,15 @@ public abstract class GameOptions extends CustomScreen {
             Consumer<Integer> increment = (i) -> optionY += i;
             boolean containerActive = false;
             int containerStart = optionY;
+            int idx = 0;
             for (Record entry : entries) {
+                if (optionY + idx + 4 >= H - 2) {
+                    Main.drawText(
+                            W / columns.size() / 2 + (index.getAsInt() * (W / columns.size())),
+                            optionY + idx,
+                            " ● ● ● ");
+                    break;
+                }
                 if (entry instanceof StringOption o) {
                     o.draw(containerActive, increment, startX.getAsInt(), optionY, endX.getAsInt());
                 } else if (entry instanceof IntegerOption o) {
@@ -93,6 +101,7 @@ public abstract class GameOptions extends CustomScreen {
                             optionY,
                             endX.getAsInt());
                 }
+                idx++;
             }
         }
 
@@ -270,10 +279,6 @@ public abstract class GameOptions extends CustomScreen {
 
         public void increment(int amount) {
             add(new Increment(amount));
-        }
-
-        public void addOptionY(int offset) {
-            optionY += offset;
         }
 
         public int getOptionY() {
