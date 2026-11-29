@@ -50,6 +50,29 @@ public abstract class GameOptions extends CustomScreen {
         optionY += 3;
     }
 
+    protected void drawEnumOption(BooleanSupplier selected, String name, Enum<?> value) {
+        if (selected.getAsBoolean()) g.enableModifiers(SGR.REVERSE);
+        int xOffset = 2 + name.length() + 2;
+        Main.drawRectangle(xOffset, optionY, W / 2 - 2, optionY + 2);
+        g.disableModifiers(SGR.REVERSE);
+        Main.drawTextLeft(2, optionY + 1, name + ":");
+        g.setCharacter(xOffset + 1, optionY + 1, '<');
+        Main.drawText(Math.abs((xOffset + W) / 4), optionY + 1, String.valueOf(value));
+        g.setCharacter(W / 2 - 3, optionY + 1, '>');
+
+        optionY += 3;
+    }
+
+    protected void drawBoolOption(BooleanSupplier selected, String name, boolean value) {
+        if (selected.getAsBoolean()) g.enableModifiers(SGR.REVERSE);
+        Main.drawRectangle((W / 2) - 6, optionY, W / 2 - 2, optionY + 2);
+        Main.drawText((W / 2) - 4, optionY + 1, value ? " X " : "   ");
+        g.disableModifiers(SGR.REVERSE);
+        Main.drawTextLeft(2, optionY + 1, name + ":");
+
+        optionY += 3;
+    }
+
     protected void drawButtonOption(BooleanSupplier selected, String name) {
         if (selected.getAsBoolean()) g.enableModifiers(SGR.REVERSE);
         Main.drawText(W / 4, optionY, " " + name + " ");

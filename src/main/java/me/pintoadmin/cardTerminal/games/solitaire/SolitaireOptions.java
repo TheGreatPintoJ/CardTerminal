@@ -1,7 +1,6 @@
 package me.pintoadmin.cardTerminal.games.solitaire;
 
 import com.googlecode.lanterna.SGR;
-import com.googlecode.lanterna.TextColor;
 import com.googlecode.lanterna.graphics.TextGraphics;
 import com.googlecode.lanterna.input.KeyStroke;
 import com.googlecode.lanterna.input.KeyType;
@@ -63,31 +62,12 @@ public class SolitaireOptions extends GameOptions {
         Main.drawRectangle(0, 0, W - 1, H - 1);
         Main.drawText(W / 2, 0, " " + getName() + " ");
 
-        if (selectedOption == Option.SEED) g.enableModifiers(SGR.REVERSE);
-        Main.drawRectangle(8, 1, (W - 2) / 2, 3);
-        g.disableModifiers(SGR.REVERSE);
-        Main.drawTextLeft(2, 2, "SEED:");
-        if (SEED.isEmpty()) g.setForegroundColor(new TextColor.RGB(100, 100, 100));
-        Main.drawTextLeft(9, 2, String.valueOf(SEED.isEmpty() ? suggestedSeed : SEED));
-        if (SEED.isEmpty()) g.setForegroundColor(TextColor.ANSI.WHITE);
-
-        if (selectedOption == Option.TYPE) g.enableModifiers(SGR.REVERSE);
-        Main.drawRectangle(8, 4, (W - 2) / 2, 6);
-        g.disableModifiers(SGR.REVERSE);
-        Main.drawTextLeft(2, 5, "TYPE:");
-        g.setCharacter(9, 5, '<');
-        Main.drawText(Math.abs((8 + W) / 4), 5, type.name());
-        g.setCharacter(W / 2 - 2, 5, '>');
-
-        if (selectedOption == Option.AUTOPLAY) g.enableModifiers(SGR.REVERSE);
-        Main.drawRectangle((W / 2) - 5, 7, W / 2 - 1, 9);
-        Main.drawText((W / 2) - 3, 8, autoPlay ? " X " : "   ");
-        g.disableModifiers(SGR.REVERSE);
-        Main.drawTextLeft(2, 8, "AutoPlay:");
-
-        if (selectedOption == Option.PLAY) g.enableModifiers(SGR.REVERSE);
-        Main.drawText(W / 2, H - 1, " Play ");
-        g.disableModifiers(SGR.REVERSE);
+        resetOptionY();
+        drawStrOption(
+                () -> selectedOption == Option.SEED, "SEED", SEED, String.valueOf(suggestedSeed));
+        drawEnumOption(() -> selectedOption == Option.TYPE, "TYPE", type);
+        drawBoolOption(() -> selectedOption == Option.AUTOPLAY, "AutoPlay", autoPlay);
+        drawButtonOption(() -> selectedOption == Option.PLAY, "Play");
 
         {
             int startY = 2;

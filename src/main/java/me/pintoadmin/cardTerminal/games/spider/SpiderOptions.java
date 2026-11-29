@@ -57,32 +57,11 @@ public class SpiderOptions extends GameOptions {
         Main.drawRectangle(0, 0, W - 1, H - 1);
         Main.drawText(W / 2, 0, " " + getName() + " ");
 
-        if (selectedOption == SpiderOptions.Option.SEED) g.enableModifiers(SGR.REVERSE);
-        Main.drawRectangle(8, 1, (W - 2) / 2, 3);
-        g.disableModifiers(SGR.REVERSE);
-        Main.drawTextLeft(2, 2, "SEED:");
-        if (SEED.isBlank()) g.setForegroundColor(new TextColor.RGB(100, 100, 100));
-        Main.drawTextLeft(9, 2, String.valueOf(SEED.isBlank() ? suggestedSeed : SEED));
-        if (SEED.isBlank()) g.setForegroundColor(TextColor.ANSI.WHITE);
-
-        if (selectedOption == SpiderOptions.Option.TYPE) g.enableModifiers(SGR.REVERSE);
-        Main.drawRectangle(8, 4, (W - 2) / 2, 6);
-        g.disableModifiers(SGR.REVERSE);
-        Main.drawTextLeft(2, 5, "TYPE:");
-        g.setCharacter(9, 5, '<');
-        Main.drawText(Math.abs((8 + W) / 4), 5, type.name());
-        g.setCharacter(W / 2 - 2, 5, '>');
-
-        //        if (selectedOption == SpiderOptions.Option.AUTOPLAY)
-        // g.enableModifiers(SGR.REVERSE);
-        //        Main.drawRectangle((W / 2) - 5, 7, W / 2 - 1, 9);
-        //        Main.drawText((W / 2) - 3, 8, autoPlay ? " X " : "   ");
-        //        g.disableModifiers(SGR.REVERSE);
-        //        Main.drawTextLeft(2, 8, "AutoPlay:");
-
-        if (selectedOption == SpiderOptions.Option.PLAY) g.enableModifiers(SGR.REVERSE);
-        Main.drawText(W / 2, H - 1, " Play ");
-        g.disableModifiers(SGR.REVERSE);
+        resetOptionY();
+        drawStrOption(
+                () -> selectedOption == Option.SEED, "SEED", SEED, String.valueOf(suggestedSeed));
+        drawEnumOption(() -> selectedOption == Option.TYPE, "TYPE", type);
+        drawButtonOption(() -> selectedOption == Option.PLAY, "Play");
 
         {
             int startY = 2;
