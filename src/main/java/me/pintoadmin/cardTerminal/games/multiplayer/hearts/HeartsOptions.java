@@ -85,7 +85,7 @@ public class HeartsOptions extends GameOptions {
         col.add(
                 new Column.IntegerOption(
                         () -> selectedOption == Option.HOST_PORT, "PORT", hostPort));
-        col.endContainer("");
+        col.endContainer();
         col.add(new Column.ButtonOption(-1, () -> selectedOption == Option.PLAY_HOST, "Host"));
 
         col.startContainer();
@@ -93,80 +93,60 @@ public class HeartsOptions extends GameOptions {
         col.add(
                 new Column.IntegerOption(
                         () -> selectedOption == Option.JOIN_PORT, "PORT", joinPort));
-        col.endContainer("");
+        col.endContainer();
         col.add(new Column.ButtonOption(-1, () -> selectedOption == Option.PLAY_JOIN, "Join"));
 
         col.draw();
 
-        {
-            int startY = 2;
-            for (Map.Entry<String, String> entry : keybinds.entrySet()) {
-                String k = entry.getKey();
-                String v = entry.getValue();
+        col2.add(new Column.StringMapInfo("Keybinds", keybinds));
 
-                Main.drawTextLeft(W / 2 + 1, startY, k);
-                Main.drawTextRight(W - 2, startY, v);
+        List<Map<String, Object>> games = StatsManager.getGames("hearts");
+        List<Map<String, Object>> filtered =
+                games.stream().filter(m -> m.get("winner") == m.get("player")).toList();
+        double winPercent =
+                ((int) (((double) filtered.size() / (double) games.size()) * 1000) / 10d);
 
-                startY++;
-            }
-            Main.drawRectangle(W / 2, 1, W - 2, startY);
-            Main.drawText(3 * W / 4, 1, " Keybinds ");
+        col2.add(
+                new Column.StringMapInfo(
+                        "Statistics",
+                        new HashMap<>() {
+                            {
+                                put(
+                                        "Average Time",
+                                        String.valueOf(
+                                                StatsManager.getAverageLong("time", "solitaire")
+                                                        / 1000.0));
+                                put(
+                                        "Average Score",
+                                        String.valueOf(
+                                                StatsManager.getAverageInt("score", "solitaire")));
+                                put("Win Percentgae", winPercent + "%");
+                            }
+                        }));
 
-            startY++;
-            int rectStart = startY++;
+        col2.startContainer("History");
+        for (Map<String, Object> game : games) {
+            String seed = game.get("seed").toString();
+            String score = game.get("score").toString();
+            String elapsed = game.get("elapsed").toString();
+            String deals = game.get("deals").toString();
+            String remote = game.get("remote").toString();
 
-            Main.drawTextLeft(W / 2 + 1, startY, "Average Time");
-            Main.drawTextRight(
-                    W - 2,
-                    startY++,
-                    String.valueOf(StatsManager.getAverageLong("elapsed", "hearts") / 1000.0));
-
-            Main.drawTextLeft(W / 2 + 1, startY, "Average Score");
-            Main.drawTextRight(
-                    W - 2, startY++, String.valueOf(StatsManager.getAverageInt("score", "hearts")));
-
-            Main.drawTextLeft(W / 2 + 1, startY, "Average Deals");
-            Main.drawTextRight(
-                    W - 2, startY++, String.valueOf(StatsManager.getAverageInt("deals", "hearts")));
-
-            Main.drawTextLeft(W / 2 + 1, startY, "Win Percentage");
-            List<Map<String, Object>> games = StatsManager.getGames("hearts");
-            List<Map<String, Object>> filtered =
-                    games.stream().filter(m -> m.get("winner") == m.get("player")).toList();
-            double winPercent =
-                    ((int) (((double) filtered.size() / (double) games.size()) * 1000) / 10d);
-            Main.drawTextRight(W - 2, startY++, winPercent + "%");
-
-            Main.drawRectangle(W / 2, rectStart, W - 2, startY++);
-            Main.drawText(3 * W / 4, rectStart, " Statistics ");
-
-            Main.drawRectangle(W / 2, startY, W - 2, H - 2);
-            Main.drawText(3 * W / 4, startY, " History ");
-            int i = 1;
-            for (Map<String, Object> map : StatsManager.getGames("hearts").reversed()) {
-                if (startY + i + 6 >= H - 2) {
-                    Main.drawText(3 * W / 4, startY + i, "● ● ●");
-                    break;
-                }
-
-                String seed = map.get("seed").toString();
-                int score = Integer.parseInt(map.get("score").toString());
-                long elapsed = Long.parseLong(map.get("elapsed").toString());
-                int deals = Integer.parseInt(map.get("deals").toString());
-                boolean remote = Boolean.parseBoolean(map.get("remote").toString());
-
-                Main.drawRectangle(W / 2 + 1, startY + i, W - 3, startY + i + 6);
-                Main.drawText(3 * W / 4, startY + i, map.get("time").toString());
-
-                Main.drawTextLeft(W / 2 + 2, startY + i + 1, "Seed: " + seed);
-                Main.drawTextLeft(W / 2 + 2, startY + i + 2, "Score: " + score);
-                Main.drawTextLeft(W / 2 + 2, startY + i + 3, "Time: " + (elapsed / 1000.0));
-                Main.drawTextLeft(W / 2 + 2, startY + i + 4, "Deals: " + deals);
-                Main.drawTextLeft(W / 2 + 2, startY + i + 5, "Remote: " + remote);
-
-                i += 7;
-            }
+            col2.add(
+                    new Column.StringMapInfo(
+                            game.get("time").toString(),
+                            new HashMap<>() {
+                                {
+                                    put("Seed", seed);
+                                    put("Score", score);
+                                    put("Time", elapsed);
+                                    put("Deals", deals);
+                                    put("Remote", remote);
+                                }
+                            }));
         }
+        col2.endContainer();
+        col2.draw();
 
         screen.refresh(Screen.RefreshType.AUTOMATIC);
     }

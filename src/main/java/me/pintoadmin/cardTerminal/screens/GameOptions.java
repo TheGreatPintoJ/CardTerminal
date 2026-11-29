@@ -34,9 +34,6 @@ public abstract class GameOptions extends CustomScreen {
 
     protected class Column {
         private int optionY = 1;
-        private final IntSupplier index = () -> columns.indexOf(this);
-        private final IntSupplier startX = () -> W * index.getAsInt() / columns.size() + 2;
-        private final IntSupplier endX = () -> (W * (index.getAsInt() + 1)) / columns.size() - 2;
 
         private final LinkedList<Record> entries = new LinkedList<>();
 
@@ -45,61 +42,52 @@ public abstract class GameOptions extends CustomScreen {
         }
 
         public void draw() {
+            final int index = columns.indexOf(this);
+            final int startX = W * index / columns.size() + 2;
+            final int endX = (W * (index + 1)) / columns.size() - 2;
+            final int middleX = W / columns.size() / 2 + (index * (W / columns.size()));
+
             Consumer<Integer> increment = (i) -> optionY += i;
             boolean containerActive = false;
+            String containerName = "";
             int containerStart = optionY;
             int idx = 0;
             for (Record entry : entries) {
-                if (optionY + idx + 4 >= H - 2) {
-                    Main.drawText(
-                            W / columns.size() / 2 + (index.getAsInt() * (W / columns.size())),
-                            optionY + idx,
-                            " ● ● ● ");
-                    break;
-                }
+                boolean tooLong = optionY + idx + 4 >= H - 2;
                 if (entry instanceof StringOption o) {
-                    o.draw(containerActive, increment, startX.getAsInt(), optionY, endX.getAsInt());
+                    o.draw(containerActive, increment, startX, optionY, endX);
                 } else if (entry instanceof IntegerOption o) {
-                    o.draw(containerActive, increment, startX.getAsInt(), optionY, endX.getAsInt());
+                    o.draw(containerActive, increment, startX, optionY, endX);
                 } else if (entry instanceof EnumOption o) {
-                    o.draw(
-                            containerActive,
-                            increment,
-                            index.getAsInt(),
-                            startX.getAsInt(),
-                            optionY,
-                            endX.getAsInt());
+                    o.draw(containerActive, increment, index, startX, optionY, endX);
                 } else if (entry instanceof BoolOption o) {
-                    o.draw(containerActive, increment, startX.getAsInt(), optionY, endX.getAsInt());
+                    o.draw(containerActive, increment, startX, optionY, endX);
                 } else if (entry instanceof ButtonOption o) {
-                    o.draw(index.getAsInt(), optionY);
+                    o.draw(index, optionY);
                 } else if (entry instanceof Increment i) {
                     i.run(increment);
-                } else if (entry instanceof StartContainer) {
+                } else if (entry instanceof StartContainer(String title)) {
                     if (!containerActive) {
                         containerActive = true;
+                        containerName = title;
                         containerStart = optionY;
                         increment.accept(1);
                     }
-                } else if (entry instanceof EndContainer(String title)) {
+                } else if (entry instanceof EndContainer || tooLong) {
                     if (containerActive) {
                         containerActive = false;
                         Main.drawRectangle(
-                                startX.getAsInt(), containerStart, endX.getAsInt(), optionY);
-                        Main.drawText(
-                                W / columns.size() / 2 + (index.getAsInt() * (W / columns.size())),
-                                containerStart,
-                                " " + title + " ");
+                                startX, containerStart, endX, (tooLong ? H - 2 : optionY));
+                        if (!containerName.isEmpty())
+                            Main.drawText(middleX, containerStart, " " + containerName + " ");
                         increment.accept(1);
                     }
+                    if (tooLong) {
+                        Main.drawText(middleX, optionY - 1, " ● ● ● ");
+                        break;
+                    }
                 } else if (entry instanceof StringMapInfo i) {
-                    i.draw(
-                            containerActive,
-                            increment,
-                            index.getAsInt(),
-                            startX.getAsInt(),
-                            optionY,
-                            endX.getAsInt());
+                    i.draw(containerActive, increment, index, startX, optionY, endX);
                 }
                 idx++;
             }
@@ -226,9 +214,9 @@ public abstract class GameOptions extends CustomScreen {
             }
         }
 
-        private record StartContainer() {}
+        private record StartContainer(String title) {}
 
-        private record EndContainer(String title) {}
+        private record EndContainer() {}
 
         public record StringMapInfo(String title, Map<String, String> stringMap) {
             private static final TextGraphics g = Main.g;
@@ -270,11 +258,15 @@ public abstract class GameOptions extends CustomScreen {
         }
 
         public void startContainer() {
-            add(new StartContainer());
+            startContainer("");
         }
 
-        public void endContainer(String title) {
-            add(new EndContainer(title));
+        public void startContainer(String title) {
+            add(new StartContainer(title));
+        }
+
+        public void endContainer() {
+            add(new EndContainer());
         }
 
         public void increment(int amount) {
