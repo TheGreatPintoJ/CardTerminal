@@ -44,13 +44,14 @@ MSI for windows, DMG for mac, DEB for linux, and JAR if you have JRE installed.
 - Escape: Back to main menu
 
 ## Hearts
-![hearts.png](img/hearts.png)
+![hearts-2.png](img/hearts-2.png)
 
 ### Keybinds
 - Arrows: move cursor (yellow)
 - Space: select card (play card)
 - Enter: pass cards (during passing phase)
-- Escape: back to main menu
+- Tab: show scores
+- Escape (x3): back to main menu
 
 ## Bugs
 Create an issue on this project's repository
