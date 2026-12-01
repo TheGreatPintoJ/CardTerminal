@@ -19,16 +19,18 @@ public class Gaps extends Game {
     private final Deck deck;
     private final LinkedList<LinkedList<Card>> stock = new LinkedList<>(); // 2d, row:column:card
     private final Supplier<List<Integer[]>> spaces =
-            () -> { // BACKWARDS Y:X (row:column)
+            () -> { // BACKWARDS - Y:X (row:column)
                 List<Integer[]> finalList = new ArrayList<>();
                 for (LinkedList<Card> row : stock) {
+                    int ci = 0;
                     for (Card card : row) {
                         if (card == null) {
                             Integer[] coords = new Integer[2];
                             coords[0] = stock.indexOf(row);
-                            coords[1] = row.indexOf(null);
+                            coords[1] = ci;
                             finalList.add(coords);
                         }
+                        ci++;
                     }
                 }
                 return finalList;
@@ -86,8 +88,8 @@ public class Gaps extends Game {
 
         for (LinkedList<Card> row : stock) {
             int ri = stock.indexOf(row);
+            int ci = 0;
             for (Card card : row) {
-                int ci = row.indexOf(card);
                 if (card != null) {
                     if (card == selectedCard) card.setTextColor(TextColor.ANSI.GREEN);
                     else if (ri == selectedRow && ci == selectedColumn)
@@ -99,6 +101,7 @@ public class Gaps extends Game {
                         Card.drawCardSpace(Card.width * ci, Card.height * ri, TextColor.ANSI.CYAN);
                     else Card.drawCardSpace(Card.width * ci, Card.height * ri);
                 }
+                ci++;
             }
         }
 
@@ -131,7 +134,9 @@ public class Gaps extends Game {
 
     @Override
     public Action handleInput(KeyStroke keyStroke) {
-        if (keyStroke.getKeyType().name().contains("Arrow")) {
+        if (keyStroke.getKeyType() == KeyType.Escape) {
+            return Action.BACK_TO_MENU;
+        } else if (keyStroke.getKeyType().name().contains("Arrow")) {
             List<Integer[]> spaces = this.spaces.get();
             switch (keyStroke.getKeyType()) {
                 case ArrowRight -> {
@@ -175,11 +180,32 @@ public class Gaps extends Game {
         } else if (keyStroke.getKeyType() == KeyType.Character) {
             char c = keyStroke.getCharacter();
             if (c == ' ') {
-                Card card = stock.get(selectedRow).get(selectedColumn);
-                if (card != null) selectedCard = card;
+                if (selectedCard == null) {
+                    Card card = stock.get(selectedRow).get(selectedColumn);
+                    if (card != null) selectedCard = card;
+                } else {
+                    if (spaces.get().contains(new Integer[] {selectedRow, selectedColumn})) {
+                        Integer[] old = findCard(selectedCard);
+                        stock.get(old[0]).set(old[1], null);
+                        stock.get(selectedRow).set(selectedColumn, selectedCard);
+                    }
+                }
+            } else if (c == '-') {
+                selectedCard = null;
             }
+        } else if (keyStroke.getKeyType() == KeyType.F12) {
+            return Action.RESTART;
+        } else if (keyStroke.getKeyType() == KeyType.F10) {
+            return Action.NEW_GAME;
         }
 
         return Action.NONE;
+    }
+
+    private Integer[] findCard(Card card) {
+        int row = stock.indexOf(stock.stream().filter(l -> l.contains(card)).toList().getFirst());
+        int col = stock.get(row).indexOf(card);
+
+        return new Integer[] {row, col};
     }
 }
