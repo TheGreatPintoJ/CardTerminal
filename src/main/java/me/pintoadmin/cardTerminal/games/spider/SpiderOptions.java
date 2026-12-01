@@ -54,8 +54,7 @@ public class SpiderOptions extends GameOptions {
 
         int W = this.W.get(), H = this.H.get();
 
-        Main.drawRectangle(0, 0, W - 1, H - 1);
-        Main.drawText(W / 2, 0, " " + getName() + " ");
+        mainBorder(getName());
 
         reset();
         Column col = new Column();
@@ -111,12 +110,6 @@ public class SpiderOptions extends GameOptions {
         screen.refresh(Screen.RefreshType.AUTOMATIC);
     }
 
-    @Override
-    public void setSeed(long seed) {
-        SEED = String.valueOf(seed);
-    }
-
-    @Override
     public void start() {
         Main.getInstance()
                 .setCurrentScreen(

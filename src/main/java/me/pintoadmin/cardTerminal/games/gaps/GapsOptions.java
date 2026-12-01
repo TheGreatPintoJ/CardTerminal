@@ -1,0 +1,136 @@
+package me.pintoadmin.cardTerminal.games.gaps;
+
+import com.googlecode.lanterna.input.*;
+import com.googlecode.lanterna.screen.*;
+import java.io.*;
+import java.util.*;
+import me.pintoadmin.cardTerminal.*;
+import me.pintoadmin.cardTerminal.games.solitaire.*;
+import me.pintoadmin.cardTerminal.screens.*;
+
+public class GapsOptions extends GameOptions {
+    private final long suggestedSeed = new Random().nextLong();
+    private String SEED = "";
+
+    private Option selectedOption = Option.SEED;
+
+    private enum Option {
+        SEED,
+        PLAY
+    }
+
+    public GapsOptions(String name) {
+        super(name);
+    }
+
+    private void build() throws IOException {
+        screen.clear();
+
+        mainBorder(getName());
+
+        reset();
+
+        Column col = new Column();
+        Column col2 = new Column();
+
+        col.add(
+                new Column.StringOption(
+                        () -> selectedOption == Option.SEED,
+                        "SEED",
+                        SEED,
+                        String.valueOf(suggestedSeed)));
+        col.add(new Column.ButtonOption(0, () -> selectedOption == Option.PLAY, "Play"));
+        col2.add(
+                new Column.StringMapInfo(
+                        "Keybinds",
+                        new HashMap<>() {
+                            {
+                                put("Move cursor", "◀ ▲ ▼ ▶");
+                                put("Select Card ", "Space");
+                                put("Deal Row", "Backtick (`)");
+                                put("Restart with new seed", "F10");
+                                put("Restart with same seed", "F12");
+                            }
+                        }));
+        col2.add(
+                new Column.StringMapInfo(
+                        "Statistics",
+                        new HashMap<>() {
+                            {
+                                put("Sample1", "value1");
+                                put("Sample2", "value2");
+                            }
+                        }));
+        col2.startContainer("History");
+        // for loop for history
+        col2.endContainer();
+
+        col.draw();
+        col2.draw();
+
+        screen.refresh(Screen.RefreshType.AUTOMATIC);
+    }
+
+    @Override
+    public void resize() {
+        try {
+            build();
+        } catch (IOException e) {
+            System.out.println("Ignored exception: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public Action handleInput(KeyStroke keyStroke) {
+        try {
+            if (keyStroke.getKeyType() == KeyType.Escape) {
+                return Action.BACK_TO_MENU;
+            } else if (keyStroke.getKeyType().name().contains("Arrow")) {
+                List<Option> optionValues = Arrays.stream(Option.values()).toList();
+                switch (keyStroke.getKeyType()) {
+                    case ArrowUp:
+                        selectedOption =
+                                optionValues.get(
+                                        Math.clamp(
+                                                optionValues.indexOf(selectedOption) - 1,
+                                                0,
+                                                optionValues.size() - 1));
+                        break;
+                    case ArrowDown:
+                        selectedOption =
+                                optionValues.get(
+                                        Math.clamp(
+                                                optionValues.indexOf(selectedOption) + 1,
+                                                0,
+                                                optionValues.size() - 1));
+                        break;
+                }
+                build();
+            } else if (keyStroke.getKeyType() == KeyType.Enter) {
+                if (selectedOption == Option.PLAY) {
+                    Main.getInstance()
+                            .setCurrentScreen(
+                                    !SEED.isEmpty()
+                                            ? new Gaps(Long.parseLong(SEED.substring(0, 18)))
+                                            : new Gaps(suggestedSeed));
+                }
+            } else if (keyStroke.getKeyType() == KeyType.Character) {
+                Character c = keyStroke.getCharacter();
+                // Update vars and print chars
+                if (selectedOption == Option.SEED && (Character.isDigit(c) || c == '-')) {
+                    SEED = String.valueOf(SEED) + c;
+                }
+                build();
+            } else if (keyStroke.getKeyType() == KeyType.Backspace) {
+                if (selectedOption == Option.SEED) {
+                    if (SEED.length() == 1) SEED = "";
+                    else SEED = SEED.substring(0, SEED.length() - 1);
+                }
+                build();
+            }
+        } catch (IOException e) {
+            System.out.println("Ignored exception: " + e.getMessage());
+        }
+        return Action.NONE;
+    }
+}

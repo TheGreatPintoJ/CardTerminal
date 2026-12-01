@@ -34,6 +34,9 @@ public abstract class GameOptions extends CustomScreen {
 
     protected class Column {
         private int optionY = 1;
+        private final IntSupplier index = () -> columns.indexOf(this);
+        private final IntSupplier startX = () -> W * index.getAsInt() / columns.size() + 2;
+        private final IntSupplier endX = () -> (W * (index.getAsInt() + 1)) / columns.size() - 2;
 
         private final LinkedList<Record> entries = new LinkedList<>();
 
@@ -49,8 +52,8 @@ public abstract class GameOptions extends CustomScreen {
 
             Consumer<Integer> increment = (i) -> optionY += i;
             boolean containerActive = false;
-            String containerName = "";
             int containerStart = optionY;
+            String containerName = "";
             int idx = 0;
             for (Record entry : entries) {
                 boolean tooLong = optionY + idx + 4 >= H - 2;
@@ -69,8 +72,8 @@ public abstract class GameOptions extends CustomScreen {
                 } else if (entry instanceof StartContainer(String title)) {
                     if (!containerActive) {
                         containerActive = true;
-                        containerName = title;
                         containerStart = optionY;
+                        containerName = title;
                         increment.accept(1);
                     }
                 } else if (entry instanceof EndContainer || tooLong) {
@@ -78,6 +81,10 @@ public abstract class GameOptions extends CustomScreen {
                         containerActive = false;
                         Main.drawRectangle(
                                 startX, containerStart, endX, (tooLong ? H - 2 : optionY));
+                        Main.drawText(
+                                W / columns.size() / 2 + (index * (W / columns.size())),
+                                containerStart,
+                                " " + containerName + " ");
                         if (!containerName.isEmpty())
                             Main.drawText(middleX, containerStart, " " + containerName + " ");
                         increment.accept(1);
@@ -255,10 +262,6 @@ public abstract class GameOptions extends CustomScreen {
             public void run(Consumer<Integer> increment) {
                 increment.accept(amount);
             }
-        }
-
-        public void startContainer() {
-            startContainer("");
         }
 
         public void startContainer(String title) {
