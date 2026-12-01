@@ -18,10 +18,6 @@ public abstract class GameOptions extends CustomScreen {
         this.name = name;
     }
 
-    public abstract void setSeed(long seed);
-
-    public abstract void start();
-
     public String getName() {
         return name;
     }
@@ -30,6 +26,12 @@ public abstract class GameOptions extends CustomScreen {
 
     protected void reset() {
         columns.clear();
+    }
+
+    protected void mainBorder(String title) {
+        g.disableModifiers(SGR.REVERSE);
+        Main.drawRectangle(0, 0, W - 1, H - 1);
+        Main.drawText(W / 2, 0, " " + title + " ");
     }
 
     protected class Column {
