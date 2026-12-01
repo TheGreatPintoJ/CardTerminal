@@ -269,8 +269,12 @@ public class Card {
     }
 
     public static void drawCardSpace(int x, int y) throws IOException {
+        drawCardSpace(x, y, new TextColor.RGB(50, 50, 50));
+    }
+
+    public static void drawCardSpace(int x, int y, TextColor color) throws IOException {
         Main.g.setBackgroundColor(Main.BLACK);
-        Main.g.setForegroundColor(new TextColor.RGB(50, 50, 50));
+        Main.g.setForegroundColor(color);
 
         Main.g.drawLine(x + 1, y, x + 7, y, '─');
         Main.g.drawLine(x + 1, y + 6, x + 7, y + 6, '─');

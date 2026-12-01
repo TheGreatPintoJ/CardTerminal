@@ -53,11 +53,6 @@ public class HeartsOptions extends GameOptions {
         super(name);
     }
 
-    @Override
-    public void setSeed(long seed) {
-        SEED = String.valueOf(seed);
-    }
-
     private void build() throws IOException {
         screen.clear();
         Arrays.stream(SGR.values()).toList().forEach(g::disableModifiers);
@@ -72,7 +67,7 @@ public class HeartsOptions extends GameOptions {
         Column col = new Column();
         Column col2 = new Column();
 
-        col.startContainer();
+        col.startContainer("");
         col.add(
                 new Column.StringOption(
                         () -> selectedOption == Option.SEED,
@@ -85,15 +80,15 @@ public class HeartsOptions extends GameOptions {
         col.add(
                 new Column.IntegerOption(
                         () -> selectedOption == Option.HOST_PORT, "PORT", hostPort));
-        col.endContainer("");
+        col.endContainer();
         col.add(new Column.ButtonOption(-1, () -> selectedOption == Option.PLAY_HOST, "Host"));
 
-        col.startContainer();
+        col.startContainer("");
         col.add(new Column.StringOption(() -> selectedOption == Option.HOST, "HOST", host, ""));
         col.add(
                 new Column.IntegerOption(
                         () -> selectedOption == Option.JOIN_PORT, "PORT", joinPort));
-        col.endContainer("");
+        col.endContainer();
         col.add(new Column.ButtonOption(-1, () -> selectedOption == Option.PLAY_JOIN, "Join"));
 
         col.draw();
@@ -170,9 +165,6 @@ public class HeartsOptions extends GameOptions {
 
         screen.refresh(Screen.RefreshType.AUTOMATIC);
     }
-
-    @Override
-    public void start() {}
 
     private void host() {
         Main.getInstance()

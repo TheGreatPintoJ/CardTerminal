@@ -2,7 +2,6 @@ package me.pintoadmin.cardTerminal.games.solitaire;
 
 import com.googlecode.lanterna.SGR;
 import com.googlecode.lanterna.graphics.TextGraphics;
-import com.googlecode.lanterna.gui2.*;
 import com.googlecode.lanterna.input.KeyStroke;
 import com.googlecode.lanterna.input.KeyType;
 import com.googlecode.lanterna.screen.Screen;
@@ -133,20 +132,6 @@ public class SolitaireOptions extends GameOptions {
         }
 
         screen.refresh(Screen.RefreshType.AUTOMATIC);
-    }
-
-    @Override
-    public void setSeed(long seed) {
-        SEED = String.valueOf(seed);
-    }
-
-    @Override
-    public void start() {
-        Main.getInstance()
-                .setCurrentScreen(
-                        !SEED.isEmpty()
-                                ? new Solitaire(type, Long.parseLong(SEED))
-                                : new Solitaire());
     }
 
     @Override

@@ -54,8 +54,7 @@ public class SpiderOptions extends GameOptions {
 
         int W = this.W.get(), H = this.H.get();
 
-        Main.drawRectangle(0, 0, W - 1, H - 1);
-        Main.drawText(W / 2, 0, " " + getName() + " ");
+        mainBorder(getName());
 
         reset();
         Column col = new Column();
@@ -73,11 +72,6 @@ public class SpiderOptions extends GameOptions {
         col.draw();
 
         {
-            //            int startY = 2;
-            //            for (Map.Entry<String, String> entry : keybinds.entrySet()) { // keeping
-            // in until history adapted for gameoptions methods
-            //                startY++;
-            //            }
             col2.add(new Column.StringMapInfo("Keybinds", keybinds));
 
             HashMap<String, String> statsMap =
@@ -95,7 +89,7 @@ public class SpiderOptions extends GameOptions {
                     };
             col2.add(new Column.StringMapInfo("Statistics", statsMap));
 
-            col2.startContainer();
+            col2.startContainer("History");
             for (Map<String, Object> game : StatsManager.getGames("spider").reversed()) {
                 String seed = game.get("seed").toString();
                 String moves = game.get("moves").toString();
@@ -112,33 +106,7 @@ public class SpiderOptions extends GameOptions {
                                     }
                                 }));
             }
-            col2.endContainer("History");
-
-            //            Main.drawRectangle(W / 2, startY + 5, W - 2, H - 2);
-            //            Main.drawText(3 * W / 4, startY + 5, " History ");
-            //            startY += 6;
-            //            int i = 0;
-            //            for (Map<String, Object> map : StatsManager.getGames("spider").reversed())
-            // {
-            //                if (startY + i + 4 >= H - 2) {
-            //                    Main.drawText(3 * W / 4, startY + i, "● ● ●");
-            //                    break;
-            //                }
-            //
-            //                String seed = map.get("seed").toString();
-            //                int moves = Integer.parseInt(map.get("moves").toString());
-            //                long elapsed = Long.parseLong(map.get("elapsed").toString());
-            //
-            //                Main.drawRectangle(W / 2 + 1, startY + i, W - 3, startY + i + 4);
-            //                Main.drawText(3 * W / 4, startY + i, map.get("time").toString());
-            //
-            //                Main.drawTextLeft(W / 2 + 2, startY + i + 1, "Seed: " + seed);
-            //                Main.drawTextLeft(W / 2 + 2, startY + i + 2, "Moves: " + moves);
-            //                Main.drawTextLeft(W / 2 + 2, startY + i + 3, "Time: " + (elapsed /
-            // 1000.0));
-            //
-            //                i += 5;
-            //            }
+            col2.endContainer();
 
             col2.draw();
         }
@@ -146,12 +114,6 @@ public class SpiderOptions extends GameOptions {
         screen.refresh(Screen.RefreshType.AUTOMATIC);
     }
 
-    @Override
-    public void setSeed(long seed) {
-        SEED = String.valueOf(seed);
-    }
-
-    @Override
     public void start() {
         Main.getInstance()
                 .setCurrentScreen(
