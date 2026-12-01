@@ -115,7 +115,7 @@ public class HeartsOptions extends GameOptions {
                                         "Average Score",
                                         String.valueOf(
                                                 StatsManager.getAverageInt("score", "solitaire")));
-                                put("Win Percentgae", winPercent + "%");
+                                put("Win Percentage", winPercent + "%");
                             }
                         }));
 
