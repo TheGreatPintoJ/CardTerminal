@@ -8,7 +8,6 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
-import me.pintoadmin.cardTerminal.games.solitaire.*;
 
 public class Gaps extends Game {
     private final long SEED;
@@ -19,6 +18,21 @@ public class Gaps extends Game {
 
     private final Deck deck;
     private final LinkedList<LinkedList<Card>> stock = new LinkedList<>(); // 2d, row:column:card
+    private final Supplier<List<Integer[]>> spaces =
+            () -> { // BACKWARDS Y:X (row:column)
+                List<Integer[]> finalList = new ArrayList<>();
+                for (LinkedList<Card> row : stock) {
+                    for (Card card : row) {
+                        if (card == null) {
+                            Integer[] coords = new Integer[2];
+                            coords[0] = stock.indexOf(row);
+                            coords[1] = row.indexOf(null);
+                            finalList.add(coords);
+                        }
+                    }
+                }
+                return finalList;
+            };
     private final LinkedList<GapsMove> moves = new LinkedList<>();
     private final LinkedList<GapsMove> movesUndone = new LinkedList<>();
 
@@ -28,6 +42,7 @@ public class Gaps extends Game {
     private int selectedColumn = 0;
     private int selectedRow = 0;
     private Card selectedCard;
+    private int selectedSpace = 0;
 
     public Gaps() {
         this(new Random().nextLong());
@@ -117,21 +132,52 @@ public class Gaps extends Game {
     @Override
     public Action handleInput(KeyStroke keyStroke) {
         if (keyStroke.getKeyType().name().contains("Arrow")) {
+            List<Integer[]> spaces = this.spaces.get();
             switch (keyStroke.getKeyType()) {
                 case ArrowRight -> {
-                    if (selectedColumn < 13) selectedColumn++;
+                    if (selectedCard == null) {
+                        if (selectedColumn < 13) selectedColumn++;
+                    } else {
+                        if (selectedSpace < 3) selectedSpace++;
+                        selectedRow = spaces.get(selectedSpace)[0];
+                        selectedColumn = spaces.get(selectedSpace)[1];
+                    }
                 }
                 case ArrowLeft -> {
-                    if (selectedColumn > 0) selectedColumn--;
+                    if (selectedCard == null) {
+                        if (selectedColumn > 0) selectedColumn--;
+                    } else {
+                        if (selectedSpace > 0) selectedSpace--;
+                        selectedRow = spaces.get(selectedSpace)[0];
+                        selectedColumn = spaces.get(selectedSpace)[1];
+                    }
                 }
                 case ArrowUp -> {
-                    if (selectedRow > 0) selectedRow--;
+                    if (selectedCard == null) {
+                        if (selectedRow > 0) selectedRow--;
+                    } else {
+                        if (selectedSpace > 0) selectedSpace--;
+                        selectedRow = spaces.get(selectedSpace)[0];
+                        selectedColumn = spaces.get(selectedSpace)[1];
+                    }
                 }
                 case ArrowDown -> {
-                    if (selectedRow < 3) selectedRow++;
+                    if (selectedCard == null) {
+                        if (selectedRow < 3) selectedRow++;
+                    } else {
+                        if (selectedSpace < 3) selectedSpace++;
+                        selectedRow = spaces.get(selectedSpace)[0];
+                        selectedColumn = spaces.get(selectedSpace)[1];
+                    }
                 }
             }
             resize();
+        } else if (keyStroke.getKeyType() == KeyType.Character) {
+            char c = keyStroke.getCharacter();
+            if (c == ' ') {
+                Card card = stock.get(selectedRow).get(selectedColumn);
+                if (card != null) selectedCard = card;
+            }
         }
 
         return Action.NONE;
