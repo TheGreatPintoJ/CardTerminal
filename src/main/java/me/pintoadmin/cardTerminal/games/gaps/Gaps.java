@@ -50,6 +50,8 @@ public class Gaps extends Game {
     private boolean error = false;
     private boolean errorAnim = false;
 
+    private int redeals = 0;
+
     public Gaps() {
         this(new Random().nextLong());
     }
@@ -121,6 +123,8 @@ public class Gaps extends Game {
                 ci++;
             }
         }
+
+        Main.drawText(W / 2, Card.height * 4 + 1, "Redeals left: " + (2 - redeals));
 
         screen.refresh(Screen.RefreshType.DELTA);
     }
@@ -200,24 +204,7 @@ public class Gaps extends Game {
                     Card card = stock.get(selectedRow).get(selectedColumn);
                     if (card != null) selectedCard = card;
                     if (getCrossedSpaces().size() >= 4) {
-                        animations
-                                .sequence()
-                                .then(() -> selectedCard = null)
-                                .then(() -> errorAnim = true)
-                                .frames(
-                                        4,
-                                        250,
-                                        f -> {
-                                            error = f % 2 == 0;
-                                            resize();
-                                        })
-                                .then(
-                                        () -> {
-                                            errorAnim = false;
-                                            error = false;
-                                            resize();
-                                        })
-                                .start();
+                        errorBlink();
                     }
                 } else {
                     List<Integer[]> space =
@@ -238,10 +225,13 @@ public class Gaps extends Game {
                     }
                 }
             } else if (c == '`') {
-                GapsMove move = new GapsMove(this, GapsMove.Type.REDEAL, null, null, null);
-                move.execute();
-                moves.add(move);
-                selectedCard = null;
+                if (redeals < 2) {
+                    GapsMove move = new GapsMove(this, GapsMove.Type.REDEAL, null, null, null);
+                    move.execute();
+                    moves.add(move);
+                    selectedCard = null;
+                    redeals++;
+                } else errorBlink();
             } else if (c == '-') {
                 selectedCard = null;
             } else if (c == '[') {
@@ -261,6 +251,27 @@ public class Gaps extends Game {
         resize();
 
         return Action.NONE;
+    }
+
+    private void errorBlink() {
+        animations
+                .sequence()
+                .then(() -> selectedCard = null)
+                .then(() -> errorAnim = true)
+                .frames(
+                        4,
+                        250,
+                        f -> {
+                            error = f % 2 == 0;
+                            resize();
+                        })
+                .then(
+                        () -> {
+                            errorAnim = false;
+                            error = false;
+                            resize();
+                        })
+                .start();
     }
 
     private List<Integer[]> getCrossedSpaces() {
