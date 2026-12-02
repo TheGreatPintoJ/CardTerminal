@@ -98,7 +98,9 @@ public class Gaps extends Game {
                     card.draw(Card.width * ci, Card.height * ri, true);
                 } else {
                     int finalCi = ci;
-                    boolean crossed = getCrossedSpaces().stream().anyMatch(i -> i[0] == ri && i[1] == finalCi);
+                    boolean crossed =
+                            getCrossedSpaces().stream()
+                                    .anyMatch(i -> i[0] == ri && i[1] == finalCi);
                     if (ri == selectedRow && ci == selectedColumn)
                         Card.drawCardSpace(
                                 Card.width * ci,
@@ -190,7 +192,7 @@ public class Gaps extends Game {
             char c = keyStroke.getCharacter();
             if (c == ' ') {
                 if (selectedCard == null) {
-                    if(getCrossedSpaces().size() < 4) {
+                    if (getCrossedSpaces().size() < 4) {
                         Card card = stock.get(selectedRow).get(selectedColumn);
                         if (card != null) selectedCard = card;
                     }
@@ -233,17 +235,17 @@ public class Gaps extends Game {
         return Action.NONE;
     }
 
-    private List<Integer[]> getCrossedSpaces(){
+    private List<Integer[]> getCrossedSpaces() {
         List<Integer[]> finalList = new ArrayList<>();
         for (Integer[] arr : spaces.get()) {
             Card beforeCard = stock.get(arr[0]).get(arr[1] - 1);
             boolean crossed =
                     beforeCard == null
                             || (beforeCard.getRank() == Card.Rank.KING
-                            || (selectedCard != null
-                            && beforeCard.getRank().toInt()
-                            != selectedCard.getRank().toInt() - 1));
-            if(crossed) finalList.add(arr);
+                                    || (selectedCard != null
+                                            && beforeCard.getRank().toInt()
+                                                    != selectedCard.getRank().toInt() - 1));
+            if (crossed) finalList.add(arr);
         }
         return finalList;
     }
