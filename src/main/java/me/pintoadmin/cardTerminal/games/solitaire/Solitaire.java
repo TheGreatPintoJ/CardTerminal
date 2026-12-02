@@ -177,7 +177,7 @@ public class Solitaire extends Game {
                             Location.DECK,
                             -1,
                             SolitaireMove.Type.SHUFFLE);
-            move.setOldDiscard(deck.restartDiscard());
+            move.setOldDiscard(deck.restartAll());
             move.setShuffled(deck.getCardsInDeck());
             moves.add(move);
 

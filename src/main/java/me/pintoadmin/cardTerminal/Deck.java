@@ -99,14 +99,14 @@ public class Deck {
         cardsInDeck.remove(card);
     }
 
-    public List<Card> restartDiscard() {
+    public List<Card> restartAll() {
         List<Card> list = List.copyOf(cardsInDiscard);
         cardsInDeck.addAll(cardsInDiscard);
         cardsInDiscard.clear();
         return list;
     }
 
-    public List<Card> shuffleDiscard() {
+    public List<Card> shuffleAll() {
         List<Card> list = List.copyOf(cardsInDiscard);
         cardsInDeck.addAll(cardsInDiscard);
         cardsInDiscard.clear();
@@ -114,6 +114,12 @@ public class Deck {
         long index = nextShuffleIndex++;
         Collections.shuffle(cardsInDeck, new Random(SEED ^ index));
         return list;
+    }
+
+    public List<Card> shuffleDiscard() {
+        long index = nextShuffleIndex++;
+        Collections.shuffle(cardsInDiscard, new Random(SEED ^ index));
+        return cardsInDiscard;
     }
 
     private void shuffle() {

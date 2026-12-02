@@ -206,7 +206,7 @@ public class Gaps extends Game {
                                 .then(() -> errorAnim = true)
                                 .frames(
                                         4,
-                                        500,
+                                        250,
                                         f -> {
                                             error = f % 2 == 0;
                                             resize();
@@ -237,6 +237,11 @@ public class Gaps extends Game {
                         selectedCard = null;
                     }
                 }
+            } else if (c == '`') {
+                GapsMove move = new GapsMove(this, GapsMove.Type.REDEAL, null, null, null);
+                move.execute();
+                moves.add(move);
+                selectedCard = null;
             } else if (c == '-') {
                 selectedCard = null;
             } else if (c == '[') {
@@ -261,7 +266,7 @@ public class Gaps extends Game {
     private List<Integer[]> getCrossedSpaces() {
         List<Integer[]> finalList = new ArrayList<>();
         for (Integer[] arr : spaces.get()) {
-            Card beforeCard = stock.get(arr[0]).get(arr[1] - 1);
+            Card beforeCard = arr[1] > 0 ? stock.get(arr[0]).get(arr[1] - 1) : null;
             boolean crossed =
                     beforeCard == null
                             || (beforeCard.getRank() == Card.Rank.KING

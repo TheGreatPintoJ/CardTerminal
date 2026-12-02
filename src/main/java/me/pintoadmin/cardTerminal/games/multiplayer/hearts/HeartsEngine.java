@@ -305,7 +305,7 @@ public class HeartsEngine {
         server.updateClients();
         server.resizeClients();
 
-        deck.shuffleDiscard();
+        deck.shuffleAll();
         for (int i = 0; i < 13; i++) {
             hands[0].add(deck.drawCard());
             hands[1].add(deck.drawCard());
