@@ -49,7 +49,8 @@ public class GapsMove {
             int ri = 0;
             for (LinkedList<Card> row : gaps.stock) {
                 int keep = 1; // column 0 is always the ace
-                while (keep < row.size() && inSequence(row.get(keep - 1), row.get(keep))) keep++;
+                while (keep < row.size() && Gaps.inSequence(row.get(keep - 1), row.get(keep)))
+                    keep++;
                 for (int i = keep; i < row.size(); i++) pool.add(row.get(i));
                 kept[ri++] = keep;
             }
@@ -66,13 +67,6 @@ public class GapsMove {
             }
             postStock = copyStock(gaps.stock);
         }
-    }
-
-    private static boolean inSequence(Card before, Card card) {
-        return before != null
-                && card != null
-                && card.getSuit() == before.getSuit()
-                && card.getRank().toInt() == before.getRank().toInt() + 1;
     }
 
     private static LinkedList<LinkedList<Card>> copyStock(LinkedList<LinkedList<Card>> stock) {
@@ -98,5 +92,9 @@ public class GapsMove {
 
     public void setPreStock(LinkedList<LinkedList<Card>> preStock) {
         this.preStock = preStock;
+    }
+
+    public Type getType() {
+        return type;
     }
 }

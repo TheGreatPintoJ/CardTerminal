@@ -51,6 +51,7 @@ public class Gaps extends Game {
     private boolean errorAnim = false;
 
     private int redeals = 0;
+    private final int maxRedeals = 999;
 
     public Gaps() {
         this(new Random().nextLong());
@@ -127,7 +128,9 @@ public class Gaps extends Game {
             }
         }
 
-        Main.drawText(W / 2, (H / 2) + (Card.height * 2) + 1, "Redeals left: " + (2 - redeals));
+        g.setForegroundColor(TextColor.ANSI.WHITE);
+        Main.drawText(
+                W / 2, (H / 2) + (Card.height * 2) + 1, "Redeals left: " + (maxRedeals - redeals));
 
         screen.refresh(Screen.RefreshType.DELTA);
     }
@@ -224,14 +227,16 @@ public class Gaps extends Game {
                                         space.getFirst());
                         move.execute();
                         moves.add(move);
+                        movesUndone.clear();
                         selectedCard = null;
                     }
                 }
             } else if (c == '`') {
-                if (redeals < 2) {
+                if (redeals < maxRedeals) {
                     GapsMove move = new GapsMove(this, GapsMove.Type.REDEAL, null, null, null);
                     move.execute();
                     moves.add(move);
+                    movesUndone.clear();
                     selectedCard = null;
                     redeals++;
                 } else errorBlink();
@@ -239,12 +244,18 @@ public class Gaps extends Game {
                 selectedCard = null;
             } else if (c == '[') {
                 if (moves.isEmpty()) return Action.NONE;
-                movesUndone.add(moves.getLast());
-                moves.removeLast().undo();
+                GapsMove move = moves.getLast();
+                movesUndone.add(move);
+                moves.remove(move);
+                move.undo();
+                if (move.getType() == GapsMove.Type.REDEAL) redeals--;
             } else if (c == ']') {
                 if (movesUndone.isEmpty()) return Action.NONE;
-                moves.add(movesUndone.getLast());
-                movesUndone.removeLast().execute();
+                GapsMove move = movesUndone.getLast();
+                moves.add(move);
+                moves.remove(move);
+                move.execute();
+                if (move.getType() == GapsMove.Type.REDEAL) redeals++;
             }
         } else if (keyStroke.getKeyType() == KeyType.F12) {
             return Action.RESTART;
@@ -253,7 +264,23 @@ public class Gaps extends Game {
         }
         resize();
 
+        if (checkWin()) System.out.println("Game won");
+
         return Action.NONE;
+    }
+
+    private boolean checkWin() {
+        int[] kept = new int[stock.size()];
+        List<Card> pool = new ArrayList<>();
+        int ri = 0;
+        for (LinkedList<Card> row : stock) {
+            int keep = 1; // column 0 is always the ace
+            while (keep < row.size() && inSequence(row.get(keep - 1), row.get(keep))) keep++;
+            for (int i = keep; i < row.size(); i++) pool.add(row.get(i));
+            kept[ri++] = keep;
+        }
+
+        return kept[0] == 13 && kept[1] == 13 && kept[2] == 13 && kept[3] == 13;
     }
 
     private void errorBlink() {
@@ -299,5 +326,12 @@ public class Gaps extends Game {
         int col = stock.get(row).indexOf(card);
 
         return new Integer[] {row, col};
+    }
+
+    public static boolean inSequence(Card before, Card card) {
+        return before != null
+                && card != null
+                && card.getSuit() == before.getSuit()
+                && card.getRank().toInt() == before.getRank().toInt() + 1;
     }
 }
