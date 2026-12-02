@@ -16,6 +16,8 @@ public class Gaps extends Game {
     private final Supplier<Long> time =
             () -> TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
 
+    private final Timeline animations = new Timeline("Gaps animations");
+
     protected final Deck deck;
     protected final LinkedList<LinkedList<Card>> stock = new LinkedList<>(); // 2d, row:column:card
     protected final Supplier<List<Integer[]>> spaces =
@@ -45,6 +47,8 @@ public class Gaps extends Game {
     private int selectedRow = 0;
     private Card selectedCard;
     private int selectedSpace = 0;
+    private boolean error = false;
+    private boolean errorAnim = false;
 
     public Gaps() {
         this(new Random().nextLong());
@@ -81,7 +85,7 @@ public class Gaps extends Game {
         resize();
     }
 
-    private void drawGame() throws IOException {
+    private synchronized void drawGame() throws IOException {
         screen.clear();
 
         int W = WIDTH.get(), H = HEIGHT.get();
@@ -91,9 +95,10 @@ public class Gaps extends Game {
             int ci = 0;
             for (Card card : row) {
                 if (card != null) {
-                    if (card == selectedCard) card.setTextColor(TextColor.ANSI.GREEN);
+                    if (card == selectedCard)
+                        card.setTextColor(error ? TextColor.ANSI.RED : TextColor.ANSI.GREEN);
                     else if (ri == selectedRow && ci == selectedColumn)
-                        card.setTextColor(TextColor.ANSI.YELLOW);
+                        card.setTextColor(error ? TextColor.ANSI.RED : TextColor.ANSI.YELLOW);
                     else card.setTextColor(TextColor.ANSI.WHITE);
                     card.draw(Card.width * ci, Card.height * ri, true);
                 } else {
@@ -101,11 +106,11 @@ public class Gaps extends Game {
                     boolean crossed =
                             getCrossedSpaces().stream()
                                     .anyMatch(i -> i[0] == ri && i[1] == finalCi);
-                    if (ri == selectedRow && ci == selectedColumn)
+                    if (ri == selectedRow && ci == selectedColumn || error)
                         Card.drawCardSpace(
                                 Card.width * ci,
                                 Card.height * ri,
-                                crossed ? TextColor.ANSI.RED : TextColor.ANSI.CYAN);
+                                crossed || error ? TextColor.ANSI.RED : TextColor.ANSI.CYAN);
                     else Card.drawCardSpace(Card.width * ci, Card.height * ri);
                     if (crossed)
                         g.setCharacter(
@@ -148,7 +153,7 @@ public class Gaps extends Game {
     public Action handleInput(KeyStroke keyStroke) {
         if (keyStroke.getKeyType() == KeyType.Escape) {
             return Action.BACK_TO_MENU;
-        } else if (keyStroke.getKeyType().name().contains("Arrow")) {
+        } else if (keyStroke.getKeyType().name().contains("Arrow") && !errorAnim) {
             List<Integer[]> spaces = this.spaces.get();
             switch (keyStroke.getKeyType()) {
                 case ArrowRight -> {
@@ -190,11 +195,29 @@ public class Gaps extends Game {
             }
         } else if (keyStroke.getKeyType() == KeyType.Character) {
             char c = keyStroke.getCharacter();
-            if (c == ' ') {
+            if (c == ' ' && !errorAnim) {
                 if (selectedCard == null) {
-                    if (getCrossedSpaces().size() < 4) {
-                        Card card = stock.get(selectedRow).get(selectedColumn);
-                        if (card != null) selectedCard = card;
+                    Card card = stock.get(selectedRow).get(selectedColumn);
+                    if (card != null) selectedCard = card;
+                    if (getCrossedSpaces().size() >= 4) {
+                        animations
+                                .sequence()
+                                .then(() -> selectedCard = null)
+                                .then(() -> errorAnim = true)
+                                .frames(
+                                        4,
+                                        500,
+                                        f -> {
+                                            error = f % 2 == 0;
+                                            resize();
+                                        })
+                                .then(
+                                        () -> {
+                                            errorAnim = false;
+                                            error = false;
+                                            resize();
+                                        })
+                                .start();
                     }
                 } else {
                     List<Integer[]> space =
@@ -243,8 +266,10 @@ public class Gaps extends Game {
                     beforeCard == null
                             || (beforeCard.getRank() == Card.Rank.KING
                                     || (selectedCard != null
-                                            && beforeCard.getRank().toInt()
-                                                    != selectedCard.getRank().toInt() - 1));
+                                            && (beforeCard.getRank().toInt()
+                                                            != selectedCard.getRank().toInt() - 1
+                                                    || beforeCard.getSuit()
+                                                            != selectedCard.getSuit())));
             if (crossed) finalList.add(arr);
         }
         return finalList;
