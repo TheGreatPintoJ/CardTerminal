@@ -16,9 +16,9 @@ public class Gaps extends Game {
     private final Supplier<Long> time =
             () -> TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
 
-    private final Deck deck;
-    private final LinkedList<LinkedList<Card>> stock = new LinkedList<>(); // 2d, row:column:card
-    private final Supplier<List<Integer[]>> spaces =
+    protected final Deck deck;
+    protected final LinkedList<LinkedList<Card>> stock = new LinkedList<>(); // 2d, row:column:card
+    protected final Supplier<List<Integer[]>> spaces =
             () -> { // BACKWARDS - Y:X (row:column)
                 List<Integer[]> finalList = new ArrayList<>();
                 for (LinkedList<Card> row : stock) {
@@ -97,9 +97,19 @@ public class Gaps extends Game {
                     else card.setTextColor(TextColor.ANSI.WHITE);
                     card.draw(Card.width * ci, Card.height * ri, true);
                 } else {
+                    int finalCi = ci;
+                    boolean crossed = getCrossedSpaces().stream().anyMatch(i -> i[0] == ri && i[1] == finalCi);
                     if (ri == selectedRow && ci == selectedColumn)
-                        Card.drawCardSpace(Card.width * ci, Card.height * ri, TextColor.ANSI.CYAN);
+                        Card.drawCardSpace(
+                                Card.width * ci,
+                                Card.height * ri,
+                                crossed ? TextColor.ANSI.RED : TextColor.ANSI.CYAN);
                     else Card.drawCardSpace(Card.width * ci, Card.height * ri);
+                    if (crossed)
+                        g.setCharacter(
+                                (Card.width * ci) + (Card.width / 2),
+                                (Card.height * ri) + (Card.height / 2),
+                                'X');
                 }
                 ci++;
             }
@@ -176,30 +186,66 @@ public class Gaps extends Game {
                     }
                 }
             }
-            resize();
         } else if (keyStroke.getKeyType() == KeyType.Character) {
             char c = keyStroke.getCharacter();
             if (c == ' ') {
                 if (selectedCard == null) {
-                    Card card = stock.get(selectedRow).get(selectedColumn);
-                    if (card != null) selectedCard = card;
+                    if(getCrossedSpaces().size() < 4) {
+                        Card card = stock.get(selectedRow).get(selectedColumn);
+                        if (card != null) selectedCard = card;
+                    }
                 } else {
-                    if (spaces.get().contains(new Integer[] {selectedRow, selectedColumn})) {
-                        Integer[] old = findCard(selectedCard);
-                        stock.get(old[0]).set(old[1], null);
-                        stock.get(selectedRow).set(selectedColumn, selectedCard);
+                    List<Integer[]> space =
+                            spaces.get().stream()
+                                    .filter(i -> i[0] == selectedRow && i[1] == selectedColumn)
+                                    .toList();
+                    if (!space.isEmpty()) {
+                        GapsMove move =
+                                new GapsMove(
+                                        this,
+                                        GapsMove.Type.MOVE,
+                                        selectedCard,
+                                        findCard(selectedCard),
+                                        space.getFirst());
+                        move.execute();
+                        moves.add(move);
+                        selectedCard = null;
                     }
                 }
             } else if (c == '-') {
                 selectedCard = null;
+            } else if (c == '[') {
+                if (moves.isEmpty()) return Action.NONE;
+                movesUndone.add(moves.getLast());
+                moves.removeLast().undo();
+            } else if (c == ']') {
+                if (movesUndone.isEmpty()) return Action.NONE;
+                moves.add(movesUndone.getLast());
+                movesUndone.removeLast().execute();
             }
         } else if (keyStroke.getKeyType() == KeyType.F12) {
             return Action.RESTART;
         } else if (keyStroke.getKeyType() == KeyType.F10) {
             return Action.NEW_GAME;
         }
+        resize();
 
         return Action.NONE;
+    }
+
+    private List<Integer[]> getCrossedSpaces(){
+        List<Integer[]> finalList = new ArrayList<>();
+        for (Integer[] arr : spaces.get()) {
+            Card beforeCard = stock.get(arr[0]).get(arr[1] - 1);
+            boolean crossed =
+                    beforeCard == null
+                            || (beforeCard.getRank() == Card.Rank.KING
+                            || (selectedCard != null
+                            && beforeCard.getRank().toInt()
+                            != selectedCard.getRank().toInt() - 1));
+            if(crossed) finalList.add(arr);
+        }
+        return finalList;
     }
 
     private Integer[] findCard(Card card) {

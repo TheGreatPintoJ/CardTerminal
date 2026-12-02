@@ -1,5 +1,6 @@
 package me.pintoadmin.cardTerminal.games.gaps;
 
+import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.input.*;
 import com.googlecode.lanterna.screen.*;
 import java.io.*;
@@ -26,9 +27,9 @@ public class GapsOptions extends GameOptions {
     private void build() throws IOException {
         screen.clear();
 
-        mainBorder(getName());
-
         reset();
+        g.enableModifiers(SGR.BOLD);
+        mainBorder(getName());
 
         Column col = new Column();
         Column col2 = new Column();
