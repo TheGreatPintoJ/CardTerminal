@@ -92,6 +92,9 @@ public class Gaps extends Game {
 
         int W = WIDTH.get(), H = HEIGHT.get();
 
+        int offsetX = (W / 2) - (Card.width * 7);
+        int offsetY = (H / 2) - (Card.height * 2);
+
         for (LinkedList<Card> row : stock) {
             int ri = stock.indexOf(row);
             int ci = 0;
@@ -102,7 +105,7 @@ public class Gaps extends Game {
                     else if (ri == selectedRow && ci == selectedColumn)
                         card.setTextColor(error ? TextColor.ANSI.RED : TextColor.ANSI.YELLOW);
                     else card.setTextColor(TextColor.ANSI.WHITE);
-                    card.draw(Card.width * ci, Card.height * ri, true);
+                    card.draw(offsetX + Card.width * ci, offsetY + Card.height * ri, true);
                 } else {
                     int finalCi = ci;
                     boolean crossed =
@@ -110,21 +113,21 @@ public class Gaps extends Game {
                                     .anyMatch(i -> i[0] == ri && i[1] == finalCi);
                     if (ri == selectedRow && ci == selectedColumn || error)
                         Card.drawCardSpace(
-                                Card.width * ci,
-                                Card.height * ri,
+                                offsetX + Card.width * ci,
+                                offsetY + Card.height * ri,
                                 crossed || error ? TextColor.ANSI.RED : TextColor.ANSI.CYAN);
-                    else Card.drawCardSpace(Card.width * ci, Card.height * ri);
+                    else Card.drawCardSpace(offsetX + Card.width * ci, offsetY + Card.height * ri);
                     if (crossed)
                         g.setCharacter(
-                                (Card.width * ci) + (Card.width / 2),
-                                (Card.height * ri) + (Card.height / 2),
+                                offsetX + (Card.width * ci) + (Card.width / 2),
+                                offsetY + (Card.height * ri) + (Card.height / 2),
                                 'X');
                 }
                 ci++;
             }
         }
 
-        Main.drawText(W / 2, Card.height * 4 + 1, "Redeals left: " + (2 - redeals));
+        Main.drawText(W / 2, (H / 2) + (Card.height * 2) + 1, "Redeals left: " + (2 - redeals));
 
         screen.refresh(Screen.RefreshType.DELTA);
     }
