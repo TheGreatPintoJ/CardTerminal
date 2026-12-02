@@ -12,6 +12,7 @@ public class GapsMove {
     private final Integer[] toLoc;
     private LinkedList<LinkedList<Card>> preStock;
     private LinkedList<LinkedList<Card>> postStock;
+    private long preShuffleIndex;
 
     public enum Type {
         MOVE,
@@ -38,36 +39,46 @@ public class GapsMove {
                 gaps.stock.get(toLoc[0]).set(toLoc[1], card);
             }
         } else if (type == Type.REDEAL) {
-            preStock = new LinkedList<>(gaps.stock);
+            preStock = copyStock(gaps.stock);
+            preShuffleIndex = deck.getNextShuffleIndex();
+
+            // Per row: keep the run that is in sequence from the ace, pick up everything else.
+            // Gaps (nulls) are picked up too, so they get shuffled in with the cards.
+            int[] kept = new int[gaps.stock.size()];
+            List<Card> pool = new ArrayList<>();
+            int ri = 0;
             for (LinkedList<Card> row : gaps.stock) {
-                int ci = 0;
-                for (Card card : row) {
-                    //noinspection ConstantValue
-                    Card beforeCard = ci > 0 ? row.get(ci - 1) : null;
-                    //noinspection ConstantValue
-                    if (card == null
-                            || (beforeCard != null
-                                    && card.getRank().toInt() != beforeCard.getRank().toInt() + 1
-                                    && card.getSuit() == beforeCard.getSuit())) {
-                        for (int i = ci; i < row.size(); i++) {
-                            deck.discardCard(row.get(i));
-                            row.set(i, null);
-                        }
-                        break;
-                    }
-                    ci++;
-                }
+                int keep = 1; // column 0 is always the ace
+                while (keep < row.size() && inSequence(row.get(keep - 1), row.get(keep))) keep++;
+                for (int i = keep; i < row.size(); i++) pool.add(row.get(i));
+                kept[ri++] = keep;
             }
-            deck.shuffleDiscard();
+
+            Collections.shuffle(pool, new Random(gaps.getSeed() ^ preShuffleIndex));
+            deck.setNextShuffleIndex(preShuffleIndex + 1);
+
+            // Deal cards and gaps back into the unlocked positions
+            Iterator<Card> dealt = pool.iterator();
+            ri = 0;
             for (LinkedList<Card> row : gaps.stock) {
-                int startI = row.indexOf(null) + 1;
-                for (int i = startI; i < 14; i++) {
-                    row.set(i, deck.getTopDiscard());
-                    deck.removeTopDiscard();
-                }
+                for (int i = kept[ri]; i < row.size(); i++) row.set(i, dealt.next());
+                ri++;
             }
-            postStock = new LinkedList<>(gaps.stock);
+            postStock = copyStock(gaps.stock);
         }
+    }
+
+    private static boolean inSequence(Card before, Card card) {
+        return before != null
+                && card != null
+                && card.getSuit() == before.getSuit()
+                && card.getRank().toInt() == before.getRank().toInt() + 1;
+    }
+
+    private static LinkedList<LinkedList<Card>> copyStock(LinkedList<LinkedList<Card>> stock) {
+        LinkedList<LinkedList<Card>> copy = new LinkedList<>();
+        for (LinkedList<Card> row : stock) copy.add(new LinkedList<>(row));
+        return copy;
     }
 
     public void undo() {
@@ -76,7 +87,8 @@ public class GapsMove {
             gaps.stock.get(fromLoc[0]).set(fromLoc[1], card);
         } else if (type == Type.REDEAL) {
             gaps.stock.clear();
-            gaps.stock.addAll(preStock);
+            gaps.stock.addAll(copyStock(preStock));
+            deck.setNextShuffleIndex(preShuffleIndex);
         }
     }
 
