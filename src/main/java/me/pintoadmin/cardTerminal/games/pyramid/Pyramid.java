@@ -30,6 +30,7 @@ public class Pyramid extends Game {
 
     private int selectedRow = stock.length - 1;
     private int selectedColumn = 0;
+    private boolean selectedDiscard = false;
     private Card selectedCard;
 
     public Pyramid() {
@@ -55,6 +56,15 @@ public class Pyramid extends Game {
 
         int W = WIDTH.get(), H = HEIGHT.get();
 
+        deck.drawDeck(0, H - Card.height);
+        if (deck.getTopDiscard() != null) {
+            if (selectedDiscard) deck.getTopDiscard().setTextColor(TextColor.ANSI.YELLOW);
+            else deck.getTopDiscard().setTextColor(TextColor.ANSI.WHITE);
+            if (deck.getTopDiscard() == selectedCard)
+                deck.getTopDiscard().setTextColor(TextColor.ANSI.GREEN);
+        }
+        deck.drawDiscard(Card.width, H - Card.height);
+
         int offsetX = W / 2;
         int offsetY = (H / 2) - (7 * (Card.height / 2));
 
@@ -69,10 +79,11 @@ public class Pyramid extends Game {
 
                 boolean uncovered = isUncovered(row, column);
                 card.setTextColor(
-                        row == selectedRow && column == selectedColumn
+                        row == selectedRow && column == selectedColumn && !selectedDiscard
                                 ? TextColor.ANSI.YELLOW
                                 : TextColor.ANSI.WHITE);
-                if (card == selectedCard) card.setTextColor(TextColor.ANSI.GREEN);
+                if (card == selectedCard && !selectedDiscard)
+                    card.setTextColor(TextColor.ANSI.GREEN);
                 card.draw(offsetX + x, offsetY + sy, uncovered);
             }
         }
@@ -109,11 +120,12 @@ public class Pyramid extends Game {
         if (keyStroke.getKeyType() == KeyType.Escape) {
             return Action.BACK_TO_MENU;
         } else if (keyStroke.getKeyType().name().contains("Arrow")) {
+            selectedDiscard = false;
             switch (keyStroke.getKeyType()) {
-                case ArrowLeft -> {
+                case ArrowRight -> {
                     moveSelection(-1);
                 }
-                case ArrowRight -> {
+                case ArrowLeft -> {
                     moveSelection(1);
                 }
             }
@@ -122,7 +134,25 @@ public class Pyramid extends Game {
             switch (c) {
                 case ' ' -> {
                     if (selectedCard == null) {
-                        selectedCard = stock[selectedRow][selectedColumn];
+                        if ((selectedDiscard
+                                        && deck.getTopDiscard() != null
+                                        && deck.getTopDiscard().getRank() == Card.Rank.KING)
+                                || stock[selectedRow][selectedColumn].getRank() == Card.Rank.KING) {
+                            PyramidMove move =
+                                    new PyramidMove(
+                                            this,
+                                            PyramidMove.Type.SINGLE,
+                                            selectedDiscard
+                                                    ? null
+                                                    : new Integer[] {selectedRow, selectedColumn},
+                                            null);
+                            move.execute();
+                            moves.add(move);
+                        } else {
+                            if (selectedDiscard && deck.getTopDiscard() != null)
+                                selectedCard = deck.getTopDiscard();
+                            else selectedCard = stock[selectedRow][selectedColumn];
+                        }
                     } else {
                         PyramidMove move =
                                 new PyramidMove(
@@ -135,7 +165,14 @@ public class Pyramid extends Game {
                         selectedCard = null;
                     }
                 }
+                case '`' -> {
+                    PyramidMove move = new PyramidMove(this, PyramidMove.Type.DRAW, null, null);
+                    move.execute();
+                    selectedCard = null;
+                }
             }
+        } else if (keyStroke.getKeyType() == KeyType.Tab) {
+            selectedDiscard = !selectedDiscard;
         } else if (keyStroke.getKeyType() == KeyType.F10) {
             return Action.NEW_GAME;
         } else if (keyStroke.getKeyType() == KeyType.F12) {
@@ -173,6 +210,7 @@ public class Pyramid extends Game {
                 if (stock[row][col] == card) location = new Integer[] {row, col};
             }
         }
-        return location;
+        if (location[0] != null && location[1] != null) return location;
+        else return null;
     }
 }
