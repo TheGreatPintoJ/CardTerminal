@@ -67,6 +67,7 @@ MSI for windows, DMG for mac, DEB for linux, and JAR if you have JRE installed.
 Create an issue on this project's repository
 
 ## Roadmap
+- TriPeaks
 - Freecell
 - Spades
 - Gin Rummy

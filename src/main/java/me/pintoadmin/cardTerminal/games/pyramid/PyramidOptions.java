@@ -1,0 +1,160 @@
+package me.pintoadmin.cardTerminal.games.pyramid;
+
+import com.googlecode.lanterna.*;
+import com.googlecode.lanterna.input.*;
+import com.googlecode.lanterna.screen.*;
+import java.io.*;
+import java.util.*;
+import me.pintoadmin.cardTerminal.*;
+import me.pintoadmin.cardTerminal.games.gaps.*;
+import me.pintoadmin.cardTerminal.screens.*;
+
+public class PyramidOptions extends GameOptions {
+    private final long suggestedSeed = new Random().nextLong();
+    private String SEED = "";
+
+    private Option selectedOption = Option.SEED;
+
+    private enum Option {
+        SEED,
+        PLAY
+    }
+
+    public PyramidOptions(String name) {
+        super(name);
+    }
+
+    private void build() throws IOException {
+        screen.clear();
+
+        reset();
+        g.enableModifiers(SGR.BOLD);
+        mainBorder(getName());
+
+        Column col = new Column();
+        Column col2 = new Column();
+
+        col.add(
+                new Column.StringOption(
+                        () -> selectedOption == Option.SEED,
+                        "SEED",
+                        SEED,
+                        String.valueOf(suggestedSeed)));
+        col.add(new Column.ButtonOption(0, () -> selectedOption == Option.PLAY, "Play"));
+        col2.add(
+                new Column.StringMapInfo(
+                        "Keybinds",
+                        new HashMap<>() {
+                            {
+                                put("Move cursor", "◀ ▲ ▼ ▶");
+                                put("Select Card ", "Space");
+                                put("Deal Row", "Backtick (`)");
+                                put("Restart with new seed", "F10");
+                                put("Restart with same seed", "F12");
+                            }
+                        }));
+        col2.add(
+                new Column.StringMapInfo(
+                        "Statistics",
+                        new HashMap<>() {
+                            {
+                                put(
+                                        "Average Moves",
+                                        String.valueOf(
+                                                StatsManager.getAverageInt("moves", "gaps")));
+                                put(
+                                        "Average Redeals",
+                                        String.valueOf(
+                                                StatsManager.getAverageInt("redeals", "gaps")));
+                            }
+                        }));
+
+        col2.startContainer("History");
+        for (Map<String, Object> game : StatsManager.getGames("gaps").reversed()) {
+            String seed = game.get("seed").toString();
+            String moves = game.get("moves").toString();
+            String redeals = game.get("redeals").toString();
+            String elapsed = game.get("elapsed").toString();
+
+            //            col2.add(
+            //                    new Column.StringMapInfo(
+            //                            game.get("time").toString(),
+            //                            new HashMap<>() {
+            //                                {
+            //                                    put("Seed", seed);
+            //                                    put("Moves", moves);
+            //                                    put("Elapsed", elapsed);
+            //                                }
+            //                            }));
+        }
+        col2.endContainer();
+
+        col.draw();
+        col2.draw();
+
+        screen.refresh(Screen.RefreshType.AUTOMATIC);
+    }
+
+    @Override
+    public void resize() {
+        try {
+            build();
+        } catch (IOException e) {
+            System.out.println("Ignored exception" + e.getMessage());
+        }
+    }
+
+    @Override
+    public Action handleInput(KeyStroke keyStroke) {
+        try {
+            if (keyStroke.getKeyType() == KeyType.Escape) {
+                return Action.BACK_TO_MENU;
+            } else if (keyStroke.getKeyType().name().contains("Arrow")) {
+                List<Option> optionValues = Arrays.stream(Option.values()).toList();
+                switch (keyStroke.getKeyType()) {
+                    case ArrowUp:
+                        selectedOption =
+                                optionValues.get(
+                                        Math.clamp(
+                                                optionValues.indexOf(selectedOption) - 1,
+                                                0,
+                                                optionValues.size() - 1));
+                        break;
+                    case ArrowDown:
+                        selectedOption =
+                                optionValues.get(
+                                        Math.clamp(
+                                                optionValues.indexOf(selectedOption) + 1,
+                                                0,
+                                                optionValues.size() - 1));
+                        break;
+                }
+                build();
+            } else if (keyStroke.getKeyType() == KeyType.Enter) {
+                if (selectedOption == Option.PLAY) {
+                    Main.getInstance()
+                            .setCurrentScreen(
+                                    !SEED.isEmpty()
+                                            ? new Pyramid(Long.parseLong(SEED.substring(0, 18)))
+                                            : new Pyramid(suggestedSeed));
+                }
+            } else if (keyStroke.getKeyType() == KeyType.Character) {
+                Character c = keyStroke.getCharacter();
+                // Update vars and print chars
+                if (selectedOption == Option.SEED && (Character.isDigit(c) || c == '-')) {
+                    SEED = String.valueOf(SEED) + c;
+                }
+                build();
+            } else if (keyStroke.getKeyType() == KeyType.Backspace) {
+                if (selectedOption == Option.SEED) {
+                    if (SEED.length() == 1) SEED = "";
+                    else SEED = SEED.substring(0, SEED.length() - 1);
+                }
+                build();
+            }
+        } catch (IOException e) {
+            System.out.println("Ignored exception: " + e.getMessage());
+        }
+        return Action.NONE;
+    }
+}

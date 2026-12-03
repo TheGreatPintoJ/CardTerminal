@@ -10,6 +10,7 @@ import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.games.gaps.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
+import me.pintoadmin.cardTerminal.games.pyramid.*;
 import me.pintoadmin.cardTerminal.games.solitaire.*;
 import me.pintoadmin.cardTerminal.games.spider.*;
 
@@ -121,6 +122,7 @@ public class MainMenu extends CustomScreen {
                         }
                     }
                 });
+        allGames.put(new PyramidOptions("Pyramid"), (x, y, w, h) -> {});
 
         resize();
     }
