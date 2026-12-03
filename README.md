@@ -53,11 +53,20 @@ MSI for windows, DMG for mac, DEB for linux, and JAR if you have JRE installed.
 - Tab: show scores
 - Escape (x3): back to main menu
 
+## Gaps
+![gaps.png](img/gaps.png)
+
+### Keybinds
+- Arrows: move cursor
+- Space: select card/move selected card
+- F10: Restart game with new seed
+- F12: Restart game with same seed
+- Escape: Back to main menu
+
 ## Bugs
 Create an issue on this project's repository
 
 ## Roadmap
-- Gaps
 - Freecell
 - Spades
 - Gin Rummy
