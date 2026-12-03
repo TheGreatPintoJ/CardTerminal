@@ -43,7 +43,10 @@ public class StatsManager {
             }
             return times.stream().mapToLong(Long::longValue).average().orElse(0.0);
         } catch (IOException e) {
-            System.out.println("Could not save file: " + e.getMessage());
+            System.err.println("Could not save file: " + e.getMessage());
+            return 0.0;
+        } catch (NullPointerException e) {
+            System.err.println("Could not retrieve field " + fieldName + ": " + e.getMessage());
             return 0.0;
         }
     }
@@ -61,7 +64,10 @@ public class StatsManager {
             }
             return times.stream().mapToInt(Integer::intValue).average().orElse(0.0);
         } catch (IOException e) {
-            System.out.println("Could not save file: " + e.getMessage());
+            System.err.println("Could not save file: " + e.getMessage());
+            return 0.0;
+        } catch (NullPointerException e) {
+            System.err.println("Could not retrieve field " + fieldName + ": " + e.getMessage());
             return 0.0;
         }
     }

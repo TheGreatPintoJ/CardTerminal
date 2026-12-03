@@ -6,7 +6,6 @@ import com.googlecode.lanterna.screen.*;
 import java.io.*;
 import java.util.*;
 import me.pintoadmin.cardTerminal.*;
-import me.pintoadmin.cardTerminal.games.gaps.*;
 import me.pintoadmin.cardTerminal.screens.*;
 
 public class PyramidOptions extends GameOptions {
@@ -61,16 +60,16 @@ public class PyramidOptions extends GameOptions {
                                 put(
                                         "Average Moves",
                                         String.valueOf(
-                                                StatsManager.getAverageInt("moves", "gaps")));
+                                                StatsManager.getAverageInt("moves", "pyramid")));
                                 put(
                                         "Average Redeals",
                                         String.valueOf(
-                                                StatsManager.getAverageInt("redeals", "gaps")));
+                                                StatsManager.getAverageInt("redeals", "pyramid")));
                             }
                         }));
 
         col2.startContainer("History");
-        for (Map<String, Object> game : StatsManager.getGames("gaps").reversed()) {
+        for (Map<String, Object> game : StatsManager.getGames("pyramid").reversed()) {
             String seed = game.get("seed").toString();
             String moves = game.get("moves").toString();
             String redeals = game.get("redeals").toString();
