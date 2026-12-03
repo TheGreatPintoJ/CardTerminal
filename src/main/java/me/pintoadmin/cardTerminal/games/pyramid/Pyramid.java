@@ -137,7 +137,8 @@ public class Pyramid extends Game {
                         if ((selectedDiscard
                                         && deck.getTopDiscard() != null
                                         && deck.getTopDiscard().getRank() == Card.Rank.KING)
-                                || stock[selectedRow][selectedColumn].getRank() == Card.Rank.KING) {
+                                || (getCardFromSelection() != null
+                                        && getCardFromSelection().getRank() == Card.Rank.KING)) {
                             PyramidMove move =
                                     new PyramidMove(
                                             this,
@@ -148,10 +149,11 @@ public class Pyramid extends Game {
                                             null);
                             move.execute();
                             moves.add(move);
+                            movesUndone.clear();
                         } else {
                             if (selectedDiscard && deck.getTopDiscard() != null)
                                 selectedCard = deck.getTopDiscard();
-                            else selectedCard = stock[selectedRow][selectedColumn];
+                            else selectedCard = getCardFromSelection();
                         }
                     } else {
                         PyramidMove move =
@@ -163,12 +165,25 @@ public class Pyramid extends Game {
                         move.execute();
                         moves.add(move);
                         selectedCard = null;
+                        movesUndone.clear();
                     }
                 }
                 case '`' -> {
                     PyramidMove move = new PyramidMove(this, PyramidMove.Type.DRAW, null, null);
                     move.execute();
                     selectedCard = null;
+                }
+                case '[' -> {
+                    if(moves.isEmpty()) break;
+                    PyramidMove move = moves.removeLast();
+                    move.undo();
+                    movesUndone.add(move);
+                }
+                case ']' -> {
+                    if(movesUndone.isEmpty()) break;
+                    PyramidMove move = movesUndone.removeLast();
+                    move.undo();
+                    moves.add(move);
                 }
             }
         } else if (keyStroke.getKeyType() == KeyType.Tab) {
@@ -201,6 +216,24 @@ public class Pyramid extends Game {
             }
             column += direction;
         }
+    }
+
+    protected Card getCardFromSelection() {
+        Card card = null;
+        if (stock[selectedRow] != null)
+            if (stock[selectedRow][selectedColumn] != null)
+                card = stock[selectedRow][selectedColumn];
+        return card;
+    }
+
+    protected Card getCard(Integer[] loc) {
+        Card card = null;
+        if (loc != null && loc[0] != null && stock[loc[0]] != null) {
+            if (loc[1] != null && stock[loc[0]][loc[1]] != null) {
+                card = stock[loc[0]][loc[1]];
+            }
+        }
+        return card;
     }
 
     protected Integer[] findCard(Card card) {

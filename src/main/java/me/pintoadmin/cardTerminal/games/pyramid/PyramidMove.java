@@ -1,5 +1,6 @@
 package me.pintoadmin.cardTerminal.games.pyramid;
 
+import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
 
 public class PyramidMove {
@@ -26,32 +27,35 @@ public class PyramidMove {
     }
 
     public void execute() {
+        Card first = pyramid.getCard(firstCard);
+        Card second = pyramid.getCard(secondCard);
+
         if (type == Type.SINGLE) {
-            if (firstCard == null) {
+            if (first == null) {
                 deck.removeTopDiscard();
             } else {
                 stock[firstCard[0]][firstCard[1]] = null;
             }
         } else if (type == Type.PAIR) {
-            if (firstCard == null || firstCard[0] == null || firstCard[1] == null) {
+            if (first == null) {
                 if (deck.getTopDiscard() != null) {
-                    if (deck.getTopDiscard().getRank().toInt()
-                                    + stock[secondCard[0]][secondCard[1]].getRank().toInt()
-                            == 13) {
+                    if (deck.getTopDiscard().getRank().toInt() + second.getRank().toInt() == 13) {
                         deck.removeTopDiscard();
                         stock[secondCard[0]][secondCard[1]] = null;
                     }
                 }
             } else {
-                if (stock[firstCard[0]][firstCard[1]].getRank().toInt()
-                                + stock[secondCard[0]][secondCard[1]].getRank().toInt()
-                        == 13) {
+                if (first.getRank().toInt() + second.getRank().toInt() == 13) {
                     stock[firstCard[0]][firstCard[1]] = null;
                     stock[secondCard[0]][secondCard[1]] = null;
                 }
             }
         } else if (type == Type.DRAW) {
-            deck.discardCard(deck.drawCard());
+            if (!deck.getCardsInDeck().isEmpty()) {
+                deck.discardCard(deck.drawCard());
+            } else {
+                deck.shuffleAll();
+            }
         }
     }
 
