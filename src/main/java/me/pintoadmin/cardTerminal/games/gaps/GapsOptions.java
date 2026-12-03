@@ -58,12 +58,35 @@ public class GapsOptions extends GameOptions {
                         "Statistics",
                         new HashMap<>() {
                             {
-                                put("Sample1", "value1");
-                                put("Sample2", "value2");
+                                put(
+                                        "Average Moves",
+                                        String.valueOf(
+                                                StatsManager.getAverageInt("moves", "gaps")));
+                                put(
+                                        "Average Redeals",
+                                        String.valueOf(
+                                                StatsManager.getAverageInt("redeals", "gaps")));
                             }
                         }));
         col2.startContainer("History");
-        // for loop for history
+        for (Map<String, Object> game : StatsManager.getGames("gaps").reversed()) {
+            String seed = game.get("seed").toString();
+            String moves = game.get("moves").toString();
+            String redeals = game.get("redeals").toString();
+            String elapsed = game.get("elapsed").toString();
+
+            col2.add(
+                    new Column.StringMapInfo(
+                            game.get("time").toString(),
+                            new HashMap<>() {
+                                {
+                                    put("Seed", seed);
+                                    put("Moves", moves);
+                                    put("Redeals", redeals);
+                                    put("Elapsed", elapsed);
+                                }
+                            }));
+        }
         col2.endContainer();
 
         col.draw();

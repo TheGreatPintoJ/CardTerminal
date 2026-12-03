@@ -4,10 +4,13 @@ import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.input.*;
 import com.googlecode.lanterna.screen.*;
 import java.io.*;
+import java.time.*;
+import java.time.format.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
+import me.pintoadmin.cardTerminal.games.solitaire.*;
 
 public class Gaps extends Game {
     private final long SEED;
@@ -264,7 +267,7 @@ public class Gaps extends Game {
         }
         resize();
 
-        if (checkWin()) System.out.println("Game won");
+        if (checkWin()) Main.getInstance().setCurrentScreen(new GapsWin(this));
 
         return Action.NONE;
     }
@@ -333,5 +336,18 @@ public class Gaps extends Game {
                 && card != null
                 && card.getSuit() == before.getSuit()
                 && card.getRank().toInt() == before.getRank().toInt() + 1;
+    }
+
+    public Stats newStats() {
+        return new Stats();
+    }
+
+    public class Stats {
+        public final String seed = String.valueOf(Gaps.this.SEED);
+        public final int moves = Gaps.this.moves.size();
+        public final int redeals = Gaps.this.redeals;
+        public final long elapsed = Gaps.this.time.get();
+        public final String time =
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("MM-dd-yyyy, hh:mm:ss a"));
     }
 }
