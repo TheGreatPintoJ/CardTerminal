@@ -102,7 +102,25 @@ public class MainMenu extends CustomScreen {
                         Main.drawRectangle(sX, sY, sX + cw, sY + ch);
                     }
                 });
-        allGames.put(new GapsOptions("Gaps"), (x, y, w, h) -> {});
+        allGames.put(
+                new GapsOptions("Gaps"),
+                (x, y, w, h) -> {
+                    // Gaps
+                    int cw = 4, ch = 3; // card with/height
+                    for (int column = 0; column < 14; column++) {
+                        int sX = 1 + x + column * cw + column;
+                        int eX = sX + cw;
+                        if (eX >= x + W.get() / gridW) break;
+                        for (int row = 0; row < 4; row++) {
+                            int sY = 1 + y + row + row * ch;
+                            int eY = sY + ch;
+                            if (eY >= y + H.get() / gridH) break;
+                            g.fillRectangle(
+                                    new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
+                            Main.drawRectangle(sX, sY, eX, eY);
+                        }
+                    }
+                });
 
         resize();
     }
