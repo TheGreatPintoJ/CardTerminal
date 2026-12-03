@@ -54,7 +54,7 @@ public class Gaps extends Game {
     private boolean errorAnim = false;
 
     private int redeals = 0;
-    private final int maxRedeals = 999;
+    private final int maxRedeals = 2;
 
     public Gaps() {
         this(new Random().nextLong());
