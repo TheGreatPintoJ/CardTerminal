@@ -62,6 +62,7 @@ public class Gaps extends Game {
 
     public Gaps(long SEED) {
         this.SEED = SEED;
+        System.out.println("Game seed: " + SEED);
 
         deck = new Deck(SEED);
 

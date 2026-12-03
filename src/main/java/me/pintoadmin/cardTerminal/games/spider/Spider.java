@@ -53,6 +53,7 @@ public class Spider extends Game {
 
     public Spider(long seed, GameType type) {
         SEED = seed;
+        System.out.println("Game seed: " + SEED);
         this.type = type;
         deck = new SpiderDeck(SEED, type);
 

@@ -75,7 +75,7 @@ public class Solitaire extends Game {
 
         screen.clear();
 
-        System.out.println("Solitaire game seed: " + SEED);
+        System.out.println("Game seed: " + SEED);
         for (int column = 0; column < stockWidth; column++) {
             LinkedList<Card> thisColumn = new LinkedList<>();
             for (int row = 0; row <= column; row++) {
