@@ -444,6 +444,7 @@ class Spider extends Game {
         public final String seed = String.valueOf(Spider.this.SEED);
         public final int moves = Spider.this.moves.size();
         public final long elapsed = Spider.this.time.get();
-        public final String time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("MM-dd-yyyy, hh:mm:ss a"));
+        public final String time =
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("MM-dd-yyyy, hh:mm:ss a"));
     }
 }

@@ -62,7 +62,19 @@ class GapsMove {
             Iterator<Card> dealt = pool.iterator();
             ri = 0;
             for (LinkedList<Card> row : gaps.stock) {
-                for (int i = kept[ri]; i < row.size(); i++) row.set(i, dealt.next());
+                int finalRi = ri;
+                gaps.animations
+                        .sequence()
+                        .frames(
+                                row.size() - kept[finalRi],
+                                100,
+                                c -> {
+                                    if (c >= kept[finalRi]) {
+                                        row.set(kept[finalRi] + c, dealt.next());
+                                        gaps.resize();
+                                    }
+                                })
+                        .start();
                 ri++;
             }
             postStock = copyStock(gaps.stock);

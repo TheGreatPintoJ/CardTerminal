@@ -19,7 +19,7 @@ class Gaps extends Game {
     private final Supplier<Long> time =
             () -> TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
 
-    private final Timeline animations = new Timeline("Gaps animations");
+    protected final Timeline animations = new Timeline("Gaps animations");
 
     protected final Deck deck;
     protected final LinkedList<LinkedList<Card>> stock = new LinkedList<>(); // 2d, row:column:card
