@@ -79,7 +79,7 @@ public class SpiderOptions extends GameOptions {
                                 put(
                                         "Average Time",
                                         String.valueOf(
-                                                StatsManager.getAverageLong("time", "spider")
+                                                StatsManager.getAverageLong("elapsed", "spider")
                                                         / 1000.0));
                                 put(
                                         "Average Moves",

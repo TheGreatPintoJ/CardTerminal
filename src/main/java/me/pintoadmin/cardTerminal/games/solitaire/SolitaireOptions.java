@@ -89,7 +89,7 @@ public class SolitaireOptions extends GameOptions {
                                 put(
                                         "Average Time",
                                         String.valueOf(
-                                                StatsManager.getAverageLong("time", "solitaire")
+                                                StatsManager.getAverageLong("elapsed", "solitaire")
                                                         / 1000.0));
                                 put(
                                         "Average Moves",

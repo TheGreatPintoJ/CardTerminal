@@ -109,7 +109,7 @@ public class HeartsOptions extends GameOptions {
                                 put(
                                         "Average Time",
                                         String.valueOf(
-                                                StatsManager.getAverageLong("time", "hearts")
+                                                StatsManager.getAverageLong("elapsed", "hearts")
                                                         / 1000.0));
                                 put(
                                         "Average Score",
