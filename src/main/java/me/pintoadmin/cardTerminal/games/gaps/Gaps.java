@@ -258,7 +258,7 @@ class Gaps extends Game {
                 if (movesUndone.isEmpty()) return Action.NONE;
                 GapsMove move = movesUndone.getLast();
                 moves.add(move);
-                moves.remove(move);
+                movesUndone.remove(move);
                 move.execute();
                 if (move.getType() == GapsMove.Type.REDEAL) redeals++;
             }
