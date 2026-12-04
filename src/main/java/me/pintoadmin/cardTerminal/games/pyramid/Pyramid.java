@@ -171,18 +171,19 @@ public class Pyramid extends Game {
                 case '`' -> {
                     PyramidMove move = new PyramidMove(this, PyramidMove.Type.DRAW, null, null);
                     move.execute();
+                    moves.add(move);
                     selectedCard = null;
                 }
                 case '[' -> {
-                    if(moves.isEmpty()) break;
+                    if (moves.isEmpty()) break;
                     PyramidMove move = moves.removeLast();
                     move.undo();
                     movesUndone.add(move);
                 }
                 case ']' -> {
-                    if(movesUndone.isEmpty()) break;
+                    if (movesUndone.isEmpty()) break;
                     PyramidMove move = movesUndone.removeLast();
-                    move.undo();
+                    move.execute();
                     moves.add(move);
                 }
             }
