@@ -75,7 +75,9 @@ public class GapsOptions extends GameOptions {
             String seed = game.get("seed").toString();
             String moves = game.get("moves").toString();
             String redeals = game.get("redeals").toString();
-            String elapsed = game.get("elapsed").toString();
+            String elapsed =
+                    String.format("%.3f", Integer.parseInt(game.get("elapsed").toString()) / 1000.0)
+                            + "s";
 
             col2.add(
                     new Column.StringMapInfo(

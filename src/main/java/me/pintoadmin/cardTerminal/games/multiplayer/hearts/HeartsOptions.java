@@ -123,7 +123,9 @@ public class HeartsOptions extends GameOptions {
         for (Map<String, Object> game : games.reversed()) {
             String seed = game.get("seed").toString();
             String score = game.get("score").toString();
-            String elapsed = game.get("elapsed").toString();
+            String elapsed =
+                    String.format("%.3f", Integer.parseInt(game.get("elapsed").toString()) / 1000.0)
+                            + "s";
             String deals = game.get("deals").toString();
             String remote = game.get("remote").toString();
 
