@@ -29,6 +29,12 @@ class SpiderMove {
     }
 
     public boolean execute() {
+        synchronized (spider) {
+            return executeLocked();
+        }
+    }
+
+    private boolean executeLocked() {
         AtomicBoolean res = new AtomicBoolean(true);
         switch (type) {
             case MOVE:
@@ -57,30 +63,57 @@ class SpiderMove {
             case DEAL:
                 spider.animations
                         .sequence()
-                        .then(() -> spider.dealAnim = true)
+                        .then(() -> spider.animActive = true)
                         .frames(
                                 10,
                                 100,
                                 col -> {
-                                    Card card = spider.getDeck().drawCard();
-                                    if (card != null) {
-                                        if (!spider.getStock().get(col).add(card)) res.set(false);
-                                        card.setTextColor(Main.dimColor(TextColor.ANSI.CYAN, 0.7f));
+                                    synchronized (spider) {
+                                        Card card = spider.getDeck().drawCard();
+                                        if (card != null) {
+                                            if (!spider.getStock().get(col).add(card))
+                                                res.set(false);
+                                            card.setTextColor(
+                                                    Main.dimColor(TextColor.ANSI.CYAN, 0.7f));
+                                        }
+                                        spider.resize();
                                     }
-                                    spider.resize();
                                 })
-                        .then(() -> spider.dealAnim = false)
+                        .then(() -> spider.animActive = false)
                         .start();
                 break;
             case RUN:
                 revealedCard = faceDownBelow(spider.getStock().get(toIndex), runCards.getFirst());
-                res.set(spider.getStock().get(toIndex).removeAll(runCards));
+                spider.animations
+                        .sequence()
+                        .then(() -> spider.animActive = true)
+                        .frames(
+                                runCards.size(),
+                                75,
+                                f -> {
+                                    synchronized (spider) {
+                                        boolean localRes =
+                                                spider.getStock()
+                                                        .get(toIndex)
+                                                        .remove(runCards.reversed().get(f));
+                                        if (!localRes) res.set(false);
+                                        spider.resize();
+                                    }
+                                })
+                        .then(() -> spider.animActive = false)
+                        .start();
                 break;
         }
         return res.get();
     }
 
     public void undo() {
+        synchronized (spider) {
+            undoLocked();
+        }
+    }
+
+    private void undoLocked() {
         switch (type) {
             case MOVE:
                 LinkedList<Card> fromPile = spider.getStock().get(fromIndex);
@@ -97,21 +130,23 @@ class SpiderMove {
             case DEAL:
                 spider.animations
                         .sequence()
-                        .then(() -> spider.dealAnim = true)
+                        .then(() -> spider.animActive = true)
                         .frames(
                                 10,
                                 100,
                                 c -> {
-                                    int col = 9 - c;
-                                    Card card = spider.getStock().get(col).getLast();
-                                    if (card != null) {
-                                        spider.getStock().get(col).remove(card);
-                                        card.setFlipped(false);
-                                        spider.getDeck().addTopDeck(card);
+                                    synchronized (spider) {
+                                        int col = 9 - c;
+                                        Card card = spider.getStock().get(col).getLast();
+                                        if (card != null) {
+                                            spider.getStock().get(col).remove(card);
+                                            card.setFlipped(false);
+                                            spider.getDeck().addTopDeck(card);
+                                        }
+                                        spider.resize();
                                     }
-                                    spider.resize();
                                 })
-                        .then(() -> spider.dealAnim = false)
+                        .then(() -> spider.animActive = false)
                         .start();
                 break;
             case RUN:

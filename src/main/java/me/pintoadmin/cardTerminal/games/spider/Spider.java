@@ -1,7 +1,6 @@
 package me.pintoadmin.cardTerminal.games.spider;
 
 import static me.pintoadmin.cardTerminal.Main.*;
-import static me.pintoadmin.cardTerminal.Main.g;
 
 import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.input.*;
@@ -13,9 +12,6 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
-import me.pintoadmin.cardTerminal.games.pyramid.*;
-import me.pintoadmin.cardTerminal.games.solitaire.*;
-import me.pintoadmin.cardTerminal.screens.*;
 
 class Spider extends Game {
     private final long SEED;
@@ -42,7 +38,7 @@ class Spider extends Game {
     private int selectedRow = -1;
     private Card selectedCard;
 
-    protected boolean dealAnim = false;
+    protected boolean animActive = false;
 
     int dealCount = 0;
     int finishedRuns = 0;
@@ -146,7 +142,7 @@ class Spider extends Game {
             LinkedList<Card> lastRun =
                     getLastRun(new LinkedList<>(column.stream().filter(Card::isFaceup).toList()));
             for (Card card : column) {
-                if (!dealAnim) {
+                if (!animActive) {
                     card.setTextColor(
                             lastRun.contains(card)
                                     ? TextColor.ANSI.WHITE
