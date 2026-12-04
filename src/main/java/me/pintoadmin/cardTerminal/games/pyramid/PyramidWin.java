@@ -24,7 +24,7 @@ class PyramidWin extends EndScreen {
 
         addStat("Seed", String.valueOf(pyramid.getSeed()));
         addStat("Moves", String.valueOf(stats.moves));
-        addStat("Redeals", String.valueOf(stats.deckCycles));
+        addStat("Deck Cycles", String.valueOf(stats.deckCycles));
         addStat("Elapsed Time", String.format("%.3f", stats.elapsed / 1000.0) + "s");
 
         show();
