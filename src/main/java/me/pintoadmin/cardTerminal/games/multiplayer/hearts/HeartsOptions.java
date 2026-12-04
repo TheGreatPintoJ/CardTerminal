@@ -109,12 +109,12 @@ public class HeartsOptions extends GameOptions {
                                 put(
                                         "Average Time",
                                         String.valueOf(
-                                                StatsManager.getAverageLong("time", "solitaire")
+                                                StatsManager.getAverageLong("time", "hearts")
                                                         / 1000.0));
                                 put(
                                         "Average Score",
                                         String.valueOf(
-                                                StatsManager.getAverageInt("score", "solitaire")));
+                                                StatsManager.getAverageInt("score", "hearts")));
                                 put("Win Percentage", winPercent + "%");
                             }
                         }));
