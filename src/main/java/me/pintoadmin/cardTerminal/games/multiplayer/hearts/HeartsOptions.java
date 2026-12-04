@@ -120,7 +120,7 @@ public class HeartsOptions extends GameOptions {
                         }));
 
         col2.startContainer("History");
-        for (Map<String, Object> game : games) {
+        for (Map<String, Object> game : games.reversed()) {
             String seed = game.get("seed").toString();
             String score = game.get("score").toString();
             String elapsed = game.get("elapsed").toString();
