@@ -43,7 +43,7 @@ public class PyramidMove {
             }
         } else if (type == Type.PAIR) {
             if (first == null) {
-                if (deck.getTopDiscard() != null) {
+                if (deck.getTopDiscard() != null && second != null) {
                     if (deck.getTopDiscard().getRank().toInt() + second.getRank().toInt() == 13) {
                         deck.removeTopDiscard();
                         removedCards[1] = second;
