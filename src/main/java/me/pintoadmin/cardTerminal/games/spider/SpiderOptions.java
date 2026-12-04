@@ -30,7 +30,7 @@ public class SpiderOptions extends GameOptions {
                     put("Move cursor", "◀ ▲ ▼ ▶");
                     put("Select Card ", "Space");
                     put("Deal Row", "Backtick (`)");
-                    put("Delselect", "Dash (-)");
+                    put("Deselect", "Dash (-)");
                     put("Undo/redo", "Brackets ([/])");
                     put("Restart with new seed", "F10");
                     put("Restart with same seed", "F12");

@@ -166,7 +166,7 @@ public class HeartsOptions extends GameOptions {
         try {
             build();
         } catch (IOException e) {
-            System.err.println("Could not draw spider options screen: " + e.getMessage());
+            System.err.println("Could not draw options screen: " + e.getMessage());
         }
     }
 
