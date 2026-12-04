@@ -44,7 +44,7 @@ public class GapsOptions extends GameOptions {
         col2.add(
                 new Column.StringMapInfo(
                         "Keybinds",
-                        new HashMap<>() {
+                        new LinkedHashMap<>() {
                             {
                                 put("Move cursor", "◀ ▲ ▼ ▶");
                                 put("Select Card ", "Space");
@@ -56,7 +56,7 @@ public class GapsOptions extends GameOptions {
         col2.add(
                 new Column.StringMapInfo(
                         "Statistics",
-                        new HashMap<>() {
+                        new LinkedHashMap<>() {
                             {
                                 put(
                                         "Average Moves",
@@ -78,7 +78,7 @@ public class GapsOptions extends GameOptions {
             col2.add(
                     new Column.StringMapInfo(
                             game.get("time").toString(),
-                            new HashMap<>() {
+                            new LinkedHashMap<>() {
                                 {
                                     put("Seed", seed);
                                     put("Moves", moves);

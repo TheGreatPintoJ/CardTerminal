@@ -74,7 +74,7 @@ public class SpiderOptions extends GameOptions {
         col2.add(
                 new Column.StringMapInfo(
                         "Statistics",
-                        new HashMap<>() {
+                        new LinkedHashMap<>() {
                             {
                                 put(
                                         "Average Time",
@@ -96,7 +96,7 @@ public class SpiderOptions extends GameOptions {
             col2.add(
                     new Column.StringMapInfo(
                             game.get("time").toString(),
-                            new HashMap<>() {
+                            new LinkedHashMap<>() {
                                 {
                                     put("Seed", seed);
                                     put("Moves", moves);
