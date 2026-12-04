@@ -1,5 +1,6 @@
 package me.pintoadmin.cardTerminal.games.gaps;
 
+import com.googlecode.lanterna.*;
 import java.util.*;
 import me.pintoadmin.cardTerminal.*;
 
@@ -65,15 +66,19 @@ class GapsMove {
                 int finalRi = ri;
                 gaps.animations
                         .sequence()
+                        .then(() -> gaps.redealAnim = true)
                         .frames(
                                 row.size() - kept[finalRi],
                                 100,
                                 c -> {
-                                    if (c >= kept[finalRi]) {
-                                        row.set(kept[finalRi] + c, dealt.next());
-                                        gaps.resize();
-                                    }
+                                    Card card = dealt.next();
+                                    if (card != null)
+                                        card.setTextColor(Main.dimColor(TextColor.ANSI.CYAN, 0.9f));
+                                    row.set(kept[finalRi] + c, card);
+                                    gaps.resize();
                                 })
+                        .then(() -> gaps.redealAnim = false)
+                        .then(gaps::resize)
                         .start();
                 ri++;
             }

@@ -52,6 +52,7 @@ class Gaps extends Game {
     private int selectedSpace = 0;
     private boolean error = false;
     private boolean errorAnim = false;
+    protected boolean redealAnim = false;
 
     private int redeals = 0;
     private final int maxRedeals = 2;
@@ -106,11 +107,12 @@ class Gaps extends Game {
             int ci = 0;
             for (Card card : row) {
                 if (card != null) {
-                    if (card == selectedCard)
-                        card.setTextColor(error ? TextColor.ANSI.RED : TextColor.ANSI.GREEN);
-                    else if (ri == selectedRow && ci == selectedColumn)
-                        card.setTextColor(error ? TextColor.ANSI.RED : TextColor.ANSI.YELLOW);
-                    else card.setTextColor(TextColor.ANSI.WHITE);
+                    if (!redealAnim)
+                        if (card == selectedCard)
+                            card.setTextColor(error ? TextColor.ANSI.RED : TextColor.ANSI.GREEN);
+                        else if (ri == selectedRow && ci == selectedColumn)
+                            card.setTextColor(error ? TextColor.ANSI.RED : TextColor.ANSI.YELLOW);
+                        else card.setTextColor(TextColor.ANSI.WHITE);
                     card.draw(offsetX + Card.width * ci, offsetY + Card.height * ri, true);
                 } else {
                     int finalCi = ci;
