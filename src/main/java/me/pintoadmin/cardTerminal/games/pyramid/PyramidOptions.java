@@ -64,7 +64,7 @@ public class PyramidOptions extends GameOptions {
                                         String.valueOf(
                                                 StatsManager.getAverageInt("moves", "pyramid")));
                                 put(
-                                        "Average Redeals",
+                                        "Average Deck Cycles",
                                         String.valueOf(
                                                 StatsManager.getAverageInt(
                                                         "deckCycles", "pyramid")));

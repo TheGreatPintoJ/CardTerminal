@@ -7,10 +7,13 @@ import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.input.*;
 import com.googlecode.lanterna.screen.*;
 import java.io.*;
+import java.time.*;
+import java.time.format.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
+import me.pintoadmin.cardTerminal.games.pyramid.*;
 import me.pintoadmin.cardTerminal.games.solitaire.*;
 import me.pintoadmin.cardTerminal.screens.*;
 
@@ -440,6 +443,7 @@ class Spider extends Game {
     public class Stats {
         public final String seed = String.valueOf(Spider.this.SEED);
         public final int moves = Spider.this.moves.size();
-        public final long time = Spider.this.time.get();
+        public final long elapsed = Spider.this.time.get();
+        public final String time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("MM-dd-yyyy, hh:mm:ss a"));
     }
 }

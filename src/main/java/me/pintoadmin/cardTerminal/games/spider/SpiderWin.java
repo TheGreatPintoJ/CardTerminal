@@ -24,7 +24,7 @@ class SpiderWin extends EndScreen {
 
         addStat("Seed", String.valueOf(spider.getSeed()));
         addStat("Moves", String.valueOf(stats.moves));
-        addStat("Time", String.format("%.3f", stats.time / 1000.0) + "s");
+        addStat("Elapsed", String.format("%.3f", stats.elapsed / 1000.0) + "s");
 
         show();
         StatsManager.addGame("spider", stats);
