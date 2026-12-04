@@ -122,7 +122,37 @@ public class MainMenu extends CustomScreen {
                         }
                     }
                 });
-        allGames.put(new PyramidOptions("Pyramid"), (x, y, w, h) -> {});
+        allGames.put(
+                new PyramidOptions("Pyramid"),
+                (x, y, w, h) -> {
+                    int cardWidth = 4, cardHeight = 3;
+                    int rowSpacing = cardHeight / 2;
+                    int pyramidHeight = 6 * rowSpacing + cardHeight;
+                    int offsetX = x + w / 2;
+                    int offsetY = y + (h - pyramidHeight) / 2 - rowSpacing;
+
+                    for (int row = 0; row < 7; row++) {
+                        int rowSize = row + 1;
+                        int sy = offsetY + rowSize * rowSpacing;
+                        int ey = sy + cardHeight - 1;
+                        if (sy < y || ey >= y + h) continue;
+
+                        for (int column = 0; column < rowSize; column++) {
+                            int sx =
+                                    offsetX
+                                            + (cardWidth * rowSize) / 2
+                                            - (cardWidth * (column + 1));
+                            int ex = sx + cardWidth - 1;
+                            if (sx < x || ex >= x + w) continue;
+
+                            g.fillRectangle(
+                                    new TerminalPosition(sx, sy),
+                                    new TerminalSize(cardWidth, cardHeight),
+                                    ' ');
+                            Main.drawRectangle(sx, sy, ex, ey);
+                        }
+                    }
+                });
 
         resize();
     }
