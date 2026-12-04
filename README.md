@@ -63,6 +63,18 @@ MSI for windows, DMG for mac, DEB for linux, and JAR if you have JRE installed.
 - F12: Restart game with same seed
 - Escape: Back to main menu
 
+## Pyramid
+![pyramid.png](img/pyramid.png)
+
+###
+- Arrows: move cursor
+- Tab: move cursor to discard pile
+- Space: select card/pair selected card and cursor card
+- Backtick (`): Draw card
+- F10: Restart game with new seed
+- F12: Restart game with same seed
+- Escape: Back to main menu
+
 ## Bugs
 Create an issue on this project's repository
 
