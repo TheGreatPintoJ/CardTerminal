@@ -59,6 +59,9 @@ MSI for windows, DMG for mac, DEB for linux, and JAR if you have JRE installed.
 ### Keybinds
 - Arrows: move cursor
 - Space: select card/move selected card
+- Dash (-): Deselect
+- Backtick (`): redeal
+- Brackets ([/]): undo/redo
 - F10: Restart game with new seed
 - F12: Restart game with same seed
 - Escape: Back to main menu
@@ -66,7 +69,7 @@ MSI for windows, DMG for mac, DEB for linux, and JAR if you have JRE installed.
 ## Pyramid
 ![pyramid.png](img/pyramid.png)
 
-###
+### Keybinds
 - Arrows: move cursor
 - Tab: move cursor to discard pile
 - Space: select card/pair selected card and cursor card
