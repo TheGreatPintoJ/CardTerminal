@@ -59,14 +59,14 @@ class Pyramid extends Game {
 
         int W = WIDTH.get(), H = HEIGHT.get();
 
-        deck.drawDeck(0, H - Card.height);
+        deck.drawDeck(W / 2 - Card.width, H - Card.height);
         if (deck.getTopDiscard() != null) {
             if (selectedDiscard) deck.getTopDiscard().setTextColor(TextColor.ANSI.YELLOW);
             else deck.getTopDiscard().setTextColor(TextColor.ANSI.WHITE);
             if (deck.getTopDiscard() == selectedCard)
                 deck.getTopDiscard().setTextColor(TextColor.ANSI.GREEN);
         }
-        deck.drawDiscard(Card.width, H - Card.height);
+        deck.drawDiscard(W / 2, H - Card.height);
 
         int offsetX = W / 2;
         int offsetY = (H / 2) - (7 * (Card.height / 2));
