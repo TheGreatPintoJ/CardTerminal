@@ -48,7 +48,9 @@ public class GapsOptions extends GameOptions {
                             {
                                 put("Move cursor", "◀ ▲ ▼ ▶");
                                 put("Select Card ", "Space");
-                                put("Deal Row", "Backtick (`)");
+                                put("Deselect Card", "Dash (-)");
+                                put("Redeal", "Backtick (`)");
+                                put("Undo/Redo", "Brackets ([/])");
                                 put("Restart with new seed", "F10");
                                 put("Restart with same seed", "F12");
                             }

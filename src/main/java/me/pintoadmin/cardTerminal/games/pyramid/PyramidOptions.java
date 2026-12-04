@@ -45,9 +45,10 @@ public class PyramidOptions extends GameOptions {
                         "Keybinds",
                         new LinkedHashMap<>() {
                             {
-                                put("Move cursor", "◀ ▲ ▼ ▶");
+                                put("Move cursor", "◀ ▶");
                                 put("Select Card ", "Space");
-                                put("Deal Row", "Backtick (`)");
+                                put("Move cursor to discard", "Tab");
+                                put("Draw card", "Backtick (`)");
                                 put("Restart with new seed", "F10");
                                 put("Restart with same seed", "F12");
                             }
