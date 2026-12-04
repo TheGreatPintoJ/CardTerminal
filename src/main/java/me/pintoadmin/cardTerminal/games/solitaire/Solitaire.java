@@ -86,12 +86,7 @@ public class Solitaire extends Game {
             stock.add(thisColumn);
         }
 
-        drawGame();
-        try {
-            screen.refresh(Screen.RefreshType.AUTOMATIC);
-        } catch (IOException e) {
-            System.out.println("Ignored exception: " + e.getMessage());
-        }
+        resize();
     }
 
     private Solitaire(GameType type, long SEED, LinkedList<SolitaireMove> moves) {
@@ -159,8 +154,11 @@ public class Solitaire extends Game {
 
     @Override
     public void resize() {
-        Main.screen.clear();
-        drawGame();
+        try {
+            drawGame();
+        } catch (IOException e) {
+            System.out.println("Ignored exception: " + e.getMessage());
+        }
     }
 
     private boolean nextDrawShuffles = false;
@@ -225,7 +223,7 @@ public class Solitaire extends Game {
         deck.redrawDiscard();
     }
 
-    void drawGame() {
+    private synchronized void drawGame() throws IOException {
         screen.clear();
 
         Arrays.stream(SGR.values()).toList().forEach(g::disableModifiers);
@@ -241,10 +239,7 @@ public class Solitaire extends Game {
         for (int column = 0; column < stockWidth; column++) {
             List<Card> thisColumn = stock.get(column);
             if (thisColumn.isEmpty()) {
-                try {
-                    Card.drawCardSpace(startingX + (column) * 9, startingY);
-                } catch (IOException _) {
-                }
+                Card.drawCardSpace(startingX + (column) * 9, startingY);
                 continue;
             }
             for (Card card : stock.get(column)) {
@@ -270,10 +265,7 @@ public class Solitaire extends Game {
 
         for (List<Card> list : stock) {
             if (list.isEmpty())
-                try {
-                    Card.drawCardSpace(startingX + (stock.indexOf(list)) * 9, startingY);
-                } catch (IOException _) {
-                }
+                Card.drawCardSpace(startingX + (stock.indexOf(list)) * 9, startingY);
             else list.getLast().flip(true);
         }
 
@@ -281,6 +273,7 @@ public class Solitaire extends Game {
         int foundationY = HEIGHT.get() - 7;
 
         foundation.draw(foundationX, foundationY);
+        screen.refresh(Screen.RefreshType.AUTOMATIC);
     }
 
     /*
@@ -383,7 +376,7 @@ public class Solitaire extends Game {
                     break;
             }
         }
-        drawGame();
+        resize();
         try {
             screen.refresh(Screen.RefreshType.DELTA);
             checkHandleWin();

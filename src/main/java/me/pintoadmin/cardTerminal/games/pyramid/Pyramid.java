@@ -54,8 +54,9 @@ class Pyramid extends Game {
         resize();
     }
 
-    private void drawGame() throws IOException {
+    private synchronized void drawGame() throws IOException {
         screen.clear();
+        Arrays.stream(SGR.values()).toList().forEach(g::disableModifiers);
 
         int W = WIDTH.get(), H = HEIGHT.get();
 

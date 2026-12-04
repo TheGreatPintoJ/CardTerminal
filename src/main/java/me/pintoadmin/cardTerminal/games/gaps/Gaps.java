@@ -94,6 +94,7 @@ class Gaps extends Game {
 
     private synchronized void drawGame() throws IOException {
         screen.clear();
+        Arrays.stream(SGR.values()).toList().forEach(g::disableModifiers);
 
         int W = WIDTH.get(), H = HEIGHT.get();
 

@@ -180,6 +180,7 @@ public class HeartsLocal extends Game {
             return;
         }
         screen.clear();
+        Arrays.stream(SGR.values()).toList().forEach(g::disableModifiers);
 
         int W = WIDTH.get(), H = HEIGHT.get();
 

@@ -76,7 +76,6 @@ class SolitaireMove {
                         }
                     }
                     if (res) handleRemove();
-                    solitaire.drawGame();
                     break;
             }
         }
@@ -136,7 +135,6 @@ class SolitaireMove {
                 solitaire.getStock().stream()
                         .filter(l -> solitaire.getStock().indexOf(l) != toIndex)
                         .forEach(l -> l.remove(card));
-                solitaire.drawGame();
                 break;
             case DISCARD:
                 fromIndex = 0;
