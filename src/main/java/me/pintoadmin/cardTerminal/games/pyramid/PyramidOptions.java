@@ -49,6 +49,7 @@ public class PyramidOptions extends GameOptions {
                                 put("Select Card ", "Space");
                                 put("Move cursor to discard", "Tab");
                                 put("Draw card", "Backtick (`)");
+                                put("Undo/Redo", "Brackets ([/])");
                                 put("Restart with new seed", "F10");
                                 put("Restart with same seed", "F12");
                             }

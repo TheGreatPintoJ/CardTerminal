@@ -74,6 +74,7 @@ MSI for windows, DMG for mac, DEB for linux, and JAR if you have JRE installed.
 - Tab: move cursor to discard pile
 - Space: select card/pair selected card and cursor card
 - Backtick (`): Draw card
+- Brackets ([/]): undo/redo
 - F10: Restart game with new seed
 - F12: Restart game with same seed
 - Escape: Back to main menu
