@@ -12,7 +12,7 @@ import java.util.*;
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.screens.*;
 
-public class SolitaireWin extends EndScreen {
+class SolitaireWin extends EndScreen {
     private final Screen screen = Main.screen;
     private final TextGraphics g = Main.g;
     private final Solitaire solitaire;

@@ -3,7 +3,7 @@ package me.pintoadmin.cardTerminal.games.solitaire;
 import java.util.*;
 import me.pintoadmin.cardTerminal.*;
 
-public class SolitaireMove {
+class SolitaireMove {
     private final UUID uuid = UUID.randomUUID();
     private final Solitaire solitaire;
     private final Card card;

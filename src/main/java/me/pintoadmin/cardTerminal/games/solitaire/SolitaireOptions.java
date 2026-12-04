@@ -9,7 +9,7 @@ import java.io.IOException;
 import java.util.*;
 import java.util.function.Supplier;
 import me.pintoadmin.cardTerminal.*;
-import me.pintoadmin.cardTerminal.dev.solitaire.*;
+import me.pintoadmin.cardTerminal.games.solitaire.dev.*;
 import me.pintoadmin.cardTerminal.screens.GameOptions;
 
 public class SolitaireOptions extends GameOptions {

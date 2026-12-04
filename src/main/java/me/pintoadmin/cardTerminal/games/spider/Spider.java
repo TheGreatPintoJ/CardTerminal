@@ -14,7 +14,7 @@ import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.games.solitaire.*;
 import me.pintoadmin.cardTerminal.screens.*;
 
-public class Spider extends Game {
+class Spider extends Game {
     private final long SEED;
     private final GameType type;
 

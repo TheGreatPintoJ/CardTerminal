@@ -3,7 +3,7 @@ package me.pintoadmin.cardTerminal.games.spider;
 import java.util.*;
 import me.pintoadmin.cardTerminal.*;
 
-public class SpiderDeck extends Deck {
+class SpiderDeck extends Deck {
     public SpiderDeck(long SEED) {
         super(SEED, List.of(Card.Suit.SPADE), 8);
     }

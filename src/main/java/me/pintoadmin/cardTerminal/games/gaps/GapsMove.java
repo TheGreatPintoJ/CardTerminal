@@ -3,7 +3,7 @@ package me.pintoadmin.cardTerminal.games.gaps;
 import java.util.*;
 import me.pintoadmin.cardTerminal.*;
 
-public class GapsMove {
+class GapsMove {
     private final Gaps gaps;
     private final Deck deck;
     private final Type type;

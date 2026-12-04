@@ -3,7 +3,7 @@ package me.pintoadmin.cardTerminal.games.spider;
 import java.util.*;
 import me.pintoadmin.cardTerminal.Card;
 
-public class SpiderMove {
+class SpiderMove {
     private final UUID uuid = UUID.randomUUID();
     private final Spider spider;
     private final Card card;

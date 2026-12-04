@@ -4,7 +4,7 @@ import java.util.*;
 import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
 
-public class PyramidMove {
+class PyramidMove {
     private final Pyramid pyramid;
     private final Card[][] stock;
     private final Deck deck;

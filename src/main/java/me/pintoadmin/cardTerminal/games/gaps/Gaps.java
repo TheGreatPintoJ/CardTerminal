@@ -12,7 +12,7 @@ import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.games.solitaire.*;
 
-public class Gaps extends Game {
+class Gaps extends Game {
     private final long SEED;
 
     private final long startTime = System.nanoTime();

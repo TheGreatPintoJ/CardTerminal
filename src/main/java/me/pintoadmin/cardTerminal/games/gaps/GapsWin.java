@@ -11,7 +11,7 @@ import java.util.*;
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.screens.*;
 
-public class GapsWin extends EndScreen {
+class GapsWin extends EndScreen {
     private final Screen screen = Main.screen;
     private final TextGraphics g = Main.g;
     private final Gaps gaps;
