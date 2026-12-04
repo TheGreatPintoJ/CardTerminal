@@ -137,7 +137,7 @@ public class PyramidOptions extends GameOptions {
                 if (selectedOption == Option.PLAY) {
                     Main.getInstance()
                             .setCurrentScreen(
-                                    !SEED.isEmpty()
+                                    !(SEED.isEmpty() || SEED.equals("-"))
                                             ? new Pyramid(
                                                     Long.parseLong(
                                                             SEED.substring(
@@ -148,7 +148,8 @@ public class PyramidOptions extends GameOptions {
             } else if (keyStroke.getKeyType() == KeyType.Character) {
                 Character c = keyStroke.getCharacter();
                 // Update vars and print chars
-                if (selectedOption == Option.SEED && (Character.isDigit(c) || (SEED.isEmpty() && c == '-'))) {
+                if (selectedOption == Option.SEED
+                        && (Character.isDigit(c) || (SEED.isEmpty() && c == '-'))) {
                     SEED = String.valueOf(SEED) + c;
                 }
                 build();

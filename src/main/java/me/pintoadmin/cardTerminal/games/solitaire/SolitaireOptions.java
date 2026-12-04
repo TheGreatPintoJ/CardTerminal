@@ -184,7 +184,10 @@ public class SolitaireOptions extends GameOptions {
                     if (autoPlay)
                         try {
                             String digits = SEED.substring(0, Math.min(18, SEED.length()));
-                            long seed = !SEED.isEmpty() ? Long.parseLong(digits) : suggestedSeed;
+                            long seed =
+                                    !(SEED.isEmpty() || SEED.equals("-"))
+                                            ? Long.parseLong(digits)
+                                            : suggestedSeed;
                             if (!AutoPlay.start(seed, 60, type)) build();
                         } catch (Exception e) {
                             System.out.println("AutoPlay failed: " + e);
@@ -193,7 +196,7 @@ public class SolitaireOptions extends GameOptions {
                     else
                         Main.getInstance()
                                 .setCurrentScreen(
-                                        !SEED.isEmpty()
+                                        !(SEED.isEmpty() || SEED.equals("-"))
                                                 ? new Solitaire(
                                                         type,
                                                         Long.parseLong(
@@ -207,7 +210,8 @@ public class SolitaireOptions extends GameOptions {
             } else if (keyStroke.getKeyType() == KeyType.Character) {
                 Character c = keyStroke.getCharacter();
                 // Update vars and print chars
-                if (selectedOption == Option.SEED && (Character.isDigit(c) || (SEED.isEmpty() && c == '-'))) {
+                if (selectedOption == Option.SEED
+                        && (Character.isDigit(c) || (SEED.isEmpty() && c == '-'))) {
                     SEED = String.valueOf(SEED) + c;
                 }
                 build();
