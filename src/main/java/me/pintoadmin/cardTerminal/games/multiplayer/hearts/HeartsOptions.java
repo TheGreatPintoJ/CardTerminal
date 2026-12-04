@@ -216,7 +216,7 @@ public class HeartsOptions extends GameOptions {
             } else if (keyStroke.getKeyType() == KeyType.Character) {
                 Character c = keyStroke.getCharacter();
                 // Update vars and print chars
-                if (selectedOption == Option.SEED && (Character.isDigit(c) || c == '-')) {
+                if (selectedOption == Option.SEED && (Character.isDigit(c) || (SEED.isEmpty() && c == '-'))) {
                     SEED += c;
                 } else if (selectedOption == Option.HOST
                         && (Character.isDigit(c) || c == '.' || Character.isAlphabetic(c))) {

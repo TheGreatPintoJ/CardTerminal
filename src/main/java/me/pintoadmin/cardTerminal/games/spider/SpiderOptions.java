@@ -8,6 +8,7 @@ import java.io.*;
 import java.util.*;
 import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
+import me.pintoadmin.cardTerminal.games.gaps.*;
 import me.pintoadmin.cardTerminal.games.solitaire.*;
 import me.pintoadmin.cardTerminal.screens.*;
 
@@ -203,7 +204,7 @@ public class SpiderOptions extends GameOptions {
             } else if (keyStroke.getKeyType() == KeyType.Character) {
                 Character c = keyStroke.getCharacter();
                 // Update vars and print chars
-                if (selectedOption == SpiderOptions.Option.SEED && Character.isDigit(c)) {
+                if (selectedOption == Option.SEED && (Character.isDigit(c) || (SEED.isEmpty() && c == '-'))) {
                     SEED = String.valueOf(SEED) + c;
                 }
                 build();
