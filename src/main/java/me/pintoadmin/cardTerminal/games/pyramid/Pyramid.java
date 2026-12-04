@@ -176,6 +176,7 @@ class Pyramid extends Game {
                     PyramidMove move = new PyramidMove(this, PyramidMove.Type.DRAW, null, null);
                     move.execute();
                     moves.add(move);
+                    movesUndone.clear();
                     selectedCard = null;
                 }
                 case '[' -> {
