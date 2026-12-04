@@ -572,7 +572,7 @@ public class HeartsLocal extends Game {
         public final String seed = String.valueOf(HeartsLocal.this.SEED);
         public final int player = HeartsLocal.this.localPlayer;
         public final int winner =
-                Collections.max(scores.entrySet(), Map.Entry.comparingByValue()).getKey();
+                Collections.min(scores.entrySet(), Map.Entry.comparingByValue()).getKey();
         public final long elapsed = HeartsLocal.this.time.get();
         public final String time =
                 LocalDateTime.now().format(DateTimeFormatter.ofPattern("MM-dd-yyyy, hh:mm:ss a"));
