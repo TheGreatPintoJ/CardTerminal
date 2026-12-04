@@ -1,7 +1,9 @@
 package me.pintoadmin.cardTerminal.games.spider;
 
+import com.googlecode.lanterna.*;
 import java.util.*;
-import me.pintoadmin.cardTerminal.Card;
+import java.util.concurrent.atomic.*;
+import me.pintoadmin.cardTerminal.*;
 
 class SpiderMove {
     private final UUID uuid = UUID.randomUUID();
@@ -27,7 +29,7 @@ class SpiderMove {
     }
 
     public boolean execute() {
-        boolean res = true;
+        AtomicBoolean res = new AtomicBoolean(true);
         switch (type) {
             case MOVE:
                 fromIndex =
@@ -49,22 +51,33 @@ class SpiderMove {
 
                 revealedCard = faceDownBelow(fromPile, card);
                 movingCards.forEach(Card::clear);
-                if (!fromPile.removeAll(movingCards)) res = false;
-                if (!toPile.addAll(movingCards)) res = false;
+                if (!fromPile.removeAll(movingCards)) res.set(false);
+                if (!toPile.addAll(movingCards)) res.set(false);
                 break;
             case DEAL:
-                for (int column = 0; column < 10; column++) {
-                    Card card = spider.getDeck().drawCard();
-                    if (card == null) break;
-                    if (!spider.getStock().get(column).add(card)) res = false;
-                }
+                spider.animations
+                        .sequence()
+                        .then(() -> spider.dealAnim = true)
+                        .frames(
+                                10,
+                                100,
+                                col -> {
+                                    Card card = spider.getDeck().drawCard();
+                                    if (card != null) {
+                                        if (!spider.getStock().get(col).add(card)) res.set(false);
+                                        card.setTextColor(Main.dimColor(TextColor.ANSI.CYAN, 0.7f));
+                                    }
+                                    spider.resize();
+                                })
+                        .then(() -> spider.dealAnim = false)
+                        .start();
                 break;
             case RUN:
                 revealedCard = faceDownBelow(spider.getStock().get(toIndex), runCards.getFirst());
-                res = spider.getStock().get(toIndex).removeAll(runCards);
+                res.set(spider.getStock().get(toIndex).removeAll(runCards));
                 break;
         }
-        return res;
+        return res.get();
     }
 
     public void undo() {
@@ -82,13 +95,24 @@ class SpiderMove {
                 if (revealedCard != null) revealedCard.setFlipped(false);
                 break;
             case DEAL:
-                for (int column = 9; column > -1; column--) {
-                    Card card = spider.getStock().get(column).getLast();
-                    if (card == null) break;
-                    spider.getStock().get(column).remove(card);
-                    card.setFlipped(false);
-                    spider.getDeck().addTopDeck(card);
-                }
+                spider.animations
+                        .sequence()
+                        .then(() -> spider.dealAnim = true)
+                        .frames(
+                                10,
+                                100,
+                                c -> {
+                                    int col = 9 - c;
+                                    Card card = spider.getStock().get(col).getLast();
+                                    if (card != null) {
+                                        spider.getStock().get(col).remove(card);
+                                        card.setFlipped(false);
+                                        spider.getDeck().addTopDeck(card);
+                                    }
+                                    spider.resize();
+                                })
+                        .then(() -> spider.dealAnim = false)
+                        .start();
                 break;
             case RUN:
                 spider.getStock().get(toIndex).addAll(runCards);

@@ -25,6 +25,8 @@ class Spider extends Game {
     private final Supplier<Long> time =
             () -> TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
 
+    protected final Timeline animations = new Timeline("Spider animations");
+
     private final Deck deck;
     private final LinkedList<LinkedList<Card>> stock = new LinkedList<>(); // Ten piles
     private final LinkedList<SpiderMove> moves = new LinkedList<>();
@@ -40,8 +42,9 @@ class Spider extends Game {
     private int selectedRow = -1;
     private Card selectedCard;
 
-    int dealCount = 0;
+    protected boolean dealAnim = false;
 
+    int dealCount = 0;
     int finishedRuns = 0;
 
     public enum GameType {
@@ -143,17 +146,19 @@ class Spider extends Game {
             LinkedList<Card> lastRun =
                     getLastRun(new LinkedList<>(column.stream().filter(Card::isFaceup).toList()));
             for (Card card : column) {
-                card.setTextColor(
-                        lastRun.contains(card)
-                                ? TextColor.ANSI.WHITE
-                                : new TextColor.RGB(75, 75, 75));
-                if (stock.indexOf(column) == selectedColumn && selectedCard == null) {
-                    if (card.isFaceup()
-                            && lastRun.contains(card)
-                            && selectedRow == lastRun.indexOf(card))
-                        card.setTextColor(new TextColor.RGB(255, 200, 0));
+                if (!dealAnim) {
+                    card.setTextColor(
+                            lastRun.contains(card)
+                                    ? TextColor.ANSI.WHITE
+                                    : new TextColor.RGB(75, 75, 75));
+                    if (stock.indexOf(column) == selectedColumn && selectedCard == null) {
+                        if (card.isFaceup()
+                                && lastRun.contains(card)
+                                && selectedRow == lastRun.indexOf(card))
+                            card.setTextColor(new TextColor.RGB(255, 200, 0));
+                    }
+                    if (card == selectedCard) card.setTextColor(TextColor.ANSI.GREEN);
                 }
-                if (card == selectedCard) card.setTextColor(TextColor.ANSI.GREEN);
                 card.draw(startingX, startingY + (column.indexOf(card) * 3));
             }
 
@@ -185,26 +190,6 @@ class Spider extends Game {
     public long getSeed() {
         return SEED;
     }
-
-    //    @Override
-    //    public void redraw() {
-    //        Main.screen.clear();
-    //        deck.redrawDeck();
-    //        g.setCharacter(deckX.get() + 4, deckY.get() + 3, String.valueOf(8 -
-    // dealCount).charAt(0));
-    //        deck.redrawDiscard();
-    //
-    //        for (List<Card> list : stock) {
-    //            for (Card card : list) {
-    //                card.redraw();
-    //            }
-    //        }
-    //
-    //        for (List<Card> list : stock) {
-    //            if (list.isEmpty()) continue;
-    //            list.getLast().flip(true);
-    //        }
-    //    }
 
     public void drawCard() {
         SpiderMove move = new SpiderMove(this, null, null, SpiderMove.Type.DEAL);
@@ -277,13 +262,6 @@ class Spider extends Game {
                     if (selectedColumn == -1) break;
                     if (selectedRow <= 0) break;
                     selectedRow--;
-                    //                    {
-                    //                        LinkedList<Card> column = stock.get(selectedColumn);
-                    //                        LinkedList<Card> thisRun = getLastRun(column);
-                    //                        int cardIndex = thisRun.indexOf(selectedCard);
-                    //                        if (cardIndex >= 0) selectCard(Location.STOCK,
-                    // cardIndex - 1);
-                    //                    }
                     break;
                 case ArrowDown:
                     if (selectedCard != null) break;
@@ -291,55 +269,42 @@ class Spider extends Game {
                     LinkedList<Card> column = getLastRun(stock.get(selectedColumn));
                     if (column.size() - 1 <= selectedRow) break;
                     selectedRow++;
-                    //                    {
-                    //                        LinkedList<Card> column = stock.get(selectedColumn);
-                    //                        LinkedList<Card> thisRun = getLastRun(column);
-                    //                        int cardIndex = thisRun.indexOf(selectedCard);
-                    //                        if (thisRun.size() - 1 > cardIndex)
-                    //                            selectCard(Location.STOCK, cardIndex + 1);
-                    //                    }
                     break;
             }
         }
 
         try {
+            resize();
 
-            drawGame();
-            screen.refresh(Screen.RefreshType.DELTA);
-
-            {
-                boolean didSomething = false;
-                for (LinkedList<Card> pile : stock) {
-                    if (pile.size() >= 13) {
-                        LinkedList<Card> lastRun = getLastRun(pile);
-                        if (lastRun.getFirst().getRank() == Card.Rank.KING
-                                && lastRun.getLast().getRank() == Card.Rank.ACE) {
-                            SpiderMove move =
-                                    new SpiderMove(
-                                            this, null, stock.indexOf(pile), SpiderMove.Type.RUN);
-                            move.setRunCards(lastRun);
-                            if (move.execute()) {
-                                moves.add(move);
-                                finishedRuns++;
-                                didSomething = true;
-                            }
+            boolean didSomething = false;
+            for (LinkedList<Card> pile : stock) {
+                if (pile.size() >= 13) {
+                    LinkedList<Card> lastRun = getLastRun(pile);
+                    if (lastRun.getFirst().getRank() == Card.Rank.KING
+                            && lastRun.getLast().getRank() == Card.Rank.ACE) {
+                        SpiderMove move =
+                                new SpiderMove(
+                                        this, null, stock.indexOf(pile), SpiderMove.Type.RUN);
+                        move.setRunCards(lastRun);
+                        if (move.execute()) {
+                            moves.add(move);
+                            finishedRuns++;
+                            didSomething = true;
                         }
                     }
                 }
-                if (didSomething) {
-                    Thread.sleep(250);
-                    drawGame();
-                    screen.refresh(Screen.RefreshType.DELTA);
-                }
+            }
+            if (didSomething) {
+                Thread.sleep(250);
+                resize();
             }
 
             if (finishedRuns == 8) {
-                win();
                 new Spider(SEED, type, moves);
                 Thread.sleep(1000);
                 Main.getInstance().setCurrentScreen(new SpiderWin(this));
             }
-        } catch (IOException | InterruptedException e) {
+        } catch (InterruptedException e) {
             System.out.println("Ignored exception: " + e.getMessage());
         }
 
