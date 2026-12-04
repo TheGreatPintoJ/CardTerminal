@@ -64,7 +64,8 @@ public class PyramidOptions extends GameOptions {
                                 put(
                                         "Average Redeals",
                                         String.valueOf(
-                                                StatsManager.getAverageInt("redeals", "pyramid")));
+                                                StatsManager.getAverageInt(
+                                                        "deckCycles", "pyramid")));
                             }
                         }));
 
@@ -72,19 +73,20 @@ public class PyramidOptions extends GameOptions {
         for (Map<String, Object> game : StatsManager.getGames("pyramid").reversed()) {
             String seed = game.get("seed").toString();
             String moves = game.get("moves").toString();
-            String redeals = game.get("redeals").toString();
+            String deckCycles = game.get("deckCycles").toString();
             String elapsed = game.get("elapsed").toString();
 
-            //            col2.add(
-            //                    new Column.StringMapInfo(
-            //                            game.get("time").toString(),
-            //                            new HashMap<>() {
-            //                                {
-            //                                    put("Seed", seed);
-            //                                    put("Moves", moves);
-            //                                    put("Elapsed", elapsed);
-            //                                }
-            //                            }));
+            col2.add(
+                    new Column.StringMapInfo(
+                            game.get("time").toString(),
+                            new HashMap<>() {
+                                {
+                                    put("Seed", seed);
+                                    put("Moves", moves);
+                                    put("Deck Cycles", deckCycles);
+                                    put("Elapsed", elapsed);
+                                }
+                            }));
         }
         col2.endContainer();
 

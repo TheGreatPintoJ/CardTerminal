@@ -4,6 +4,8 @@ import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.input.*;
 import com.googlecode.lanterna.screen.*;
 import java.io.*;
+import java.time.*;
+import java.time.format.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
@@ -17,9 +19,10 @@ public class Pyramid extends Game {
     private final Supplier<Long> time =
             () -> TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
 
-    private final Timeline animations = new Timeline("Gaps animations");
+    private final Timeline animations = new Timeline("Pyramid animations");
 
     protected final Deck deck;
+    protected int deckCycles = 0;
     protected final Card[][] stock = new Card[7][]; // 2d, row:column:card
 
     private final LinkedList<PyramidMove> moves = new LinkedList<>();
@@ -194,8 +197,13 @@ public class Pyramid extends Game {
         } else if (keyStroke.getKeyType() == KeyType.F12) {
             return Action.RESTART;
         }
+        if (checkWin()) Main.getInstance().setCurrentScreen(new PyramidWin(this));
         resize();
         return Action.NONE;
+    }
+
+    private boolean checkWin() {
+        return stock[0][0] == null;
     }
 
     private boolean isUncovered(int row, int column) {
@@ -246,5 +254,18 @@ public class Pyramid extends Game {
         }
         if (location[0] != null && location[1] != null) return location;
         else return null;
+    }
+
+    public Pyramid.Stats newStats() {
+        return new Pyramid.Stats();
+    }
+
+    public class Stats {
+        public final String seed = String.valueOf(Pyramid.this.SEED);
+        public final int moves = Pyramid.this.moves.size();
+        public final int deckCycles = Pyramid.this.deckCycles;
+        public final long elapsed = Pyramid.this.time.get();
+        public final String time =
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("MM-dd-yyyy, hh:mm:ss a"));
     }
 }

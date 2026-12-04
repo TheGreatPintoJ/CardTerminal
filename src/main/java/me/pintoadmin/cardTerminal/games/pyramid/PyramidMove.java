@@ -64,6 +64,7 @@ public class PyramidMove {
             } else {
                 oldDiscard.clear();
                 oldDiscard.addAll(deck.restartAll());
+                pyramid.deckCycles++;
             }
         }
     }
@@ -83,6 +84,7 @@ public class PyramidMove {
             } else {
                 deck.addTopDeck(card);
                 deck.removeTopDiscard();
+                pyramid.deckCycles--;
             }
         }
     }
