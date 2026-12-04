@@ -136,7 +136,11 @@ public class PyramidOptions extends GameOptions {
                     Main.getInstance()
                             .setCurrentScreen(
                                     !SEED.isEmpty()
-                                            ? new Pyramid(Long.parseLong(SEED.substring(0, 18)))
+                                            ? new Pyramid(
+                                                    Long.parseLong(
+                                                            SEED.substring(
+                                                                    0,
+                                                                    Math.min(18, SEED.length()))))
                                             : new Pyramid(suggestedSeed));
                 }
             } else if (keyStroke.getKeyType() == KeyType.Character) {

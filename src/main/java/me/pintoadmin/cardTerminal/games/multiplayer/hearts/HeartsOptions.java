@@ -151,7 +151,9 @@ public class HeartsOptions extends GameOptions {
                 .setCurrentScreen(
                         !SEED.isEmpty()
                                 ? new HeartsLocal(
-                                        Long.parseLong(SEED.substring(0, 18)), endingPoints)
+                                        Long.parseLong(
+                                                SEED.substring(0, Math.min(18, SEED.length()))),
+                                        endingPoints)
                                 : new HeartsLocal(endingPoints));
     }
 

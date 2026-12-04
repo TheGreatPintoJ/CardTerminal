@@ -195,7 +195,13 @@ public class SolitaireOptions extends GameOptions {
                                 .setCurrentScreen(
                                         !SEED.isEmpty()
                                                 ? new Solitaire(
-                                                        type, Long.parseLong(SEED.substring(0, 18)))
+                                                        type,
+                                                        Long.parseLong(
+                                                                SEED.substring(
+                                                                        0,
+                                                                        Math.min(
+                                                                                18,
+                                                                                SEED.length()))))
                                                 : new Solitaire(type, suggestedSeed));
                 }
             } else if (keyStroke.getKeyType() == KeyType.Character) {

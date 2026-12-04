@@ -114,7 +114,10 @@ public class SpiderOptions extends GameOptions {
         Main.getInstance()
                 .setCurrentScreen(
                         !SEED.isEmpty()
-                                ? new Spider(Long.parseLong(SEED.substring(0, 18)), type)
+                                ? new Spider(
+                                        Long.parseLong(
+                                                SEED.substring(0, Math.min(18, SEED.length()))),
+                                        type)
                                 : new Spider());
     }
 
@@ -190,7 +193,11 @@ public class SpiderOptions extends GameOptions {
                             .setCurrentScreen(
                                     !SEED.isBlank()
                                             ? new Spider(
-                                                    Long.parseLong(SEED.substring(0, 18)), type)
+                                                    Long.parseLong(
+                                                            SEED.substring(
+                                                                    0,
+                                                                    Math.min(18, SEED.length()))),
+                                                    type)
                                             : new Spider(suggestedSeed, type));
                 }
             } else if (keyStroke.getKeyType() == KeyType.Character) {

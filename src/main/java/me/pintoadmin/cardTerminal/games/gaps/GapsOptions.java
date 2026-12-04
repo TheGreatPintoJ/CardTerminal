@@ -135,7 +135,11 @@ public class GapsOptions extends GameOptions {
                     Main.getInstance()
                             .setCurrentScreen(
                                     !SEED.isEmpty()
-                                            ? new Gaps(Long.parseLong(SEED.substring(0, 18)))
+                                            ? new Gaps(
+                                                    Long.parseLong(
+                                                            SEED.substring(
+                                                                    0,
+                                                                    Math.min(18, SEED.length()))))
                                             : new Gaps(suggestedSeed));
                 }
             } else if (keyStroke.getKeyType() == KeyType.Character) {
