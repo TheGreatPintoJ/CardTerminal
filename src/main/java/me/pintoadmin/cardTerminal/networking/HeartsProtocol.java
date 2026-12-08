@@ -1,17 +1,13 @@
 package me.pintoadmin.cardTerminal.networking;
 
 import java.util.*;
-import me.pintoadmin.cardTerminal.Card;
 
-public final class HeartsProtocol {
+public final class HeartsProtocol extends GameProtocol {
     public static final int VERSION = 1;
 
     private HeartsProtocol() {}
 
-    public static class Message {
-        public String type;
-        public int version = VERSION;
-        public String error;
+    public static class Message extends GameProtocol.Message {
         public int playerIndex;
         public List<CardData> hand;
         public List<CardData> playedCards;
@@ -30,21 +26,14 @@ public final class HeartsProtocol {
         public int[] cardIndices;
 
         public Message() {}
-    }
 
-    public static class CardData {
-        public String suit;
-        public String rank;
-
-        public CardData() {}
-
-        public CardData(Card card) {
-            suit = card.getSuit().name();
-            rank = card.getRank().name();
+        public Message(String type) {
+            this.type = type;
         }
 
-        public Card toCard() {
-            return new Card(Card.Rank.valueOf(rank), Card.Suit.valueOf(suit));
+        @Override
+        public int protocolVersion() {
+            return VERSION;
         }
     }
 }
