@@ -21,4 +21,8 @@ public class UnoServer extends GameServer<UnoProtocol.Message> {
     protected void handleMessage(GameServer<UnoProtocol.Message>.Client client, UnoProtocol.Message message) {
 
     }
+
+    public void updateClients(){
+
+    }
 }
