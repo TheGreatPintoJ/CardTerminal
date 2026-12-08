@@ -9,7 +9,7 @@ import java.util.function.*;
 
 public class UnoEngine {
     private final long SEED;
-    private final Deck deck;
+    private final UnoDeck deck;
 
     private final UnoServer server;
 
@@ -51,8 +51,10 @@ public class UnoEngine {
 
     public UnoEngine(long SEED){
         this.SEED = SEED;
-        deck = new Deck(SEED);
+        deck = new UnoDeck(SEED);
 
         server = new UnoServer(51337, this);
     }
+
+
 }

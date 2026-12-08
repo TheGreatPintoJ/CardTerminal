@@ -60,7 +60,7 @@ public class UnoCard {
         REVERSE,
         WILD,
         PLUS_TWO,
-        PLUS_FOUR;
+        WILD_PLUS_FOUR;
 
         public String toChars() {
             return switch (this) {
@@ -78,8 +78,20 @@ public class UnoCard {
                 case REVERSE -> "⟲";
                 case WILD -> "W";
                 case PLUS_TWO -> "+2";
-                case PLUS_FOUR -> "+4";
+                case WILD_PLUS_FOUR -> "+4";
             };
+        }
+
+        public boolean isNumber(){
+            return this.ordinal() < 10;
+        }
+
+        public boolean isAction(){
+            return this.ordinal() >= 10;
+        }
+
+        public boolean isWild(){
+            return this == WILD || this == WILD_PLUS_FOUR;
         }
     }
 
