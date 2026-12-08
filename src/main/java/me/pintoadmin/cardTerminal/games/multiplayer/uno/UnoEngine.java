@@ -106,4 +106,24 @@ public class UnoEngine {
     public Integer[] getCardAmounts(){
         return Arrays.stream(hands).map(List::size).toArray(Integer[]::new);
     }
+
+    public GameState getState(){
+        return state;
+    }
+
+    public int getCurrentPlayerTurn(){
+        return currentPlayerTurn.get();
+    }
+
+    public boolean[] getRemotePlayers() {
+        boolean[] arr = new boolean[4];
+        for (int i = 0; i < 4; i++) {
+            arr[i] = server.isRemotePlayerConnected(i);
+        }
+        return arr;
+    }
+
+    public UnoCard getTopCard(){
+        return deck.getTopDiscard();
+    }
 }
