@@ -40,6 +40,8 @@ public class UnoEngine {
             Comparator.comparing(sortByRank.andThen(sortByValue)).reversed();
 
     private GameState state = GameState.PREGAME;
+    private boolean reversed = false;
+    private boolean waitingForWild = false;
 
     public enum GameState {
         PREGAME,
@@ -58,7 +60,7 @@ public class UnoEngine {
 
         server = new UnoServer(51337, this);
 
-        // TODO: add autplay
+        // TODO: add autoplay
     }
 
     public void start(){
@@ -70,17 +72,36 @@ public class UnoEngine {
     }
 
     public void newDeal(){
+        state = GameState.NEW_DEAL;
         deck.shuffleAll();
         for (int i = 0; i < 7; i++) {
             for (int j = 0; j < 4; j++) {
+                // todo: add animation
                 hands[j].add(deck.drawCard());
             }
         }
+        state = GameState.PLAYING;
     }
 
     public boolean playCard(int player, UnoCard card){
         if(currentPlayerTurn.get() != player) return false;
         if(!isCardPlayable(card)) return false;
+        if(waitingForWild) return false;
+
+        switch(card.getRank()){
+            case UnoCard.Rank.PLUS_TWO -> {
+                for(int i = 0; i < 2; i++)
+                    hands[(player + 1) % 4].add(deck.drawCard());
+            }
+            case UnoCard.Rank.WILD_PLUS_FOUR -> {
+                for(int i = 0; i < 4; i++)
+                    hands[(player + 1) % 4].add(deck.drawCard());
+                waitingForWild = true;
+            }
+            case UnoCard.Rank.SKIP -> playerTurn++;
+            case UnoCard.Rank.REVERSE -> reversed = !reversed;
+            case UnoCard.Rank.WILD -> waitingForWild = true;
+        }
 
         deck.discardCard(card);
         playerTurn++;
