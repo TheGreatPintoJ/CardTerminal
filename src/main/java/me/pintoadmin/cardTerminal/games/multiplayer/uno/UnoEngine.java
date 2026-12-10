@@ -39,6 +39,8 @@ public class UnoEngine {
     Comparator<Card> compareRankThenValue =
             Comparator.comparing(sortByRank.andThen(sortByValue)).reversed();
 
+    private boolean[] callable = new boolean[]{false, false, false, false};
+
     private GameState state = GameState.PREGAME;
     private boolean reversed = false;
     private boolean waitingForWild = false;
@@ -105,7 +107,52 @@ public class UnoEngine {
 
         deck.discardCard(card);
         playerTurn++;
+
+        if(hands[player].size() == 1)
+            callable[player] = true;
+
+        if(hands[player].isEmpty()) endDeal();
+
         return true;
+    }
+
+    public boolean call(int player){
+        if(callable[player]) {
+            callable[player] = false;
+            return true;
+        } else {
+            boolean didSomething = false;
+            for(int i = 0; i < 4; i++){
+                if(callable[player]) {
+                    // draw two cards
+                    for (int j = 0; j < 2; j++)
+                        hands[player].add(deck.drawCard());
+                    didSomething = true;
+                }
+            }
+            return didSomething;
+        }
+    }
+
+    public void endDeal(){
+        int winner = getWinner();
+        if(winner != -1) {
+            // todo: check winner
+        }
+        for(int i = 0; i < 4; i++)
+            hands[i].clear();
+
+
+        // todo: update anim
+
+        newDeal();
+    }
+
+    public int getWinner(){
+        for(int i = 0; i < 4; i++)
+            if(hands[i].isEmpty())
+                return i;
+        return -1;
     }
 
     public boolean isCardPlayable(UnoCard card){
