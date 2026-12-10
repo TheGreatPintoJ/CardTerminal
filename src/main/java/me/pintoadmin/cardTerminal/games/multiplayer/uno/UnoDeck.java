@@ -1,13 +1,12 @@
 package me.pintoadmin.cardTerminal.games.multiplayer.uno;
 
+import static me.pintoadmin.cardTerminal.Main.getOS;
+
 import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.graphics.*;
-import me.pintoadmin.cardTerminal.*;
-
 import java.io.*;
 import java.util.*;
-
-import static me.pintoadmin.cardTerminal.Main.getOS;
+import me.pintoadmin.cardTerminal.*;
 
 public class UnoDeck {
     private final TextGraphics g = Main.g;
@@ -33,11 +32,11 @@ public class UnoDeck {
         random = new Random(SEED);
         for (UnoCard.Rank rank : UnoCard.Rank.values()) {
             int mult = -1;
-            if(rank == UnoCard.Rank.ZERO) mult = 1;
-            else if(rank.isNumber()) mult = 2;
-            else if(rank.isAction()) mult = 6;
+            if (rank == UnoCard.Rank.ZERO) mult = 1;
+            else if (rank.isNumber()) mult = 2;
+            else if (rank.isAction()) mult = 6;
 
-            if(rank.isWild()){
+            if (rank.isWild()) {
                 for (int i = 0; i < 4; i++) {
                     UnoCard card = new UnoCard(rank, UnoCard.Color.NONE);
                     allCards.add(card);

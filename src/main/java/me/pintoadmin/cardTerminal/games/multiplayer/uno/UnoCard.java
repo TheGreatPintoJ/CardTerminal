@@ -1,15 +1,13 @@
 package me.pintoadmin.cardTerminal.games.multiplayer.uno;
 
+import static me.pintoadmin.cardTerminal.Main.BLACK;
+import static me.pintoadmin.cardTerminal.Main.getOS;
 
 import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.graphics.*;
-import me.pintoadmin.cardTerminal.*;
-
 import java.io.*;
 import java.util.*;
-
-import static me.pintoadmin.cardTerminal.Main.BLACK;
-import static me.pintoadmin.cardTerminal.Main.getOS;
+import me.pintoadmin.cardTerminal.*;
 
 public class UnoCard {
     private final TextGraphics g = Main.g;
@@ -34,7 +32,7 @@ public class UnoCard {
         YELLOW,
         NONE;
 
-        public TextColor toTextColor(){
+        public TextColor toTextColor() {
             return switch (this) {
                 case RED -> TextColor.ANSI.RED;
                 case GREEN -> TextColor.ANSI.GREEN;
@@ -82,20 +80,20 @@ public class UnoCard {
             };
         }
 
-        public boolean isNumber(){
+        public boolean isNumber() {
             return this.ordinal() < 10;
         }
 
-        public boolean isAction(){
+        public boolean isAction() {
             return this.ordinal() >= 10;
         }
 
-        public boolean isWild(){
+        public boolean isWild() {
             return this == WILD || this == WILD_PLUS_FOUR;
         }
     }
 
-    public UnoCard(Rank rank, Color color){
+    public UnoCard(Rank rank, Color color) {
         uuid = UUID.randomUUID();
         this.rank = rank;
         this.color = color;

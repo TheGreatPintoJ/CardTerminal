@@ -1,11 +1,10 @@
 package me.pintoadmin.cardTerminal.games.multiplayer.uno;
 
+import java.util.*;
+import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
 import me.pintoadmin.cardTerminal.networking.*;
-
-import java.util.*;
-import java.util.function.*;
 
 public class UnoEngine {
     private final long SEED;
@@ -21,10 +20,10 @@ public class UnoEngine {
 
     private final List<UnoCard>[] hands =
             new ArrayList[] {
-                    new ArrayList<UnoCard>(),
-                    new ArrayList<UnoCard>(),
-                    new ArrayList<UnoCard>(),
-                    new ArrayList<UnoCard>()
+                new ArrayList<UnoCard>(),
+                new ArrayList<UnoCard>(),
+                new ArrayList<UnoCard>(),
+                new ArrayList<UnoCard>()
             };
 
     private int startingPlayer = 0;
@@ -39,7 +38,7 @@ public class UnoEngine {
     Comparator<Card> compareRankThenValue =
             Comparator.comparing(sortByRank.andThen(sortByValue)).reversed();
 
-    private boolean[] callable = new boolean[]{false, false, false, false};
+    private boolean[] callable = new boolean[] {false, false, false, false};
 
     private GameState state = GameState.PREGAME;
     private boolean reversed = false;
@@ -52,11 +51,11 @@ public class UnoEngine {
         ENDED
     }
 
-    public UnoEngine(){
+    public UnoEngine() {
         this(new Random().nextLong());
     }
 
-    public UnoEngine(long SEED){
+    public UnoEngine(long SEED) {
         this.SEED = SEED;
         deck = new UnoDeck(SEED);
 
@@ -65,7 +64,7 @@ public class UnoEngine {
         // TODO: add autoplay
     }
 
-    public void start(){
+    public void start() {
         if (state == GameState.PREGAME) {
             newDeal();
             server.updateClients();
@@ -73,7 +72,7 @@ public class UnoEngine {
         }
     }
 
-    public void newDeal(){
+    public void newDeal() {
         state = GameState.NEW_DEAL;
         deck.shuffleAll();
         for (int i = 0; i < 7; i++) {
@@ -85,19 +84,17 @@ public class UnoEngine {
         state = GameState.PLAYING;
     }
 
-    public boolean playCard(int player, UnoCard card){
-        if(currentPlayerTurn.get() != player) return false;
-        if(!isCardPlayable(card)) return false;
-        if(waitingForWild) return false;
+    public boolean playCard(int player, UnoCard card) {
+        if (currentPlayerTurn.get() != player) return false;
+        if (!isCardPlayable(card)) return false;
+        if (waitingForWild) return false;
 
-        switch(card.getRank()){
+        switch (card.getRank()) {
             case UnoCard.Rank.PLUS_TWO -> {
-                for(int i = 0; i < 2; i++)
-                    hands[(player + 1) % 4].add(deck.drawCard());
+                for (int i = 0; i < 2; i++) hands[(player + 1) % 4].add(deck.drawCard());
             }
             case UnoCard.Rank.WILD_PLUS_FOUR -> {
-                for(int i = 0; i < 4; i++)
-                    hands[(player + 1) % 4].add(deck.drawCard());
+                for (int i = 0; i < 4; i++) hands[(player + 1) % 4].add(deck.drawCard());
                 waitingForWild = true;
             }
             case UnoCard.Rank.SKIP -> playerTurn++;
@@ -108,25 +105,23 @@ public class UnoEngine {
         deck.discardCard(card);
         playerTurn++;
 
-        if(hands[player].size() == 1)
-            callable[player] = true;
+        if (hands[player].size() == 1) callable[player] = true;
 
-        if(hands[player].isEmpty()) endDeal();
+        if (hands[player].isEmpty()) endDeal();
 
         return true;
     }
 
-    public boolean call(int player){
-        if(callable[player]) {
+    public boolean call(int player) {
+        if (callable[player]) {
             callable[player] = false;
             return true;
         } else {
             boolean didSomething = false;
-            for(int i = 0; i < 4; i++){
-                if(callable[player]) {
+            for (int i = 0; i < 4; i++) {
+                if (callable[player]) {
                     // draw two cards
-                    for (int j = 0; j < 2; j++)
-                        hands[player].add(deck.drawCard());
+                    for (int j = 0; j < 2; j++) hands[player].add(deck.drawCard());
                     didSomething = true;
                 }
             }
@@ -134,28 +129,24 @@ public class UnoEngine {
         }
     }
 
-    public void endDeal(){
+    public void endDeal() {
         int winner = getWinner();
-        if(winner != -1) {
+        if (winner != -1) {
             // todo: check winner
         }
-        for(int i = 0; i < 4; i++)
-            hands[i].clear();
-
+        for (int i = 0; i < 4; i++) hands[i].clear();
 
         // todo: update anim
 
         newDeal();
     }
 
-    public int getWinner(){
-        for(int i = 0; i < 4; i++)
-            if(hands[i].isEmpty())
-                return i;
+    public int getWinner() {
+        for (int i = 0; i < 4; i++) if (hands[i].isEmpty()) return i;
         return -1;
     }
 
-    public boolean isCardPlayable(UnoCard card){
+    public boolean isCardPlayable(UnoCard card) {
         boolean sameColor = card.getColor() == activeColor;
         boolean sameRank = card.getRank() == activeRank;
         boolean isWild = card.getRank().isWild();
@@ -163,23 +154,23 @@ public class UnoEngine {
         return (sameColor || sameRank) || isWild;
     }
 
-    public List<UnoCard> getCards(int player){
+    public List<UnoCard> getCards(int player) {
         return hands[player];
     }
 
-    public List<UnoCard> getPlayableCards(List<UnoCard> cards){
+    public List<UnoCard> getPlayableCards(List<UnoCard> cards) {
         return cards.stream().filter(this::isCardPlayable).toList();
     }
 
-    public Integer[] getCardAmounts(){
+    public Integer[] getCardAmounts() {
         return Arrays.stream(hands).map(List::size).toArray(Integer[]::new);
     }
 
-    public GameState getState(){
+    public GameState getState() {
         return state;
     }
 
-    public int getCurrentPlayerTurn(){
+    public int getCurrentPlayerTurn() {
         return currentPlayerTurn.get();
     }
 
@@ -191,7 +182,7 @@ public class UnoEngine {
         return arr;
     }
 
-    public UnoCard getTopCard(){
+    public UnoCard getTopCard() {
         return deck.getTopDiscard();
     }
 }

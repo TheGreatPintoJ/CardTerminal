@@ -21,8 +21,7 @@ public class UnoServer extends GameServer<UnoProtocol.Message> {
         UnoProtocol.Message message = new UnoProtocol.Message();
         synchronized (engine) {
             message.playerIndex = player;
-            message.hand =
-                    engine.getCards(player).stream().map(UnoProtocol.CardData::new).toList();
+            message.hand = engine.getCards(player).stream().map(UnoProtocol.CardData::new).toList();
             message.topCard = new UnoProtocol.CardData(engine.getTopCard());
             message.currentPlayer = engine.getCurrentPlayerTurn();
             message.remotePlayers = engine.getRemotePlayers();
@@ -33,11 +32,8 @@ public class UnoServer extends GameServer<UnoProtocol.Message> {
     }
 
     @Override
-    protected void handleMessage(GameServer<UnoProtocol.Message>.Client client, UnoProtocol.Message message) {
+    protected void handleMessage(
+            GameServer<UnoProtocol.Message>.Client client, UnoProtocol.Message message) {}
 
-    }
-
-    public void updateClients(){
-
-    }
+    public void updateClients() {}
 }

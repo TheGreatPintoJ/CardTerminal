@@ -1,9 +1,8 @@
 package me.pintoadmin.cardTerminal.networking;
 
+import java.util.*;
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.uno.*;
-
-import java.util.*;
 
 public class UnoProtocol extends GameProtocol {
     public static final int VERSION = 1;

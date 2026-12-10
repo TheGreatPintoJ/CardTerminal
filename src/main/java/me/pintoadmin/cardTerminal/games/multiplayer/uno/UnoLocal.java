@@ -4,11 +4,10 @@ import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.graphics.*;
 import com.googlecode.lanterna.input.*;
 import com.googlecode.lanterna.screen.*;
-import me.pintoadmin.cardTerminal.*;
-import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
-
 import java.io.*;
 import java.util.*;
+import me.pintoadmin.cardTerminal.*;
+import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
 
 public class UnoLocal extends Game {
     private final long SEED;
@@ -19,11 +18,11 @@ public class UnoLocal extends Game {
 
     private final int localPlayer = 0;
 
-    public UnoLocal(){
+    public UnoLocal() {
         this(new Random().nextLong());
     }
 
-    public UnoLocal(long SEED){
+    public UnoLocal(long SEED) {
         this.SEED = SEED;
         this.engine = new UnoEngine(SEED);
     }
@@ -34,8 +33,7 @@ public class UnoLocal extends Game {
     private boolean[] remotePlayers = new boolean[4];
     private int selectedCard = 0;
 
-
-    protected void updateLocals(){
+    protected void updateLocals() {
         state = engine.getState();
         cardAmounts = engine.getCardAmounts();
         ourCards = engine.getCards(localPlayer);
@@ -47,7 +45,7 @@ public class UnoLocal extends Game {
         g.setForegroundColor(TextColor.ANSI.WHITE);
         int W = WIDTH.get(), H = HEIGHT.get();
 
-        if(state == UnoEngine.GameState.PREGAME){
+        if (state == UnoEngine.GameState.PREGAME) {
             // draw second player's cards
             for (int i = 0; i < 13; i++) {
                 int startingY = (H / 2) - (26) / 2 - (Card.height / 2);
@@ -83,12 +81,12 @@ public class UnoLocal extends Game {
                                 + i
                                 + " - "
                                 + (i == localPlayer
-                                ? "Local"
-                                : remotePlayers[i] ? "Remote" : "Bot"));
+                                        ? "Local"
+                                        : remotePlayers[i] ? "Remote" : "Bot"));
             }
 
             if (!isRemoteGame()) Main.drawText(W / 2, H / 2 + 5, "Press enter to start game");
-        } else if(state == UnoEngine.GameState.PLAYING){
+        } else if (state == UnoEngine.GameState.PLAYING) {
             // draw second player's cards
             {
                 int y = (H / 2) - (UnoCard.height / 2);
@@ -146,7 +144,7 @@ public class UnoLocal extends Game {
         screen.refresh(Screen.RefreshType.AUTOMATIC);
     }
 
-    public boolean isRemoteGame(){
+    public boolean isRemoteGame() {
         return false;
     }
 
@@ -169,8 +167,8 @@ public class UnoLocal extends Game {
     public void resize() {
         try {
             drawGame();
-        } catch (IOException e){
-            System.out.println("Ignored exception: "+e.getMessage());
+        } catch (IOException e) {
+            System.out.println("Ignored exception: " + e.getMessage());
         }
     }
 
