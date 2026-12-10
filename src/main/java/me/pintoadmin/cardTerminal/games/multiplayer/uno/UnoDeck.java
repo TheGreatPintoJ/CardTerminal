@@ -33,8 +33,7 @@ public class UnoDeck {
         for (UnoCard.Rank rank : UnoCard.Rank.values()) {
             int mult = -1;
             if (rank == UnoCard.Rank.ZERO) mult = 1;
-            else if (rank.isNumber()) mult = 2;
-            else if (rank.isAction()) mult = 6;
+            else if (rank.isNumber() || rank.isAction()) mult = 2;
 
             if (rank.isWild()) {
                 for (int i = 0; i < 4; i++) {
@@ -43,7 +42,8 @@ public class UnoDeck {
                     cardsInDeck.add(card);
                 }
             } else {
-                for (UnoCard.Color color : colors) {
+                for (UnoCard.Color color :
+                        colors.stream().filter(c -> c != UnoCard.Color.NONE).toList()) {
                     for (int i = 0; i < mult; i++) {
                         UnoCard card = new UnoCard(rank, color);
                         allCards.add(card);
