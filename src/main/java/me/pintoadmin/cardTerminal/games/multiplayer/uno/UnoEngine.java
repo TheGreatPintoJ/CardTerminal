@@ -61,7 +61,11 @@ public class UnoEngine {
 
         server = new UnoServer(51337, this);
 
-        // TODO: add autoplay
+        autoplay =
+                new Thread(
+                        () -> {
+                            // TODO: add autoplay
+                        });
     }
 
     public void start() {
@@ -141,6 +145,8 @@ public class UnoEngine {
         newDeal();
     }
 
+    public void endGame() {}
+
     public int getWinner() {
         for (int i = 0; i < 4; i++) if (hands[i].isEmpty()) return i;
         return -1;
@@ -184,5 +190,9 @@ public class UnoEngine {
 
     public UnoCard getTopCard() {
         return deck.getTopDiscard();
+    }
+
+    public UnoServer getServer() {
+        return server;
     }
 }

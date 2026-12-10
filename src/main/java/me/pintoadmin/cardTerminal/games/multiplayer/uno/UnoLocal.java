@@ -13,10 +13,14 @@ public class UnoLocal extends Game {
     private final long SEED;
     private final UnoEngine engine;
 
+    private final Timeline animations = new Timeline("Hearts animations");
+
     private final Screen screen = Main.screen;
     private final TextGraphics g = Main.g;
 
     private final int localPlayer = 0;
+    private int escapeCount = 0;
+    private volatile boolean holdingScores = false;
 
     public UnoLocal() {
         this(new Random().nextLong());
@@ -25,19 +29,27 @@ public class UnoLocal extends Game {
     public UnoLocal(long SEED) {
         this.SEED = SEED;
         this.engine = new UnoEngine(SEED);
+
+        engine.getServer().addLocalClient(this);
+        updateLocals();
+
+        resize();
     }
+
+    private int selectedCard = 0;
 
     private UnoEngine.GameState state = UnoEngine.GameState.PREGAME;
     private Integer[] cardAmounts = new Integer[4];
     private List<UnoCard> ourCards = new ArrayList<>();
     private boolean[] remotePlayers = new boolean[4];
-    private int selectedCard = 0;
+    private int currentPlayerturn = 0;
 
-    protected void updateLocals() {
+    public void updateLocals() {
         state = engine.getState();
         cardAmounts = engine.getCardAmounts();
         ourCards = engine.getCards(localPlayer);
         remotePlayers = engine.getRemotePlayers();
+        currentPlayerturn = engine.getCurrentPlayerTurn();
     }
 
     protected synchronized void drawGame() throws IOException {
@@ -45,47 +57,52 @@ public class UnoLocal extends Game {
         g.setForegroundColor(TextColor.ANSI.WHITE);
         int W = WIDTH.get(), H = HEIGHT.get();
 
-        if (state == UnoEngine.GameState.PREGAME) {
+        Integer[] amounts = new Integer[] {7, 7, 7, 7};
+        if (state != UnoEngine.GameState.PREGAME) amounts = cardAmounts;
+
+        if (state == UnoEngine.GameState.PREGAME || state == UnoEngine.GameState.NEW_DEAL) {
             // draw second player's cards
-            for (int i = 0; i < 13; i++) {
-                int startingY = (H / 2) - (26) / 2 - (Card.height / 2);
+            for (int i = 0; i < amounts[1]; i++) {
+                int startingY = (H / 2) - (amounts[1] * 2) / 2 - (Card.height / 2);
                 Card.drawCardBack(4, startingY + (i * 2), TextColor.ANSI.WHITE);
             }
             // draw third player's cards
-            for (int i = 0; i < 13; i++) {
-                int startingX = (W / 2) - (39) / 2 - (Card.width / 2);
+            for (int i = 0; i < amounts[2]; i++) {
+                int startingX = (W / 2) - (amounts[2] * 3) / 2 - (Card.width / 2);
                 Card.drawCardBack(startingX + (i * 3), 2, TextColor.ANSI.WHITE);
             }
             // draw fourth player's cards
-            for (int i = 0; i < 13; i++) {
-                int startingY = (H / 2) - (26) / 2 - (Card.height / 2);
+            for (int i = 0; i < amounts[3]; i++) {
+                int startingY = (H / 2) - (amounts[3] * 2) / 2 - (Card.height / 2);
                 Card.drawCardBack(W - 13, startingY + (i * 2), TextColor.ANSI.WHITE);
             }
 
             // Our cards
             {
-                int startingX = (W / 2) - (39) / 2 - (Card.width / 2);
-                for (int i = 0; i < 13; i++) {
+                int startingX = (W / 2) - (ourCards.size()) / 2 - (Card.width / 2);
+                for (int i = 0; i < ourCards.size(); i++) {
                     int x = startingX + (i * 3);
                     int y = H - 7;
                     Card.drawCardBack(x, y, TextColor.ANSI.WHITE);
                 }
             }
 
-            Main.drawText(W / 2, H / 2 - 1, "Players:");
-            for (int i = 0; i < 4; i++) {
-                Main.drawText(
-                        W / 2,
-                        H / 2 + i,
-                        "Player "
-                                + i
-                                + " - "
-                                + (i == localPlayer
-                                        ? "Local"
-                                        : remotePlayers[i] ? "Remote" : "Bot"));
-            }
+            if (state == UnoEngine.GameState.PREGAME) {
+                Main.drawText(W / 2, H / 2 - 1, "Players:");
+                for (int i = 0; i < 4; i++) {
+                    Main.drawText(
+                            W / 2,
+                            H / 2 + i,
+                            "Player "
+                                    + i
+                                    + " - "
+                                    + (i == localPlayer
+                                            ? "Local"
+                                            : remotePlayers[i] ? "Remote" : "Bot"));
+                }
 
-            if (!isRemoteGame()) Main.drawText(W / 2, H / 2 + 5, "Press enter to start game");
+                if (!isRemoteGame()) Main.drawText(W / 2, H / 2 + 5, "Press enter to start game");
+            }
         } else if (state == UnoEngine.GameState.PLAYING) {
             // draw second player's cards
             {
@@ -141,7 +158,31 @@ public class UnoLocal extends Game {
             }
         }
 
+        if (escapeCount > 0) {
+            g.setForegroundColor(TextColor.ANSI.RED);
+            int timesLeft = 2 - escapeCount + 1;
+            Main.drawTextLeft(
+                    0,
+                    H - 1,
+                    "Press escape "
+                            + timesLeft
+                            + " more time"
+                            + (timesLeft == 1 ? "" : "s")
+                            + " to leave");
+            g.setForegroundColor(TextColor.ANSI.WHITE);
+        }
+
         screen.refresh(Screen.RefreshType.AUTOMATIC);
+    }
+
+    public void endGame() {
+        holdingScores = false;
+        resize();
+    }
+
+    public void holdScores() {
+        holdingScores = true;
+        resize();
     }
 
     public boolean isRemoteGame() {
@@ -174,6 +215,53 @@ public class UnoLocal extends Game {
 
     @Override
     public Action handleInput(KeyStroke keyStroke) {
+        if (keyStroke.getKeyType() != KeyType.Escape) escapeCount = 0;
+        boolean cursorValid = selectedCard >= 0 && selectedCard < ourCards.size();
+        switch (keyStroke.getKeyType()) {
+            case Escape:
+                if (escapeCount < 2) {
+                    escapeCount++;
+                    resize();
+                    return Action.NULL;
+                } else {
+                    animations.close();
+                    if (!isRemoteGame()) engine.endGame();
+                    return Action.BACK_TO_MENU;
+                }
+            case ArrowLeft:
+                if (selectedCard > 0) selectedCard--;
+                break;
+            case ArrowRight:
+                if (selectedCard < ourCards.size() - 1) selectedCard++;
+                break;
+            case Character:
+                // Ignore cards while paused or if the cursor is stale (e.g. empty hand during the
+                // score pause). An exception here would kill the key-handler thread.
+                if (keyStroke.getCharacter() == ' ' && cursorValid && !holdingScores) {
+                    if (state == UnoEngine.GameState.PLAYING) {
+                        int turn = currentPlayerturn;
+                        if (turn == localPlayer) {
+                            UnoCard selected = ourCards.get(selectedCard);
+                            engine.playCard(localPlayer, selected);
+                        }
+                    }
+                    if (state != UnoEngine.GameState.PREGAME) {
+                        if (selectedCard >= ourCards.size() - 1 && selectedCard >= 0)
+                            selectedCard = ourCards.size() - 1;
+                    }
+                }
+                break;
+            case Tab:
+                //                showingScores = !showingScores;
+                resize();
+                return Action.NONE;
+            case Enter:
+                if (state == UnoEngine.GameState.PREGAME) {
+                    if (!isRemoteGame()) engine.start();
+                }
+                break;
+        }
+        resize();
         return Action.NONE;
     }
 }
