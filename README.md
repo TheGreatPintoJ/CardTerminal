@@ -11,6 +11,11 @@ __Built with Lanterna, packaged with Jpackage__
 Go to releases, download and execute the suitable file for your operating system.
 MSI for windows, DMG for mac, DEB for linux, and JAR if you have JRE installed.
 
+### MacOS:
+- Double-click the `.dmg` file. This will show a popup saying that Apple could not verify this app. Click done.
+- Open `Settings > Privacy and Security`, scroll down to the Security section, and click "Open Anyway" next to the CardTerminal listing.
+- Enter your administrator password, and then move the dmg to the applications folder to finish install.
+
 # Games
 ## Solitaire
 ![solitaire.png](img/solitaire.png)
