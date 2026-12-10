@@ -7,7 +7,6 @@ import com.googlecode.lanterna.screen.*;
 import java.io.*;
 import java.util.*;
 import me.pintoadmin.cardTerminal.*;
-import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
 
 public class UnoLocal extends Game {
     private final long SEED;
@@ -38,18 +37,24 @@ public class UnoLocal extends Game {
 
     private int selectedCard = 0;
 
+    private boolean error = false;
+
     private UnoEngine.GameState state = UnoEngine.GameState.PREGAME;
     private Integer[] cardAmounts = new Integer[4];
     private List<UnoCard> ourCards = new ArrayList<>();
+    private UnoCard topDiscard;
     private boolean[] remotePlayers = new boolean[4];
-    private int currentPlayerturn = 0;
+    private int startingPlayer = 0;
+    private int currentPlayerTurn = 0;
 
     public void updateLocals() {
         state = engine.getState();
         cardAmounts = engine.getCardAmounts();
         ourCards = engine.getCards(localPlayer);
+        topDiscard = engine.getTopDiscard();
         remotePlayers = engine.getRemotePlayers();
-        currentPlayerturn = engine.getCurrentPlayerTurn();
+        startingPlayer = engine.getStartingPlayer();
+        currentPlayerTurn = engine.getCurrentPlayerTurn();
     }
 
     protected synchronized void drawGame() throws IOException {
@@ -102,8 +107,14 @@ public class UnoLocal extends Game {
                 }
 
                 if (!isRemoteGame()) Main.drawText(W / 2, H / 2 + 5, "Press enter to start game");
+            } else {
+                Card.drawCardBack(W / 2 - UnoCard.width, H / 2, TextColor.ANSI.WHITE);
+                Card.drawCardSpace(W / 2 + 1, H / 2);
             }
         } else if (state == UnoEngine.GameState.PLAYING) {
+            Card.drawCardBack(W / 2 - UnoCard.width, H / 2, TextColor.ANSI.WHITE);
+            topDiscard.draw(W / 2 + 1, H / 2, true);
+
             // draw second player's cards
             {
                 int y = (H / 2) - (UnoCard.height / 2);
@@ -150,10 +161,21 @@ public class UnoLocal extends Game {
                 for (UnoCard card : cards) {
                     int index = cards.indexOf(card);
                     int x = startingX + (index * 3);
-                    int y = H - 7 - (index == selectedCard ? 2 : 0);
+                    int y =
+                            H
+                                    - 7
+                                    - (index == selectedCard && currentPlayerTurn == localPlayer
+                                            ? 2
+                                            : 0);
 
                     card.draw(x, y, true);
                 }
+                g.setForegroundColor(TextColor.ANSI.WHITE);
+            }
+
+            if (error) {
+                g.setForegroundColor(TextColor.ANSI.RED);
+                Main.drawText(W / 2, H - 10, "You cannot play this card");
                 g.setForegroundColor(TextColor.ANSI.WHITE);
             }
         }
@@ -183,6 +205,14 @@ public class UnoLocal extends Game {
     public void holdScores() {
         holdingScores = true;
         resize();
+    }
+
+    protected boolean submitPlayCard(UnoCard card) {
+        return engine.playCard(localPlayer, card);
+    }
+
+    protected void submitDrawCard() {
+        engine.drawCard(localPlayer);
     }
 
     public boolean isRemoteGame() {
@@ -239,16 +269,30 @@ public class UnoLocal extends Game {
                 // score pause). An exception here would kill the key-handler thread.
                 if (keyStroke.getCharacter() == ' ' && cursorValid && !holdingScores) {
                     if (state == UnoEngine.GameState.PLAYING) {
-                        int turn = currentPlayerturn;
+                        int turn = currentPlayerTurn;
                         if (turn == localPlayer) {
                             UnoCard selected = ourCards.get(selectedCard);
-                            engine.playCard(localPlayer, selected);
+                            if (!submitPlayCard(selected)) {
+                                animations
+                                        .sequence()
+                                        .frames(
+                                                10,
+                                                100,
+                                                f -> {
+                                                    error = f % 2 == 0;
+                                                    resize();
+                                                })
+                                        .then(() -> error = false)
+                                        .start();
+                            }
                         }
                     }
                     if (state != UnoEngine.GameState.PREGAME) {
                         if (selectedCard >= ourCards.size() - 1 && selectedCard >= 0)
                             selectedCard = ourCards.size() - 1;
                     }
+                } else if (keyStroke.getCharacter() == '`' && currentPlayerTurn == localPlayer) {
+                    submitDrawCard();
                 }
                 break;
             case Tab:

@@ -3,7 +3,6 @@ package me.pintoadmin.cardTerminal.games.multiplayer.uno;
 import java.util.*;
 import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
-import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
 import me.pintoadmin.cardTerminal.networking.*;
 
 public class UnoEngine {
@@ -30,8 +29,8 @@ public class UnoEngine {
     private int playerTurn = 0;
     private final Supplier<Integer> currentPlayerTurn = () -> (startingPlayer + playerTurn) % 4;
 
-    private UnoCard.Color activeColor;
-    private UnoCard.Rank activeRank;
+    private final Supplier<UnoCard.Color> activeColor;
+    private final Supplier<UnoCard.Rank> activeRank;
 
     Function<Card, Card.Rank> sortByRank = Card::getRank;
     Function<Card.Rank, Integer> sortByValue = Card.Rank::toIntAceHigh;
@@ -59,12 +58,39 @@ public class UnoEngine {
         this.SEED = SEED;
         deck = new UnoDeck(SEED);
 
+        activeColor = () -> deck.getTopDiscard() != null ? deck.getTopDiscard().getColor() : null;
+        activeRank = () -> deck.getTopDiscard() != null ? deck.getTopDiscard().getRank() : null;
+
         server = new UnoServer(51337, this);
 
         autoplay =
                 new Thread(
                         () -> {
-                            // TODO: add autoplay
+                            int lastTurn = -1;
+                            while (state != GameState.ENDED
+                                    && !Thread.currentThread().isInterrupted()) {
+                                int turn = currentPlayerTurn.get();
+                                if (paused || lastTurn == turn) {
+                                    // A trick or the score screen is on display; wait it out
+                                    if (!Timeline.sleep(UnoTiming.BOT_POLL)) return;
+                                    continue;
+                                }
+                                if (state == GameState.PLAYING) {
+                                    if (!server.isRemotePlayerConnected(turn)) {
+                                        if (!Timeline.sleep(UnoTiming.ms(UnoTiming.BOT_PLAY)))
+                                            return;
+                                        if (paused) continue;
+                                        List<UnoCard> all = getCards(turn);
+                                        if (all.isEmpty()) continue;
+                                        List<UnoCard> playable = getPlayableCards(hands[turn]);
+
+                                        // TODO: actual bot logic
+                                        if (playable.isEmpty()) drawCard(turn);
+                                        else if (playCard(turn, playable.getFirst()))
+                                            lastTurn = turn;
+                                    }
+                                }
+                            }
                         });
     }
 
@@ -85,6 +111,8 @@ public class UnoEngine {
                 hands[j].add(deck.drawCard());
             }
         }
+        while (deck.getTopDiscard() == null || deck.getTopDiscard().getRank().isAction())
+            deck.discardCard(deck.drawCard());
         state = GameState.PLAYING;
     }
 
@@ -94,11 +122,9 @@ public class UnoEngine {
         if (waitingForWild) return false;
 
         switch (card.getRank()) {
-            case UnoCard.Rank.PLUS_TWO -> {
-                for (int i = 0; i < 2; i++) hands[(player + 1) % 4].add(deck.drawCard());
-            }
+            case UnoCard.Rank.PLUS_TWO -> drawCard((player + 1) % 4, 2);
             case UnoCard.Rank.WILD_PLUS_FOUR -> {
-                for (int i = 0; i < 4; i++) hands[(player + 1) % 4].add(deck.drawCard());
+                drawCard((player + 1) % 4, 4);
                 waitingForWild = true;
             }
             case UnoCard.Rank.SKIP -> playerTurn++;
@@ -106,14 +132,27 @@ public class UnoEngine {
             case UnoCard.Rank.WILD -> waitingForWild = true;
         }
 
+        hands[player].remove(card);
         deck.discardCard(card);
         playerTurn++;
+
+        server.updateClients();
+        server.resizeClients();
 
         if (hands[player].size() == 1) callable[player] = true;
 
         if (hands[player].isEmpty()) endDeal();
 
         return true;
+    }
+
+    public void drawCard(int player) {
+        drawCard(player, 1);
+    }
+
+    public void drawCard(int player, int amount) {
+        for (int i = 0; i < amount; i++) hands[player].add(deck.drawCard());
+        playerTurn++;
     }
 
     public boolean call(int player) {
@@ -145,7 +184,18 @@ public class UnoEngine {
         newDeal();
     }
 
-    public void endGame() {}
+    public void endGame() {
+        state = GameState.ENDED;
+        paused = false;
+        // Drop any pending pauses and stop the bot thread
+        timeline.close();
+        if (Thread.currentThread() != autoplay) autoplay.interrupt();
+
+        server.updateClients();
+        server.endGameClients();
+
+        server.deinit();
+    }
 
     public int getWinner() {
         for (int i = 0; i < 4; i++) if (hands[i].isEmpty()) return i;
@@ -153,8 +203,8 @@ public class UnoEngine {
     }
 
     public boolean isCardPlayable(UnoCard card) {
-        boolean sameColor = card.getColor() == activeColor;
-        boolean sameRank = card.getRank() == activeRank;
+        boolean sameColor = card.getColor() == activeColor.get();
+        boolean sameRank = card.getRank() == activeRank.get();
         boolean isWild = card.getRank().isWild();
 
         return (sameColor || sameRank) || isWild;
@@ -176,6 +226,10 @@ public class UnoEngine {
         return state;
     }
 
+    public int getStartingPlayer() {
+        return startingPlayer;
+    }
+
     public int getCurrentPlayerTurn() {
         return currentPlayerTurn.get();
     }
@@ -188,7 +242,7 @@ public class UnoEngine {
         return arr;
     }
 
-    public UnoCard getTopCard() {
+    public UnoCard getTopDiscard() {
         return deck.getTopDiscard();
     }
 

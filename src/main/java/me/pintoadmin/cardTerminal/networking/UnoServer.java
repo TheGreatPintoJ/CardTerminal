@@ -1,6 +1,5 @@
 package me.pintoadmin.cardTerminal.networking;
 
-import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.uno.*;
 
 public class UnoServer extends GameServer<UnoProtocol.Message> {
@@ -49,7 +48,7 @@ public class UnoServer extends GameServer<UnoProtocol.Message> {
         synchronized (engine) {
             message.playerIndex = player;
             message.hand = engine.getCards(player).stream().map(UnoProtocol.CardData::new).toList();
-            message.topCard = new UnoProtocol.CardData(engine.getTopCard());
+            message.topCard = new UnoProtocol.CardData(engine.getTopDiscard());
             message.currentPlayer = engine.getCurrentPlayerTurn();
             message.remotePlayers = engine.getRemotePlayers();
             message.gameState = engine.getState().name();

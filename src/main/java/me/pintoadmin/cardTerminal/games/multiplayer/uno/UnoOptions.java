@@ -39,7 +39,6 @@ public class UnoOptions extends GameOptions {
 
     private enum Option {
         SEED,
-        ENDPOINTS,
         HOST_PORT,
         PLAY_HOST,
         HOST,
