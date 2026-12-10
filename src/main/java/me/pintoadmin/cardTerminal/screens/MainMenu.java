@@ -10,6 +10,7 @@ import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.games.gaps.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
+import me.pintoadmin.cardTerminal.games.multiplayer.uno.*;
 import me.pintoadmin.cardTerminal.games.pyramid.*;
 import me.pintoadmin.cardTerminal.games.solitaire.*;
 import me.pintoadmin.cardTerminal.games.spider.*;
@@ -151,6 +152,40 @@ public class MainMenu extends CustomScreen {
                                     ' ');
                             Main.drawRectangle(sx, sy, ex, ey);
                         }
+                    }
+                });
+        allGames.put(
+                new UnoOptions("Uno"),
+                (x, y, w, h) -> {
+                    // Uno
+                    int cw = 4, ch = 3; // card with/height
+                    for (int i = 0; i < 13; i++) {
+                        int sX = x + w / 2 - (13 / 2) - (cw / 2) + i;
+                        int sY = y + 1;
+                        g.fillRectangle(
+                                new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
+                        Main.drawRectangle(sX, sY, sX + cw, sY + ch);
+                    }
+                    for (int i = 0; i < 13; i++) {
+                        int sX = x + w / 2 - (13 / 2) - (cw / 2) + i;
+                        int sY = y + h - ch - 1;
+                        g.fillRectangle(
+                                new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
+                        Main.drawRectangle(sX, sY, sX + cw, sY + ch);
+                    }
+                    for (int i = 0; i < 8; i++) {
+                        int sX = x + 1;
+                        int sY = y + (h / 2) - (8 / 2) - (ch / 2) + i;
+                        g.fillRectangle(
+                                new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
+                        Main.drawRectangle(sX, sY, sX + cw, sY + ch);
+                    }
+                    for (int i = 0; i < 8; i++) {
+                        int sX = x + w - cw - 1;
+                        int sY = y + (h / 2) - (8 / 2) - (ch / 2) + i;
+                        g.fillRectangle(
+                                new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
+                        Main.drawRectangle(sX, sY, sX + cw, sY + ch);
                     }
                 });
 
