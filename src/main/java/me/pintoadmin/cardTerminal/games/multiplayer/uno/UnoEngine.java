@@ -80,14 +80,26 @@ public class UnoEngine {
                                         if (!Timeline.sleep(UnoTiming.ms(UnoTiming.BOT_PLAY)))
                                             return;
                                         if (paused) continue;
-                                        List<UnoCard> all = getCards(turn);
-                                        if (all.isEmpty()) continue;
-                                        List<UnoCard> playable = getPlayableCards(hands[turn]);
 
-                                        // TODO: actual bot logic
-                                        if (playable.isEmpty()) drawCard(turn);
-                                        else if (playCard(turn, playable.getFirst()))
-                                            lastTurn = turn;
+                                        if (waitingForWild) {
+                                            selectColor(
+                                                    turn,
+                                                    UnoCard.Color.values()[
+                                                            new Random(SEED)
+                                                                    .nextInt(
+                                                                            UnoCard.Color.values()
+                                                                                            .length
+                                                                                    - 2)]);
+                                        } else {
+                                            List<UnoCard> all = getCards(turn);
+                                            if (all.isEmpty()) continue;
+                                            List<UnoCard> playable = getPlayableCards(hands[turn]);
+
+                                            // TODO: actual bot logic
+                                            if (playable.isEmpty()) drawCard(turn);
+                                            else if (playCard(turn, playable.getFirst()))
+                                                lastTurn = turn;
+                                        }
                                     }
                                 }
                             }
@@ -127,14 +139,14 @@ public class UnoEngine {
                 drawCard((player + 1) % 4, 4);
                 waitingForWild = true;
             }
-            case UnoCard.Rank.SKIP -> playerTurn++;
+            case UnoCard.Rank.SKIP -> nextTurn();
             case UnoCard.Rank.REVERSE -> reversed = !reversed;
             case UnoCard.Rank.WILD -> waitingForWild = true;
         }
 
         hands[player].remove(card);
         deck.discardCard(card);
-        playerTurn++;
+        if (!card.getRank().isWild()) nextTurn();
 
         server.updateClients();
         server.resizeClients();
@@ -146,13 +158,28 @@ public class UnoEngine {
         return true;
     }
 
+    public void selectColor(int player, UnoCard.Color color) {
+        if (player != getCurrentPlayerTurn()) return;
+        if (!waitingForWild) return;
+
+        deck.getTopDiscard().setWildColor(color);
+        waitingForWild = false;
+        nextTurn();
+        server.updateClients();
+    }
+
     public void drawCard(int player) {
         drawCard(player, 1);
     }
 
     public void drawCard(int player, int amount) {
         for (int i = 0; i < amount; i++) hands[player].add(deck.drawCard());
-        playerTurn++;
+        nextTurn();
+    }
+
+    private void nextTurn(){
+        if(reversed) playerTurn--;
+        else playerTurn++;
     }
 
     public boolean call(int player) {
@@ -232,6 +259,10 @@ public class UnoEngine {
 
     public int getCurrentPlayerTurn() {
         return currentPlayerTurn.get();
+    }
+
+    public boolean isWaitingForWild() {
+        return waitingForWild;
     }
 
     public boolean[] getRemotePlayers() {

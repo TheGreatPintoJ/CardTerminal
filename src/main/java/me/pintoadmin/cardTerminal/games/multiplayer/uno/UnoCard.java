@@ -15,7 +15,7 @@ public class UnoCard {
     private final UUID uuid;
     private int deckNumber;
     private final Rank rank;
-    private final Color color;
+    private Color color;
 
     private boolean faceup = false;
 
@@ -37,7 +37,7 @@ public class UnoCard {
                 case RED -> TextColor.ANSI.RED;
                 case GREEN -> TextColor.ANSI.GREEN;
                 case BLUE -> TextColor.ANSI.BLUE;
-                case YELLOW -> TextColor.ANSI.YELLOW;
+                case YELLOW -> new TextColor.RGB(170, 170, 0);
                 case NONE -> TextColor.ANSI.WHITE;
             };
         }
@@ -217,6 +217,11 @@ public class UnoCard {
         if (this.faceup != faceup) {
             this.faceup = !this.faceup;
         }
+    }
+
+    public void setWildColor(Color color) {
+        if (!getRank().isWild()) return;
+        this.color = color;
     }
 
     public Rank getRank() {

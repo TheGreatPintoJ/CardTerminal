@@ -6,6 +6,7 @@ import com.googlecode.lanterna.input.*;
 import com.googlecode.lanterna.screen.*;
 import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 import me.pintoadmin.cardTerminal.*;
 
 public class UnoLocal extends Game {
@@ -36,6 +37,7 @@ public class UnoLocal extends Game {
     }
 
     private int selectedCard = 0;
+    private int selectedColor = 0;
 
     private boolean error = false;
 
@@ -46,6 +48,7 @@ public class UnoLocal extends Game {
     private boolean[] remotePlayers = new boolean[4];
     private int startingPlayer = 0;
     private int currentPlayerTurn = 0;
+    private boolean waitingForWild = false;
 
     public void updateLocals() {
         state = engine.getState();
@@ -55,6 +58,7 @@ public class UnoLocal extends Game {
         remotePlayers = engine.getRemotePlayers();
         startingPlayer = engine.getStartingPlayer();
         currentPlayerTurn = engine.getCurrentPlayerTurn();
+        waitingForWild = engine.isWaitingForWild();
     }
 
     protected synchronized void drawGame() throws IOException {
@@ -112,8 +116,39 @@ public class UnoLocal extends Game {
                 Card.drawCardSpace(W / 2 + 1, H / 2);
             }
         } else if (state == UnoEngine.GameState.PLAYING) {
-            Card.drawCardBack(W / 2 - UnoCard.width, H / 2, TextColor.ANSI.WHITE);
-            topDiscard.draw(W / 2 + 1, H / 2, true);
+            if (!waitingForWild) {
+                Card.drawCardBack(W / 2 - UnoCard.width, H / 2, TextColor.ANSI.WHITE);
+                topDiscard.draw(W / 2 + 1, H / 2, true);
+            } else if (currentPlayerTurn == localPlayer) {
+                // draw colors
+                {
+                    g.disableModifiers(SGR.BOLD);
+                    for (int c = 0; c < 4; c++) {
+                        for (int i = 0; i < 2 * Card.width; i++) {
+                            for (int j = 0; j < Card.width - (i / 2) - 1; j++) {
+                                int x = W / 2 + (c % 2 == 0 ? -i : i) - (c % 2 == 0 ? 1 : 0);
+                                int y = H / 2 + (c > 1 ? j : -j) - (c > 1 ? 0 : 1);
+
+                                if (c == selectedColor) g.enableModifiers(SGR.BLINK);
+                                g.setForegroundColor(
+                                        Arrays.stream(UnoCard.Color.values())
+                                                .map(UnoCard.Color::toTextColor)
+                                                .toList()
+                                                .get(c));
+                                if (i + j == Card.width * 2)
+                                    g.setForegroundColor(TextColor.ANSI.WHITE);
+                                g.setCharacter(x, y, '█');
+                                g.setForegroundColor(TextColor.ANSI.WHITE);
+                                g.disableModifiers(SGR.BLINK);
+                            }
+                        }
+                    }
+                    g.enableModifiers(SGR.BOLD);
+                }
+                Main.drawText(W / 2, H - 10, "Choose a color");
+            } else {
+                Main.drawText(W / 2, H / 2, "Player " + currentPlayerTurn + " is choosing a color");
+            }
 
             // draw second player's cards
             {
@@ -259,10 +294,14 @@ public class UnoLocal extends Game {
                     return Action.BACK_TO_MENU;
                 }
             case ArrowLeft:
-                if (selectedCard > 0) selectedCard--;
+                if (waitingForWild) {
+                    if (selectedColor > 0) selectedColor--;
+                } else if (selectedCard > 0) selectedCard--;
                 break;
             case ArrowRight:
-                if (selectedCard < ourCards.size() - 1) selectedCard++;
+                if (waitingForWild) {
+                    if (selectedColor < 3) selectedColor++;
+                } else if (selectedCard < ourCards.size() - 1) selectedCard++;
                 break;
             case Character:
                 // Ignore cards while paused or if the cursor is stale (e.g. empty hand during the
@@ -271,19 +310,25 @@ public class UnoLocal extends Game {
                     if (state == UnoEngine.GameState.PLAYING) {
                         int turn = currentPlayerTurn;
                         if (turn == localPlayer) {
-                            UnoCard selected = ourCards.get(selectedCard);
-                            if (!submitPlayCard(selected)) {
-                                animations
-                                        .sequence()
-                                        .frames(
-                                                10,
-                                                100,
-                                                f -> {
-                                                    error = f % 2 == 0;
-                                                    resize();
-                                                })
-                                        .then(() -> error = false)
-                                        .start();
+                            if (waitingForWild) {
+                                engine.selectColor(
+                                        localPlayer, UnoCard.Color.values()[selectedColor]);
+                                selectedColor = 0;
+                            } else {
+                                UnoCard selected = ourCards.get(selectedCard);
+                                if (!submitPlayCard(selected)) {
+                                    animations
+                                            .sequence()
+                                            .frames(
+                                                    5,
+                                                    250,
+                                                    f -> {
+                                                        error = f % 2 == 0;
+                                                        resize();
+                                                    })
+                                            .then(() -> error = false)
+                                            .start();
+                                }
                             }
                         }
                     }
