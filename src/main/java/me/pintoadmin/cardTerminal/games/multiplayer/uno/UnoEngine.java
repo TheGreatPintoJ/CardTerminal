@@ -266,6 +266,11 @@ public class UnoEngine {
         return res;
     }
 
+    public void showScores() {
+        server.showScoresClients();
+        server.resizeClients();
+    }
+
     public void endDeal() {
         int winner = getWinner();
         if (winner != -1) {
@@ -273,9 +278,12 @@ public class UnoEngine {
         }
         for (int i = 0; i < 4; i++) hands[i].clear();
 
-        // todo: update anim
-
-        newDeal();
+        timeline.sequence()
+                .pause(1000)
+                .then(this::showScores)
+                .pause(2000)
+                .then(this::newDeal)
+                .start();
     }
 
     public void endGame() {
