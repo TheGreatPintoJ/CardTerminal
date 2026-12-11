@@ -12,6 +12,7 @@ public class UnoEngine {
     private final UnoServer server;
 
     private Thread autoplay;
+    private Thread autocall;
 
     private final Timeline timeline = new Timeline("Uno engine timeline");
 
@@ -39,6 +40,7 @@ public class UnoEngine {
             Comparator.comparing(sortByRank.andThen(sortByValue)).reversed();
 
     private boolean[] callable = new boolean[] {false, false, false, false};
+    private boolean[] calling = new boolean[] {false, false, false, false};
 
     private GameState state = GameState.PREGAME;
     private boolean reversed = false;
@@ -100,9 +102,36 @@ public class UnoEngine {
                                             if (playable.isEmpty()) drawCard(turn);
                                             else if (playCard(turn, playable.getFirst()))
                                                 lastTurn = turn;
+
+                                            // ensure the bot calls at a random point under 7.5s
+                                            if (callable[turn])
+                                                timeline.after(
+                                                        new Random().nextLong(7500),
+                                                        () -> call(turn));
                                         }
                                     }
                                 }
+                            }
+                        });
+
+        autocall =
+                new Thread(
+                        () -> {
+                            while (state != GameState.ENDED
+                                    && !Thread.currentThread().isInterrupted()) {
+                                int bot = 0;
+                                int target = new Random().nextInt(4);
+                                // ensure a valid bot
+                                while (!server.isRemotePlayerConnected(bot))
+                                    bot = new Random().nextInt(4);
+
+                                try {
+                                    Thread.sleep(UnoTiming.BOT_CALL);
+                                } catch (InterruptedException e) {
+                                    System.out.println("Ignored exception: " + e.getMessage());
+                                }
+
+                                if (callable[target]) call(bot);
                             }
                         });
     }
@@ -112,6 +141,7 @@ public class UnoEngine {
             newDeal();
             server.updateClients();
             autoplay.start();
+            autocall.start();
         }
     }
 
@@ -185,6 +215,16 @@ public class UnoEngine {
     }
 
     public boolean call(int player) {
+        timeline.sequence()
+                .then(
+                        () -> {
+                            calling[player] = true;
+                            server.updateClients();
+                            server.resizeClients();
+                        })
+                .pause(3000)
+                .then(() -> calling[player] = false)
+                .start();
         if (callable[player]) {
             callable[player] = false;
             return true;
@@ -253,6 +293,10 @@ public class UnoEngine {
 
     public GameState getState() {
         return state;
+    }
+
+    public boolean[] getCalling() {
+        return calling;
     }
 
     public int getStartingPlayer() {

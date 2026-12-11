@@ -6,7 +6,6 @@ import com.googlecode.lanterna.input.*;
 import com.googlecode.lanterna.screen.*;
 import java.io.*;
 import java.util.*;
-import java.util.stream.*;
 import me.pintoadmin.cardTerminal.*;
 
 public class UnoLocal extends Game {
@@ -39,7 +38,8 @@ public class UnoLocal extends Game {
     private int selectedCard = 0;
     private int selectedColor = 0;
 
-    private boolean error = false;
+    private boolean invalidPlayError = false;
+    private boolean falseCallError = false;
 
     private UnoEngine.GameState state = UnoEngine.GameState.PREGAME;
     private Integer[] cardAmounts = new Integer[4];
@@ -50,6 +50,8 @@ public class UnoLocal extends Game {
     private int currentPlayerTurn = 0;
     private boolean waitingForWild = false;
 
+    private boolean[] calling = new boolean[4];
+
     public void updateLocals() {
         state = engine.getState();
         cardAmounts = engine.getCardAmounts();
@@ -59,6 +61,8 @@ public class UnoLocal extends Game {
         startingPlayer = engine.getStartingPlayer();
         currentPlayerTurn = engine.getCurrentPlayerTurn();
         waitingForWild = engine.isWaitingForWild();
+
+        calling = engine.getCalling();
     }
 
     protected synchronized void drawGame() throws IOException {
@@ -153,38 +157,41 @@ public class UnoLocal extends Game {
             // draw second player's cards
             {
                 int y = (H / 2) - (UnoCard.height / 2);
-                int startingY = y - (cardAmounts[1] * 2) / 2;
-                for (int i = 0; i < cardAmounts[1]; i++) {
+                int startingY = y - (cardAmounts[localPlayer + 1] * 2) / 2;
+                for (int i = 0; i < cardAmounts[localPlayer + 1]; i++) {
                     UnoCard.drawCardBack(4, startingY + (i * 2), TextColor.ANSI.WHITE);
                 }
                 g.setForegroundColor(TextColor.ANSI.WHITE);
                 int infoX = 4 + (UnoCard.width / 2);
                 int infoY = y - 16;
                 Main.drawText(infoX, infoY, "Player " + ((localPlayer + 1) % 4));
+                if (calling[localPlayer + 1]) Main.drawText(infoX, infoY + 1, "UNO!");
             }
             // draw third player's cards
             {
                 int x = (W / 2) - (UnoCard.width / 2);
-                int startingX = x - (cardAmounts[2] * 3) / 2;
-                for (int i = 0; i < cardAmounts[2]; i++) {
+                int startingX = x - (cardAmounts[localPlayer + 2] * 3) / 2;
+                for (int i = 0; i < cardAmounts[localPlayer + 2]; i++) {
                     UnoCard.drawCardBack(startingX + (i * 3), 2, TextColor.ANSI.WHITE);
                 }
                 g.setForegroundColor(TextColor.ANSI.WHITE);
                 int infoX = x - 7 - (39 / 2);
                 int infoY = 2 + (UnoCard.height / 2);
                 Main.drawText(infoX, infoY, "Player " + ((localPlayer + 2) % 4));
+                if (calling[localPlayer + 2]) Main.drawText(infoX, infoY + 1, "UNO!");
             }
             // draw fourth player's cards
             {
                 int y = (H / 2) - (UnoCard.height / 2);
-                int startingY = y - (cardAmounts[3] * 2) / 2;
-                for (int i = 0; i < cardAmounts[3]; i++) {
+                int startingY = y - (cardAmounts[localPlayer + 3] * 2) / 2;
+                for (int i = 0; i < cardAmounts[localPlayer + 3]; i++) {
                     UnoCard.drawCardBack(W - 13, startingY + (i * 2), TextColor.ANSI.WHITE);
                 }
                 g.setForegroundColor(TextColor.ANSI.WHITE);
                 int infoX = W - (4 + (UnoCard.width / 2));
                 int infoY = y - 16;
                 Main.drawText(infoX, infoY, "Player " + ((localPlayer + 3) % 4));
+                if (calling[localPlayer + 3]) Main.drawText(infoX, infoY + 1, "UNO!");
             }
 
             // Our cards
@@ -214,11 +221,17 @@ public class UnoLocal extends Game {
                             : "It is your turn";
             Main.drawText(W / 2, H - 11, turnString);
 
-            if (error) {
+            if (invalidPlayError) {
                 g.setForegroundColor(TextColor.ANSI.RED);
                 Main.drawText(W / 2, H - 10, "You cannot play this card");
                 g.setForegroundColor(TextColor.ANSI.WHITE);
             }
+            if (falseCallError) {
+                g.setForegroundColor(TextColor.ANSI.RED);
+                Main.drawText(W / 2, H - 10, "Failed call! +2 cards...");
+                g.setForegroundColor(TextColor.ANSI.WHITE);
+            }
+            if (calling[localPlayer]) Main.drawText(W / 2, H - 9, "UNO!");
         }
 
         if (escapeCount > 0) {
@@ -329,10 +342,14 @@ public class UnoLocal extends Game {
                                                     5,
                                                     250,
                                                     f -> {
-                                                        error = f % 2 == 0;
+                                                        invalidPlayError = f % 2 == 0;
                                                         resize();
                                                     })
-                                            .then(() -> error = false)
+                                            .then(
+                                                    () -> {
+                                                        invalidPlayError = false;
+                                                        resize();
+                                                    })
                                             .start();
                                 }
                             }
@@ -344,6 +361,24 @@ public class UnoLocal extends Game {
                     }
                 } else if (keyStroke.getCharacter() == '`' && currentPlayerTurn == localPlayer) {
                     submitDrawCard();
+                } else if (keyStroke.getCharacter() == 'b') {
+                    if (!engine.call(localPlayer)) {
+                        animations
+                                .sequence()
+                                .frames(
+                                        3,
+                                        1000,
+                                        f -> {
+                                            falseCallError = f % 2 == 0;
+                                            resize();
+                                        })
+                                .then(
+                                        () -> {
+                                            falseCallError = false;
+                                            resize();
+                                        })
+                                .start();
+                    }
                 }
                 break;
             case Tab:

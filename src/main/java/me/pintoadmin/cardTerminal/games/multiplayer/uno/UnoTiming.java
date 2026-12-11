@@ -22,6 +22,8 @@ public final class UnoTiming {
     /** How long a bot "thinks" before playing a card. */
     public static final long BOT_PLAY = 500;
 
+    public static final long BOT_CALL = 5000;
+
     /** How often the bot thread checks whether it has something to do. Not scaled by speed. */
     public static final long BOT_POLL = 100;
 
