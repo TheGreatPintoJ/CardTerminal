@@ -98,12 +98,14 @@ public class UnoEngine {
                                             List<UnoCard> all = getCards(turn);
                                             if (all.isEmpty()) continue;
                                             List<UnoCard> playable = getPlayableCards(hands[turn]);
-                                            boolean prerev = reversed;
+                                            //                                            boolean
+                                            // prerev = reversed;
 
                                             // TODO: actual bot logic
                                             if (playable.isEmpty()) drawCard(turn);
                                             else if (playCard(turn, playable.getFirst()))
-                                                if (prerev == reversed && !waitingForWild)
+                                                if (
+                                                /*prerev == reversed && */ !waitingForWild)
                                                     lastTurn = turnTracking;
 
                                             // ensure the bot calls at a random point under 7.5s if
@@ -151,8 +153,8 @@ public class UnoEngine {
 
     public void newDeal() {
         state = GameState.NEW_DEAL;
-        callable = new boolean[]{false, false, false, false};
-        calling = new boolean[]{false, false, false, false};
+        callable = new boolean[] {false, false, false, false};
+        calling = new boolean[] {false, false, false, false};
         reversed = false;
         waitingForWild = false;
         deck.shuffleAll();
@@ -173,10 +175,10 @@ public class UnoEngine {
         if (waitingForWild) return false;
 
         switch (card.getRank()) {
-            case UnoCard.Rank.PLUS_TWO -> drawCard((player + 1) % 4, 2, false);
+            case UnoCard.Rank.PLUS_TWO -> drawCard((player + 1) % 4, 2, true);
             case UnoCard.Rank.WILD_PLUS_FOUR -> {
                 waitingForWild = true;
-                drawCard((player + 1) % 4, 4, false);
+                drawCard((player + 1) % 4, 4, true);
             }
             case UnoCard.Rank.SKIP -> nextTurn();
             case UnoCard.Rank.REVERSE -> reversed = !reversed;
@@ -188,8 +190,7 @@ public class UnoEngine {
         nextTurn();
 
         if (hands[player].size() == 1) callable[player] = true;
-
-        if (hands[player].isEmpty()) endDeal();
+        if (hands[player].isEmpty() && !callable[player]) endDeal();
 
         return true;
     }
@@ -209,9 +210,21 @@ public class UnoEngine {
     }
 
     public void drawCard(int player, int amount, boolean nextTurn) {
-        // todo: drawing anim (one at a time, refresh between)
-        for (int i = 0; i < amount; i++) hands[player].add(deck.drawCard());
-        if (nextTurn) nextTurn();
+        timeline.sequence()
+                .frames(
+                        amount,
+                        500,
+                        f -> {
+                            hands[player].add(deck.drawCard());
+                            server.updateClients();
+                            server.resizeClients();
+                        })
+                .pause(250)
+                .then(
+                        () -> {
+                            if (nextTurn) nextTurn();
+                        })
+                .start();
     }
 
     private void nextTurn() {
