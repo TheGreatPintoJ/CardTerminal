@@ -27,7 +27,8 @@ public class UnoEngine {
 
     private int startingPlayer = 0;
     private int playerTurn = 0;
-    private final Supplier<Integer> currentPlayerTurn = () -> (startingPlayer + playerTurn) % 4;
+    private final Supplier<Integer> currentPlayerTurn =
+            () -> Math.floorMod(startingPlayer + playerTurn, 4);
 
     private final Supplier<UnoCard.Color> activeColor;
     private final Supplier<UnoCard.Rank> activeRank;
@@ -146,7 +147,7 @@ public class UnoEngine {
 
         hands[player].remove(card);
         deck.discardCard(card);
-        if (!card.getRank().isWild()) nextTurn();
+        if (card.getRank() != UnoCard.Rank.WILD_PLUS_FOUR) nextTurn();
 
         server.updateClients();
         server.resizeClients();
@@ -164,6 +165,7 @@ public class UnoEngine {
 
         deck.getTopDiscard().setWildColor(color);
         waitingForWild = false;
+
         nextTurn();
         server.updateClients();
     }
@@ -177,8 +179,8 @@ public class UnoEngine {
         nextTurn();
     }
 
-    private void nextTurn(){
-        if(reversed) playerTurn--;
+    private void nextTurn() {
+        if (reversed) playerTurn--;
         else playerTurn++;
     }
 

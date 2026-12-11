@@ -208,6 +208,12 @@ public class UnoLocal extends Game {
                 g.setForegroundColor(TextColor.ANSI.WHITE);
             }
 
+            String turnString =
+                    currentPlayerTurn != localPlayer
+                            ? "It is Player " + currentPlayerTurn + "'s turn"
+                            : "It is your turn";
+            Main.drawText(W / 2, H - 11, turnString);
+
             if (error) {
                 g.setForegroundColor(TextColor.ANSI.RED);
                 Main.drawText(W / 2, H - 10, "You cannot play this card");
