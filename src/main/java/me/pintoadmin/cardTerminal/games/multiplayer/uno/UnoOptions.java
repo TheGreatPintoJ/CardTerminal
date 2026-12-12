@@ -18,6 +18,7 @@ public class UnoOptions extends GameOptions {
     private final long suggestedSeed = new Random().nextLong();
     private String SEED = "";
     private int hostPort = 51337;
+    private int endingScore = 5;
     private String host = "";
     private int joinPort = 51337;
 
@@ -40,6 +41,7 @@ public class UnoOptions extends GameOptions {
     private enum Option {
         SEED,
         HOST_PORT,
+        END_SCORE,
         PLAY_HOST,
         HOST,
         JOIN_PORT,
@@ -74,6 +76,9 @@ public class UnoOptions extends GameOptions {
         col.add(
                 new GameOptions.Column.IntegerOption(
                         () -> selectedOption == Option.HOST_PORT, "PORT", hostPort));
+        col.add(
+                new Column.IntegerOption(
+                        () -> selectedOption == Option.END_SCORE, "ENDING SCORE", endingScore));
         col.endContainer();
         col.add(
                 new GameOptions.Column.ButtonOption(
@@ -153,8 +158,9 @@ public class UnoOptions extends GameOptions {
                         !(SEED.isEmpty() || SEED.equals("-"))
                                 ? new UnoLocal(
                                         Long.parseLong(
-                                                SEED.substring(0, Math.min(18, SEED.length()))))
-                                : new UnoLocal());
+                                                SEED.substring(0, Math.min(18, SEED.length()))),
+                                        endingScore)
+                                : new UnoLocal(endingScore));
     }
 
     private void join() {
@@ -195,10 +201,12 @@ public class UnoOptions extends GameOptions {
                                                 optionValues.size() - 1));
                         break;
                     case ArrowLeft:
+                        if (selectedOption == Option.END_SCORE && endingScore > 0) endingScore -= 1;
                         if (selectedOption == Option.HOST_PORT && hostPort > 0) hostPort--;
                         if (selectedOption == Option.JOIN_PORT && joinPort > 0) joinPort--;
                         break;
                     case ArrowRight:
+                        if (selectedOption == Option.END_SCORE) endingScore += 1;
                         if (selectedOption == Option.HOST_PORT && hostPort <= 65535) hostPort++;
                         if (selectedOption == Option.JOIN_PORT && joinPort <= 65535) joinPort++;
                         break;

@@ -7,9 +7,11 @@ import com.googlecode.lanterna.screen.*;
 import java.io.*;
 import java.util.*;
 import me.pintoadmin.cardTerminal.*;
+import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
 
 public class UnoLocal extends Game {
     private final long SEED;
+    private final int endingScore;
     private final UnoEngine engine;
 
     private final Timeline animations = new Timeline("Hearts animations");
@@ -22,12 +24,17 @@ public class UnoLocal extends Game {
     private volatile boolean holdingEnd = false;
 
     public UnoLocal() {
-        this(new Random().nextLong());
+        this(new Random().nextLong(), 5);
     }
 
-    public UnoLocal(long SEED) {
+    public UnoLocal(int endingScore) {
+        this(new Random().nextLong(), endingScore);
+    }
+
+    public UnoLocal(long SEED, int endingScore) {
         this.SEED = SEED;
-        this.engine = new UnoEngine(SEED);
+        this.endingScore = endingScore;
+        this.engine = new UnoEngine(SEED, endingScore);
 
         engine.getServer().addLocalClient(this);
         updateLocals();
@@ -49,6 +56,7 @@ public class UnoLocal extends Game {
     private int startingPlayer = 0;
     private int currentPlayerTurn = 0;
     private boolean waitingForWild = false;
+    private int[] wonDeals = new int[4];
 
     private boolean[] calling = new boolean[4];
 
@@ -61,11 +69,21 @@ public class UnoLocal extends Game {
         startingPlayer = engine.getStartingPlayer();
         currentPlayerTurn = engine.getCurrentPlayerTurn();
         waitingForWild = engine.isWaitingForWild();
+        wonDeals = engine.getWonDeals();
 
         calling = engine.getCalling();
+        handleUpdate();
+    }
+
+    protected void handleUpdate() {
+        holdingEnd = false;
     }
 
     protected synchronized void drawGame() throws IOException {
+        if (holdingEnd) {
+            showEnd();
+            return;
+        }
         screen.clear();
         g.setForegroundColor(TextColor.ANSI.WHITE);
         int W = WIDTH.get(), H = HEIGHT.get();
@@ -251,6 +269,19 @@ public class UnoLocal extends Game {
         screen.refresh(Screen.RefreshType.AUTOMATIC);
     }
 
+    private void showEnd() throws IOException {
+        screen.clear();
+        int W = WIDTH.get(), H = HEIGHT.get();
+
+        Main.drawText(W / 2, H / 2 - 1, "End of round scores");
+        for (int i = 0; i < 4; i++) {
+            Main.drawTextLeft(W / 4, H / 2 + i, "Player " + i);
+            Main.drawTextRight(3 * W / 4, H / 2 + i, String.valueOf(wonDeals[i]));
+        }
+
+        screen.refresh(Screen.RefreshType.COMPLETE);
+    }
+
     public void endGame() {
         holdingEnd = false;
         resize();
@@ -280,7 +311,7 @@ public class UnoLocal extends Game {
 
     @Override
     public Game restart() {
-        return new UnoLocal(SEED);
+        return new UnoLocal(SEED, endingScore);
     }
 
     @Override

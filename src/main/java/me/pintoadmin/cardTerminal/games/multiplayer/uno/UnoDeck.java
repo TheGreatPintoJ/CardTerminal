@@ -123,6 +123,18 @@ public class UnoDeck {
         return list;
     }
 
+    public List<UnoCard> shuffleAllButLast() {
+        List<UnoCard> list = List.copyOf(cardsInDiscard);
+        UnoCard topDiscard = cardsInDeck.removeLast();
+        cardsInDeck.addAll(cardsInDiscard);
+        cardsInDiscard.clear();
+        cardsInDiscard.add(topDiscard);
+
+        long index = nextShuffleIndex++;
+        Collections.shuffle(cardsInDeck, new Random(SEED ^ index));
+        return list;
+    }
+
     public List<UnoCard> shuffleDiscard() {
         long index = nextShuffleIndex++;
         Collections.shuffle(cardsInDiscard, new Random(SEED ^ index));

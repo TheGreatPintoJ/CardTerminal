@@ -41,6 +41,9 @@ public class UnoEngine {
 
     private boolean[] callable = new boolean[] {false, false, false, false};
     private boolean[] calling = new boolean[] {false, false, false, false};
+    private int[] wonDeals = new int[] {0, 0, 0, 0};
+
+    private int endingScore = 5;
 
     private GameState state = GameState.PREGAME;
     private boolean reversed = false;
@@ -54,11 +57,12 @@ public class UnoEngine {
     }
 
     public UnoEngine() {
-        this(new Random().nextLong());
+        this(new Random().nextLong(), 5);
     }
 
-    public UnoEngine(long SEED) {
+    public UnoEngine(long SEED, int endingScore) {
         this.SEED = SEED;
+        this.endingScore = endingScore;
         deck = new UnoDeck(SEED);
 
         activeColor = () -> deck.getTopDiscard() != null ? deck.getTopDiscard().getColor() : null;
@@ -213,7 +217,12 @@ public class UnoEngine {
                         amount,
                         500,
                         f -> {
-                            hands[player].add(deck.drawCard());
+                            UnoCard card = deck.drawCard();
+                            while (card == null || card.getRank().isAction()) {
+                                deck.shuffleAllButLast();
+                                card = deck.drawCard();
+                            }
+                            hands[player].add(card);
                             callable[player] = hands[player].size() == 1;
                             server.updateClients();
                             server.resizeClients();
@@ -273,16 +282,20 @@ public class UnoEngine {
 
     public void endDeal() {
         int winner = getWinner();
-        if (winner != -1) {
-            // todo: check winner
-        }
+        if (winner != -1) wonDeals[winner]++;
         for (int i = 0; i < 4; i++) hands[i].clear();
+
+        if (wonDeals[winner] >= endingScore) {
+            endGame();
+            return;
+        }
 
         timeline.sequence()
                 .pause(1000)
                 .then(this::showScores)
-                .pause(2000)
+                .pause(3000)
                 .then(this::newDeal)
+                .then(server::updateClients)
                 .start();
     }
 
@@ -330,6 +343,10 @@ public class UnoEngine {
 
     public boolean[] getCalling() {
         return calling;
+    }
+
+    public int[] getWonDeals() {
+        return wonDeals;
     }
 
     public int getStartingPlayer() {
