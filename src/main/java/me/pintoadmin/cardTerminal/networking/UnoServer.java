@@ -27,9 +27,9 @@ public class UnoServer extends GameServer<UnoProtocol.Message> {
         broadcastEvent("resizeScreen");
     }
 
-    public void showScoresClients() {
-        if (local != null) local.holdScores();
-        broadcastEvent("showScores");
+    public void endRoundClients() {
+        if (local != null) local.endRound();
+        broadcastEvent("endRound");
     }
 
     public void endGameClients() {

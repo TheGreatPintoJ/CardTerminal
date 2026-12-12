@@ -19,7 +19,7 @@ public class UnoLocal extends Game {
 
     private final int localPlayer = 0;
     private int escapeCount = 0;
-    private volatile boolean holdingScores = false;
+    private volatile boolean holdingEnd = false;
 
     public UnoLocal() {
         this(new Random().nextLong());
@@ -55,7 +55,7 @@ public class UnoLocal extends Game {
     public void updateLocals() {
         state = engine.getState();
         cardAmounts = engine.getCardAmounts();
-        ourCards = engine.getCards(localPlayer);
+        ourCards = new ArrayList<>(engine.getCards(localPlayer));
         topDiscard = engine.getTopDiscard();
         remotePlayers = engine.getRemotePlayers();
         startingPlayer = engine.getStartingPlayer();
@@ -252,12 +252,12 @@ public class UnoLocal extends Game {
     }
 
     public void endGame() {
-        holdingScores = false;
+        holdingEnd = false;
         resize();
     }
 
-    public void holdScores() {
-        holdingScores = true;
+    public void endRound() {
+        holdingEnd = true;
         resize();
     }
 
@@ -325,7 +325,7 @@ public class UnoLocal extends Game {
             case Character:
                 // Ignore cards while paused or if the cursor is stale (e.g. empty hand during the
                 // score pause). An exception here would kill the key-handler thread.
-                if (keyStroke.getCharacter() == ' ' && cursorValid && !holdingScores) {
+                if (keyStroke.getCharacter() == ' ' && cursorValid && !holdingEnd) {
                     if (state == UnoEngine.GameState.PLAYING) {
                         int turn = currentPlayerTurn;
                         if (turn == localPlayer) {

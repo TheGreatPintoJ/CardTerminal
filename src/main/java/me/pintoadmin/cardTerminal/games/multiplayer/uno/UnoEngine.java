@@ -98,22 +98,20 @@ public class UnoEngine {
                                             List<UnoCard> all = getCards(turn);
                                             if (all.isEmpty()) continue;
                                             List<UnoCard> playable = getPlayableCards(hands[turn]);
-                                            //                                            boolean
-                                            // prerev = reversed;
 
                                             // TODO: actual bot logic
                                             if (playable.isEmpty()) drawCard(turn);
                                             else if (playCard(turn, playable.getFirst()))
-                                                if (
-                                                /*prerev == reversed && */ !waitingForWild)
-                                                    lastTurn = turnTracking;
+                                                if (!waitingForWild) lastTurn = turnTracking;
 
                                             // ensure the bot calls at a random point under 7.5s if
                                             // they have one card left
                                             if (callable[turn])
                                                 timeline.after(
                                                         new Random().nextLong(7500),
-                                                        () -> call(turn));
+                                                        () -> {
+                                                            if (callable[turn]) call(turn);
+                                                        });
                                         }
                                     }
                                 }
@@ -189,7 +187,7 @@ public class UnoEngine {
         deck.discardCard(card);
         nextTurn();
 
-        if (hands[player].size() == 1) callable[player] = true;
+        callable[player] = hands[player].size() == 1;
         if (hands[player].isEmpty() && !callable[player]) endDeal();
 
         return true;
@@ -216,6 +214,7 @@ public class UnoEngine {
                         500,
                         f -> {
                             hands[player].add(deck.drawCard());
+                            callable[player] = hands[player].size() == 1;
                             server.updateClients();
                             server.resizeClients();
                         })
@@ -254,20 +253,21 @@ public class UnoEngine {
             res = true;
         } else {
             for (int i = 0; i < 4; i++) {
-                if (callable[player]) {
+                if (callable[i]) {
                     // draw two cards
-                    for (int j = 0; j < 2; j++) hands[player].add(deck.drawCard());
+                    for (int j = 0; j < 2; j++) hands[i].add(deck.drawCard());
                     res = true;
                 }
             }
         }
+        if (!res) for (int j = 0; j < 2; j++) hands[player].add(deck.drawCard());
         server.updateClients();
         server.resizeClients();
         return res;
     }
 
     public void showScores() {
-        server.showScoresClients();
+        server.endRoundClients();
         server.resizeClients();
     }
 
