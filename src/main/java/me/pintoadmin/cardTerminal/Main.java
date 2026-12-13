@@ -133,7 +133,7 @@ public class Main {
             screen.clear();
             g.fill(' ');
 
-            screen.refresh(Screen.RefreshType.COMPLETE);
+            Main.refresh(Screen.RefreshType.COMPLETE);
             currentScreen = new Startup();
             Thread resizeHandler = getResizeHandler();
             Thread keyHandlers = getKeyHandlers(resizeHandler);
@@ -141,7 +141,7 @@ public class Main {
 
             currentScreen = new MainMenu();
 
-            screen.refresh(Screen.RefreshType.COMPLETE);
+            Main.refresh(Screen.RefreshType.COMPLETE);
 
             if (terminal instanceof SwingTerminalFrame swingTerminalFrame) {
                 swingTerminalFrame.addWindowListener(
@@ -178,13 +178,13 @@ public class Main {
                                             screen.clear();
                                             if (currentGame.get() != null)
                                                 currentScreen = currentGame.get().restart();
-                                            screen.refresh(Screen.RefreshType.COMPLETE);
+                                            Main.refresh(Screen.RefreshType.COMPLETE);
                                             break;
                                         case CustomScreen.Action.NEW_GAME:
                                             screen.clear();
                                             if (currentGame.get() != null)
                                                 currentScreen = currentGame.get().newGame();
-                                            screen.refresh(Screen.RefreshType.COMPLETE);
+                                            Main.refresh(Screen.RefreshType.COMPLETE);
                                             break;
                                         case CustomScreen.Action.NONE:
                                             if (keystroke.getKeyType() == KeyType.Escape) {
@@ -216,7 +216,7 @@ public class Main {
                                 if (newSize != null) {
                                     currentScreen.resize();
                                     try {
-                                        screen.refresh(Screen.RefreshType.COMPLETE);
+                                        Main.refresh(Screen.RefreshType.COMPLETE);
                                         Thread.sleep(50);
                                     } catch (IOException | InterruptedException e) {
                                         System.out.println("Ignored Exception: " + e.getMessage());
@@ -230,6 +230,13 @@ public class Main {
 
     public void setCurrentScreen(CustomScreen screen) {
         currentScreen = screen;
+    }
+
+    public static void refresh(Screen.RefreshType type) throws IOException {
+        switch (getOS()) {
+            case WINDOWS, MAC -> screen.refresh(type);
+            case LINUX -> screen.refresh(Screen.RefreshType.DELTA);
+        }
     }
 
     public static Card.Rank intToRank(Integer i) {

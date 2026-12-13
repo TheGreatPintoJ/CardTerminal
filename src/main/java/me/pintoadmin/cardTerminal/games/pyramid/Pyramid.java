@@ -92,7 +92,7 @@ class Pyramid extends Game {
             }
         }
 
-        screen.refresh(Screen.RefreshType.AUTOMATIC);
+        Main.refresh(Screen.RefreshType.AUTOMATIC);
     }
 
     @Override

@@ -33,7 +33,7 @@ public abstract class Game extends CustomScreen {
         // @formatter:on
         terminal.bell();
         g.disableModifiers(SGR.BLINK);
-        screen.refresh(Screen.RefreshType.COMPLETE);
+        Main.refresh(Screen.RefreshType.COMPLETE);
 
         try {
             Thread.sleep(2000);

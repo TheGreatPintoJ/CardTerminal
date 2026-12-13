@@ -226,7 +226,7 @@ public class MainMenu extends CustomScreen {
         }
 
         g.disableModifiers(SGR.BOLD);
-        screen.refresh(Screen.RefreshType.COMPLETE);
+        Main.refresh(Screen.RefreshType.COMPLETE);
     }
 
     @Override

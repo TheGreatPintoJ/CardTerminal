@@ -59,7 +59,7 @@ public class AutoPlay {
         g.setForegroundColor(TextColor.ANSI.WHITE);
         Main.drawRectangle(0, 0, W - 1, g.getSize().getRows() - 1);
         Main.drawText(W / 2, 3, "Solving seed: " + seed + "...");
-        Main.screen.refresh(Screen.RefreshType.AUTOMATIC);
+        Main.refresh(Screen.RefreshType.AUTOMATIC);
         System.out.println("Solving seed " + seed + " (" + type + ")...");
 
         List<Solver.S> path = solve(seed, type);
@@ -68,7 +68,7 @@ public class AutoPlay {
             Main.drawText(W / 2, 3, " ".repeat(msg.length() + 20));
             Main.drawText(W / 2, 3, msg);
             System.out.println(msg);
-            Main.screen.refresh(Screen.RefreshType.AUTOMATIC);
+            Main.refresh(Screen.RefreshType.AUTOMATIC);
             Thread.sleep(1000);
             return false;
         }
@@ -77,7 +77,7 @@ public class AutoPlay {
         game = new Solitaire(type, seed);
         curCol = 0; curRow = 0;
         Main.getInstance().setCurrentScreen(game); // so resizes redraw the game, not the options
-        Main.screen.refresh(Screen.RefreshType.COMPLETE);
+        Main.refresh(Screen.RefreshType.COMPLETE);
         Thread.sleep(500);
 
         try {
@@ -106,7 +106,7 @@ public class AutoPlay {
         while (true) {
             if (Main.screen.doResizeIfNecessary() != null) {
                 game.resize();
-                Main.screen.refresh(Screen.RefreshType.DELTA);
+                Main.refresh(Screen.RefreshType.DELTA);
             }
             KeyStroke key = Main.screen.pollInput();
             if (key == null) { Thread.sleep(10); continue; }
@@ -116,7 +116,7 @@ public class AutoPlay {
                 case NEW_GAME -> game = (Solitaire) game.newGame();
                 case NONE -> { continue; }
             }
-            Main.screen.refresh(Screen.RefreshType.COMPLETE);
+            Main.refresh(Screen.RefreshType.COMPLETE);
         }
     }
 

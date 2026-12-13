@@ -279,7 +279,7 @@ public class UnoLocal extends Game {
             g.setForegroundColor(TextColor.ANSI.WHITE);
         }
 
-        screen.refresh(Screen.RefreshType.AUTOMATIC);
+        Main.refresh(Screen.RefreshType.AUTOMATIC);
     }
 
     private void showEnd() throws IOException {
@@ -292,7 +292,7 @@ public class UnoLocal extends Game {
             Main.drawTextRight(W / 2 + 5, H / 2 + i, String.valueOf(wonDeals[i]));
         }
 
-        screen.refresh(Screen.RefreshType.COMPLETE);
+        Main.refresh(Screen.RefreshType.COMPLETE);
     }
 
     public void endGame() {

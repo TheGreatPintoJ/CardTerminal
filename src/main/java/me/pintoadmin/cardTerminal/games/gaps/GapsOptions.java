@@ -96,7 +96,7 @@ public class GapsOptions extends GameOptions {
         col.draw();
         col2.draw();
 
-        screen.refresh(Screen.RefreshType.AUTOMATIC);
+        Main.refresh(Screen.RefreshType.AUTOMATIC);
     }
 
     @Override

@@ -416,7 +416,7 @@ public class HeartsLocal extends Game {
             g.setForegroundColor(TextColor.ANSI.WHITE);
         }
 
-        screen.refresh(Screen.RefreshType.DELTA);
+        Main.refresh(Screen.RefreshType.DELTA);
     }
 
     public synchronized void showScores() {
@@ -452,7 +452,7 @@ public class HeartsLocal extends Game {
             }
 
             g.disableModifiers(SGR.BOLD);
-            screen.refresh(Screen.RefreshType.COMPLETE);
+            Main.refresh(Screen.RefreshType.COMPLETE);
         } catch (IOException e) {
             System.err.println("IOException: " + e.getMessage());
         }

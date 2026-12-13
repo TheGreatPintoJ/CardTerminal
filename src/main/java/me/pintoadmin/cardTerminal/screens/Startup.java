@@ -41,7 +41,7 @@ public class Startup extends CustomScreen {
         Main.drawText(W/2, H/2+3, " \\______/  \\_______/|__/       \\_______/   |__/ \\_______/|__/      |__/ |__/ |__/|__/|__/  |__/ \\_______/|__/");
         // @formatter:on
 
-        screen.refresh(Screen.RefreshType.COMPLETE);
+        Main.refresh(Screen.RefreshType.COMPLETE);
     }
 
     @Override

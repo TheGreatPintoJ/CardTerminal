@@ -145,7 +145,7 @@ public class HeartsOptions extends GameOptions {
         col2.endContainer();
         col2.draw();
 
-        screen.refresh(Screen.RefreshType.AUTOMATIC);
+        Main.refresh(Screen.RefreshType.AUTOMATIC);
     }
 
     private void host() {

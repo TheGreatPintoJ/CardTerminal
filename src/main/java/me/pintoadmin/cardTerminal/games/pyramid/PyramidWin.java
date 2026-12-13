@@ -88,7 +88,7 @@ class PyramidWin extends EndScreen {
 
             Main.drawText(W / 2, H - 5, "Press N for a new game, or R to restart this seed");
 
-            screen.refresh(Screen.RefreshType.COMPLETE);
+            Main.refresh(Screen.RefreshType.COMPLETE);
         } catch (IOException e) {
             System.out.println("Ignored exception: " + e.getMessage());
         }
