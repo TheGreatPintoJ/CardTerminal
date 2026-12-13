@@ -34,11 +34,6 @@ public class UnoEngine {
     private final Supplier<UnoCard.Color> activeColor;
     private final Supplier<UnoCard.Rank> activeRank;
 
-    Function<Card, Card.Rank> sortByRank = Card::getRank;
-    Function<Card.Rank, Integer> sortByValue = Card.Rank::toIntAceHigh;
-    Comparator<Card> compareRankThenValue =
-            Comparator.comparing(sortByRank.andThen(sortByValue)).reversed();
-
     private boolean[] callable = new boolean[] {false, false, false, false};
     private boolean[] calling = new boolean[] {false, false, false, false};
     private int[] wonDeals = new int[] {0, 0, 0, 0};
@@ -108,11 +103,14 @@ public class UnoEngine {
                                             else if (playCard(turn, playable.getFirst()))
                                                 if (!waitingForWild) lastTurn = turnTracking;
 
-                                            // ensure the bot calls at a random point under 7.5s if
-                                            // they have one card left
+                                            // ensure the bot calls at a random point under
+                                            // BOT_MAX_SELF_CALL if they have one card left
                                             if (callable[turn])
                                                 timeline.after(
-                                                        new Random().nextLong(7500),
+                                                        new Random()
+                                                                .nextLong(
+                                                                        UnoTiming
+                                                                                .BOT_MAX_SELF_CALL),
                                                         () -> {
                                                             if (callable[turn]) call(turn);
                                                         });
@@ -153,6 +151,12 @@ public class UnoEngine {
         }
     }
 
+    private void sortCards() {
+        for (List<UnoCard> hand : hands) {
+            hand.sort(Comparator.comparing(UnoCard::getColor).thenComparing(UnoCard::getRank));
+        }
+    }
+
     public void newDeal() {
         state = GameState.NEW_DEAL;
         callable = new boolean[] {false, false, false, false};
@@ -160,15 +164,27 @@ public class UnoEngine {
         reversed = false;
         waitingForWild = false;
         deck.shuffleAll();
-        for (int i = 0; i < 7; i++) {
-            for (int j = 0; j < 4; j++) {
-                // todo: add animation
-                hands[j].add(deck.drawCard());
-            }
-        }
-        while (deck.getTopDiscard() == null || deck.getTopDiscard().getRank().isAction())
-            deck.discardCard(deck.drawCard());
-        state = GameState.PLAYING;
+        for (List<UnoCard> hand : hands) hand.clear();
+        timeline.sequence()
+                .frames(
+                        28,
+                        150,
+                        f -> {
+                            int player = f % 4;
+                            hands[player].add(deck.drawCard());
+                            server.updateClients();
+                            server.resizeClients();
+                        })
+                .then(
+                        () -> {
+                            sortCards();
+                            while (deck.getTopDiscard() == null
+                                    || deck.getTopDiscard().getRank().isAction())
+                                deck.discardCard(deck.drawCard());
+                            state = GameState.PLAYING;
+                            server.updateClients();
+                        })
+                .start();
     }
 
     public boolean playCard(int player, UnoCard card) {
@@ -230,6 +246,7 @@ public class UnoEngine {
                 .pause(250)
                 .then(
                         () -> {
+                            sortCards();
                             if (nextTurn) nextTurn();
                         })
                 .start();
@@ -295,7 +312,6 @@ public class UnoEngine {
                 .then(this::showScores)
                 .pause(3000)
                 .then(this::newDeal)
-                .then(server::updateClients)
                 .start();
     }
 

@@ -24,6 +24,8 @@ public final class UnoTiming {
 
     public static final long BOT_CALL = 5000;
 
+    public static final long BOT_MAX_SELF_CALL = 7500;
+
     /** How often the bot thread checks whether it has something to do. Not scaled by speed. */
     public static final long BOT_POLL = 100;
 
