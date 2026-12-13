@@ -275,8 +275,8 @@ public class UnoLocal extends Game {
 
         Main.drawText(W / 2, H / 2 - 1, "End of round scores");
         for (int i = 0; i < 4; i++) {
-            Main.drawTextLeft(W / 4, H / 2 + i, "Player " + i);
-            Main.drawTextRight(3 * W / 4, H / 2 + i, String.valueOf(wonDeals[i]));
+            Main.drawTextLeft(W / 2 - 15, H / 2 + i, "Player " + i);
+            Main.drawTextRight(W / 2 + 5, H / 2 + i, String.valueOf(wonDeals[i]));
         }
 
         screen.refresh(Screen.RefreshType.COMPLETE);
