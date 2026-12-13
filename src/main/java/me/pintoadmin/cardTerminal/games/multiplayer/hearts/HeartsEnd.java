@@ -20,7 +20,7 @@ public class HeartsEnd extends EndScreen {
 
     public HeartsEnd(HeartsLocal local) {
         this.heartsLocal = local;
-        super(String.valueOf(local.getSeed()), "Solitaire", new HashMap<>());
+        super(String.valueOf(local.getSeed()), "Hearts", new HashMap<>());
         stats = heartsLocal.newStats();
 
         addStat("Seed", String.valueOf(heartsLocal.getSeed()));

@@ -5,7 +5,13 @@ import com.googlecode.lanterna.graphics.*;
 import com.googlecode.lanterna.input.*;
 import com.googlecode.lanterna.screen.*;
 import java.io.*;
+import java.time.*;
+import java.time.format.*;
 import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.*;
+import java.util.stream.*;
+
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
 
@@ -16,12 +22,18 @@ public class UnoLocal extends Game {
 
     private final Timeline animations = new Timeline("Hearts animations");
 
+    private final long startTime = System.nanoTime();
+    private final Supplier<Long> time =
+            () -> TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
+
     private final Screen screen = Main.screen;
     private final TextGraphics g = Main.g;
 
     protected int localPlayer = 0;
     private int escapeCount = 0;
     private volatile boolean holdingEnd = false;
+
+    private UnoEnd endScreen;
 
     public UnoLocal() {
         this(new Random().nextLong(), 5);
@@ -263,6 +275,12 @@ public class UnoLocal extends Game {
                 g.setForegroundColor(TextColor.ANSI.WHITE);
             }
             if (calling[localPlayer]) Main.drawText(W / 2, H - 9, "UNO!");
+        } else if (state == UnoEngine.GameState.ENDED) {
+            if (endScreen == null) {
+                endScreen = new UnoEnd(this);
+                Main.getInstance().setCurrentScreen(endScreen);
+                holdingEnd = false;
+            } else endScreen.show();
         }
 
         if (escapeCount > 0) {
@@ -437,5 +455,24 @@ public class UnoLocal extends Game {
         }
         resize();
         return Action.NONE;
+    }
+
+    public Stats newStats() {
+        return new Stats();
+    }
+
+    @SuppressWarnings("unused")
+    public class Stats {
+        public final String seed = String.valueOf(UnoLocal.this.SEED);
+        public final int player = UnoLocal.this.localPlayer;
+        public final int winner = IntStream.range(0, wonDeals.length)
+                .boxed()
+                .max(Comparator.comparingInt(i -> wonDeals[i]))
+                .orElse(-1);
+        public final long elapsed = UnoLocal.this.time.get();
+        public final String time =
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("MM-dd-yyyy, hh:mm:ss a"));
+        public final int score = wonDeals[localPlayer];
+        public final boolean remote = localPlayer != 0;
     }
 }
