@@ -84,6 +84,16 @@ MSI for windows, DMG for mac, DEB for linux, and JAR if you have JRE installed.
 - F12: Restart game with same seed
 - Escape: Back to main menu
 
+## Uno
+![uno.png](img/uno.png)
+
+### Keybinds
+- Arrows: move cursor (yellow)
+- Space: select card (play card)
+- Backtick (`): Draw card
+- b: Call 'UNO' (fails draw 2 cards)
+- Escape (x3): back to main menu
+
 ## Bugs
 Create an issue on this project's repository
 
