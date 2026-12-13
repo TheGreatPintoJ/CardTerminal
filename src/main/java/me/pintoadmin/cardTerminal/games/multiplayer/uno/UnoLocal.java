@@ -19,7 +19,7 @@ public class UnoLocal extends Game {
     private final Screen screen = Main.screen;
     private final TextGraphics g = Main.g;
 
-    private final int localPlayer = 0;
+    protected int localPlayer = 0;
     private int escapeCount = 0;
     private volatile boolean holdingEnd = false;
 
@@ -42,23 +42,33 @@ public class UnoLocal extends Game {
         resize();
     }
 
-    private int selectedCard = 0;
-    private int selectedColor = 0;
+    protected UnoLocal(boolean remote) {
+        SEED = 0;
+        endingScore = 5;
+        engine = null;
+        ourCards = new ArrayList<>();
+        topDiscard = null;
+        wonDeals = new int[4];
+        state = UnoEngine.GameState.PREGAME;
+    }
 
-    private boolean invalidPlayError = false;
-    private boolean falseCallError = false;
+    protected int selectedCard = 0;
+    protected int selectedColor = 0;
 
-    private UnoEngine.GameState state = UnoEngine.GameState.PREGAME;
-    private Integer[] cardAmounts = new Integer[4];
-    private List<UnoCard> ourCards = new ArrayList<>();
-    private UnoCard topDiscard;
-    private boolean[] remotePlayers = new boolean[4];
-    private int startingPlayer = 0;
-    private int currentPlayerTurn = 0;
-    private boolean waitingForWild = false;
-    private int[] wonDeals = new int[4];
+    protected boolean invalidPlayError = false;
+    protected boolean falseCallError = false;
 
-    private boolean[] calling = new boolean[4];
+    protected UnoEngine.GameState state = UnoEngine.GameState.PREGAME;
+    protected Integer[] cardAmounts = new Integer[4];
+    protected List<UnoCard> ourCards = new ArrayList<>();
+    protected UnoCard topDiscard;
+    protected boolean[] remotePlayers = new boolean[4];
+    protected int startingPlayer = 0;
+    protected int currentPlayerTurn = 0;
+    protected boolean waitingForWild = false;
+    protected int[] wonDeals = new int[4];
+
+    protected boolean[] calling = new boolean[4];
 
     public void updateLocals() {
         state = engine.getState();
@@ -174,42 +184,45 @@ public class UnoLocal extends Game {
 
             // draw second player's cards
             {
+                int thisPlayer = (localPlayer + 1) % 4;
                 int y = (H / 2) - (UnoCard.height / 2);
-                int startingY = y - (cardAmounts[localPlayer + 1] * 2) / 2;
-                for (int i = 0; i < cardAmounts[localPlayer + 1]; i++) {
+                int startingY = y - (cardAmounts[thisPlayer] * 2) / 2;
+                for (int i = 0; i < cardAmounts[thisPlayer]; i++) {
                     UnoCard.drawCardBack(4, startingY + (i * 2), TextColor.ANSI.WHITE);
                 }
                 g.setForegroundColor(TextColor.ANSI.WHITE);
                 int infoX = 4 + (UnoCard.width / 2);
                 int infoY = y - 16;
-                Main.drawText(infoX, infoY, "Player " + ((localPlayer + 1) % 4));
-                if (calling[localPlayer + 1]) Main.drawText(infoX, infoY + 1, "UNO!");
+                Main.drawText(infoX, infoY, "Player " + ((thisPlayer) % 4));
+                if (calling[thisPlayer]) Main.drawText(infoX, infoY + 1, "UNO!");
             }
             // draw third player's cards
             {
+                int thisPlayer = (localPlayer + 2) % 4;
                 int x = (W / 2) - (UnoCard.width / 2);
-                int startingX = x - (cardAmounts[localPlayer + 2] * 3) / 2;
-                for (int i = 0; i < cardAmounts[localPlayer + 2]; i++) {
+                int startingX = x - (cardAmounts[thisPlayer] * 3) / 2;
+                for (int i = 0; i < cardAmounts[thisPlayer]; i++) {
                     UnoCard.drawCardBack(startingX + (i * 3), 2, TextColor.ANSI.WHITE);
                 }
                 g.setForegroundColor(TextColor.ANSI.WHITE);
                 int infoX = x - 7 - (39 / 2);
                 int infoY = 2 + (UnoCard.height / 2);
-                Main.drawText(infoX, infoY, "Player " + ((localPlayer + 2) % 4));
-                if (calling[localPlayer + 2]) Main.drawText(infoX, infoY + 1, "UNO!");
+                Main.drawText(infoX, infoY, "Player " + thisPlayer);
+                if (calling[thisPlayer]) Main.drawText(infoX, infoY + 1, "UNO!");
             }
             // draw fourth player's cards
             {
+                int thisPlayer = (localPlayer + 3) % 4;
                 int y = (H / 2) - (UnoCard.height / 2);
-                int startingY = y - (cardAmounts[localPlayer + 3] * 2) / 2;
-                for (int i = 0; i < cardAmounts[localPlayer + 3]; i++) {
+                int startingY = y - (cardAmounts[thisPlayer] * 2) / 2;
+                for (int i = 0; i < cardAmounts[thisPlayer]; i++) {
                     UnoCard.drawCardBack(W - 13, startingY + (i * 2), TextColor.ANSI.WHITE);
                 }
                 g.setForegroundColor(TextColor.ANSI.WHITE);
                 int infoX = W - (4 + (UnoCard.width / 2));
                 int infoY = y - 16;
-                Main.drawText(infoX, infoY, "Player " + ((localPlayer + 3) % 4));
-                if (calling[localPlayer + 3]) Main.drawText(infoX, infoY + 1, "UNO!");
+                Main.drawText(infoX, infoY, "Player " + thisPlayer);
+                if (calling[thisPlayer]) Main.drawText(infoX, infoY + 1, "UNO!");
             }
 
             // Our cards
@@ -292,8 +305,24 @@ public class UnoLocal extends Game {
         resize();
     }
 
-    protected boolean submitPlayCard(UnoCard card) {
-        return engine.playCard(localPlayer, card);
+    protected void submitPlayCard(UnoCard card) {
+        if (!engine.playCard(localPlayer, card)) {
+            animations
+                    .sequence()
+                    .frames(
+                            5,
+                            250,
+                            f -> {
+                                invalidPlayError = f % 2 == 0;
+                                resize();
+                            })
+                    .then(
+                            () -> {
+                                invalidPlayError = false;
+                                resize();
+                            })
+                    .start();
+        }
     }
 
     protected void submitDrawCard() {
@@ -366,23 +395,7 @@ public class UnoLocal extends Game {
                                 selectedColor = 0;
                             } else {
                                 UnoCard selected = ourCards.get(selectedCard);
-                                if (!submitPlayCard(selected)) {
-                                    animations
-                                            .sequence()
-                                            .frames(
-                                                    5,
-                                                    250,
-                                                    f -> {
-                                                        invalidPlayError = f % 2 == 0;
-                                                        resize();
-                                                    })
-                                            .then(
-                                                    () -> {
-                                                        invalidPlayError = false;
-                                                        resize();
-                                                    })
-                                            .start();
-                                }
+                                submitPlayCard(selected);
                             }
                         }
                     }

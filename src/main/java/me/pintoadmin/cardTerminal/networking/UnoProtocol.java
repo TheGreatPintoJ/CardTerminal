@@ -12,11 +12,17 @@ public class UnoProtocol extends GameProtocol {
     public static class Message extends GameProtocol.Message {
         public int playerIndex;
         public List<CardData> hand;
-        public CardData topCard;
+        public CardData topDiscard;
         public int currentPlayer;
         public boolean[] remotePlayers;
-        public String gameState;
+        public String state;
         public Integer[] cardAmounts;
+        public int startingPlayer;
+        public boolean waitingForWild;
+        public int[] wonDeals;
+        public boolean[] calling;
+
+        public Integer cardIndex;
 
         public Message() {}
 
@@ -41,11 +47,11 @@ public class UnoProtocol extends GameProtocol {
             rank = card.getRank().name();
         }
 
-        public Card toCard() {
+        public UnoCard toCard() {
             if (rank == null || color == null) {
                 throw new IllegalArgumentException("Card data must include rank and color");
             }
-            return new Card(Card.Rank.valueOf(rank), Card.Suit.valueOf(color));
+            return new UnoCard(UnoCard.Rank.valueOf(rank), UnoCard.Color.valueOf(color));
         }
     }
 }

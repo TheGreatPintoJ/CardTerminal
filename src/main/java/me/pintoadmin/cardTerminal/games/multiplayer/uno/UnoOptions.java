@@ -164,7 +164,7 @@ public class UnoOptions extends GameOptions {
     }
 
     private void join() {
-        //        Main.getInstance().setCurrentScreen(new UnoRemote(host, joinPort));
+        Main.getInstance().setCurrentScreen(new UnoRemote(host, joinPort));
     }
 
     @Override
