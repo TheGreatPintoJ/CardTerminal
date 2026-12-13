@@ -185,6 +185,7 @@ public class UnoEngine {
                                 deck.discardCard(deck.drawCard());
                             state = GameState.PLAYING;
                             server.updateClients();
+                            server.resizeClients();
                         })
                 .start();
     }
