@@ -16,12 +16,11 @@ class SolitaireWin extends EndScreen {
     private final Screen screen = Main.screen;
     private final TextGraphics g = Main.g;
     private final Solitaire solitaire;
-    private final Solitaire.Stats stats;
 
     public SolitaireWin(Solitaire solitaire) {
         this.solitaire = solitaire;
         super(String.valueOf(solitaire.getSeed()), "Solitaire", new HashMap<>());
-        stats = solitaire.newStats();
+        Solitaire.Stats stats = solitaire.newStats();
 
         addStat("Seed", String.valueOf(solitaire.getSeed()));
         addStat("Moves", String.valueOf(stats.moves));

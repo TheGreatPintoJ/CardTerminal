@@ -16,7 +16,7 @@ public class HeartsOptions extends GameOptions {
     private final Screen screen = Main.screen;
     private final TextGraphics g = Main.g;
 
-    private long suggestedSeed = new Random().nextLong();
+    private final long suggestedSeed = new Random().nextLong();
     private String SEED = "";
     private int endingPoints = 100;
     private int hostPort = 51337;

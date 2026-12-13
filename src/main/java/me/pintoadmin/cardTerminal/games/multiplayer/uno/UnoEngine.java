@@ -6,18 +6,18 @@ import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.networking.*;
 
 public class UnoEngine {
-    private final long SEED;
     private final UnoDeck deck;
 
     private final UnoServer server;
 
-    private Thread autoplay;
-    private Thread autocall;
+    private final Thread autoplay;
+    private final Thread autocall;
 
     private final Timeline timeline = new Timeline("Uno engine timeline");
 
     private volatile boolean paused = false;
 
+    @SuppressWarnings("unchecked")
     private final List<UnoCard>[] hands =
             new ArrayList[] {
                 new ArrayList<UnoCard>(),
@@ -26,7 +26,7 @@ public class UnoEngine {
                 new ArrayList<UnoCard>()
             };
 
-    private int startingPlayer = 0;
+    private final int startingPlayer = 0;
     private volatile int playerTurn = 0;
     private final Supplier<Integer> currentPlayerTurn =
             () -> Math.floorMod(startingPlayer + playerTurn, 4);
@@ -36,9 +36,9 @@ public class UnoEngine {
 
     private boolean[] callable = new boolean[] {false, false, false, false};
     private boolean[] calling = new boolean[] {false, false, false, false};
-    private int[] wonDeals = new int[] {0, 0, 0, 0};
+    private final int[] wonDeals = new int[] {0, 0, 0, 0};
 
-    private int endingScore = 5;
+    private final int endingScore;
 
     private GameState state = GameState.PREGAME;
     private boolean reversed = false;
@@ -51,12 +51,7 @@ public class UnoEngine {
         ENDED
     }
 
-    public UnoEngine() {
-        this(new Random().nextLong(), 5);
-    }
-
     public UnoEngine(long SEED, int endingScore) {
-        this.SEED = SEED;
         this.endingScore = endingScore;
         deck = new UnoDeck(SEED);
 
@@ -109,7 +104,7 @@ public class UnoEngine {
                                             // BOT_MAX_SELF_CALL if they have one card left
                                             if (callable[turn])
                                                 timeline.after(
-                                                        new Random()
+                                                        new Random(SEED)
                                                                 .nextLong(
                                                                         UnoTiming
                                                                                 .BOT_MAX_SELF_CALL),
@@ -128,12 +123,13 @@ public class UnoEngine {
                             while (state != GameState.ENDED
                                     && !Thread.currentThread().isInterrupted()) {
                                 int bot = 0;
-                                int target = new Random().nextInt(4);
+                                int target = new Random(SEED).nextInt(4);
                                 // ensure a valid bot
                                 while (!server.isRemotePlayerConnected(bot))
-                                    bot = new Random().nextInt(4);
+                                    bot = new Random(SEED).nextInt(4);
 
                                 try {
+                                    //noinspection BusyWait
                                     Thread.sleep(UnoTiming.BOT_CALL);
                                 } catch (InterruptedException e) {
                                     System.out.println("Ignored exception: " + e.getMessage());
@@ -235,7 +231,7 @@ public class UnoEngine {
                 .frames(
                         amount,
                         500,
-                        f -> {
+                        _ -> {
                             UnoCard card = deck.drawCard();
                             while (card == null || card.getRank().isAction()) {
                                 deck.shuffleAllButLast();

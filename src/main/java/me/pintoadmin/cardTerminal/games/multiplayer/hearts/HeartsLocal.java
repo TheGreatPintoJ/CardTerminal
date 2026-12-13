@@ -1,8 +1,5 @@
 package me.pintoadmin.cardTerminal.games.multiplayer.hearts;
 
-import static me.pintoadmin.cardTerminal.Main.g;
-import static me.pintoadmin.cardTerminal.Main.screen;
-
 import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.input.*;
 import com.googlecode.lanterna.screen.*;
@@ -150,7 +147,7 @@ public class HeartsLocal extends Game {
         resize();
     }
 
-    protected HeartsLocal(boolean remote) {
+    protected HeartsLocal(boolean ignoredRemote) {
         SEED = 0;
         endingPoints = 100;
         engine = null;
@@ -435,7 +432,7 @@ public class HeartsLocal extends Game {
                                     Collectors.toMap(
                                             Map.Entry::getKey,
                                             Map.Entry::getValue,
-                                            (oldValue, newValue) -> oldValue,
+                                            (oldValue, _) -> oldValue,
                                             LinkedHashMap::new));
 
             int i = 0;
@@ -568,6 +565,7 @@ public class HeartsLocal extends Game {
         return new Stats();
     }
 
+    @SuppressWarnings("unused")
     public class Stats {
         public final String seed = String.valueOf(HeartsLocal.this.SEED);
         public final int player = HeartsLocal.this.localPlayer;

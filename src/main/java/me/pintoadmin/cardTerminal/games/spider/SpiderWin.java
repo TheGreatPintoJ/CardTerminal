@@ -15,12 +15,11 @@ class SpiderWin extends EndScreen {
     private final Screen screen = Main.screen;
     private final TextGraphics g = Main.g;
     private final Spider spider;
-    private final Spider.Stats stats;
 
     public SpiderWin(Spider spider) {
         this.spider = spider;
         super(String.valueOf(spider.getSeed()), "Spider Solitaire", new HashMap<>());
-        stats = spider.newStats();
+        Spider.Stats stats = spider.newStats();
 
         addStat("Seed", String.valueOf(spider.getSeed()));
         addStat("Moves", String.valueOf(stats.moves));

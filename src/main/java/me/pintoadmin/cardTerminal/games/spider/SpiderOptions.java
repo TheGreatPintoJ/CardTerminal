@@ -18,7 +18,7 @@ public class SpiderOptions extends GameOptions {
     private final Supplier<Integer> W = () -> g.getSize().getColumns();
     private final Supplier<Integer> H = () -> g.getSize().getRows();
 
-    private long suggestedSeed = new Random().nextLong();
+    private final long suggestedSeed = new Random().nextLong();
     private String SEED = "";
     private Spider.GameType type = Spider.GameType.SUIT1;
 
@@ -51,8 +51,6 @@ public class SpiderOptions extends GameOptions {
         screen.clear();
         Arrays.stream(SGR.values()).toList().forEach(g::disableModifiers);
         g.enableModifiers(SGR.BOLD);
-
-        int W = this.W.get(), H = this.H.get();
 
         mainBorder(getName());
 

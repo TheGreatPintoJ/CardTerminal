@@ -15,12 +15,11 @@ class GapsWin extends EndScreen {
     private final Screen screen = Main.screen;
     private final TextGraphics g = Main.g;
     private final Gaps gaps;
-    private final Gaps.Stats stats;
 
     public GapsWin(Gaps gaps) {
         this.gaps = gaps;
         super(String.valueOf(gaps.getSeed()), "Gaps", new HashMap<>());
-        stats = gaps.newStats();
+        Gaps.Stats stats = gaps.newStats();
 
         addStat("Seed", String.valueOf(gaps.getSeed()));
         addStat("Moves", String.valueOf(stats.moves));

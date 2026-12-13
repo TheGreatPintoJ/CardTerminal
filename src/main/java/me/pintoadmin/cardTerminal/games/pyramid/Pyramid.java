@@ -126,12 +126,8 @@ class Pyramid extends Game {
         } else if (keyStroke.getKeyType().name().contains("Arrow")) {
             selectedDiscard = false;
             switch (keyStroke.getKeyType()) {
-                case ArrowRight -> {
-                    moveSelection(-1);
-                }
-                case ArrowLeft -> {
-                    moveSelection(1);
-                }
+                case ArrowRight -> moveSelection(-1);
+                case ArrowLeft -> moveSelection(1);
             }
         } else if (keyStroke.getKeyType() == KeyType.Character) {
             char c = keyStroke.getCharacter();

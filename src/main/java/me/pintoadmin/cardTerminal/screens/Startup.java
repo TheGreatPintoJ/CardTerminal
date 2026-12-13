@@ -13,7 +13,6 @@ import me.pintoadmin.cardTerminal.*;
 
 public class Startup extends CustomScreen {
     private final Screen screen = Main.screen;
-    private final Terminal terminal = Main.terminal;
     private final TextGraphics g = Main.g;
 
     private final Supplier<Integer> W = () -> g.getSize().getColumns();

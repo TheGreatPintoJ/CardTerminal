@@ -15,12 +15,11 @@ class PyramidWin extends EndScreen {
     private final Screen screen = Main.screen;
     private final TextGraphics g = Main.g;
     private final Pyramid pyramid;
-    private final Pyramid.Stats stats;
 
     public PyramidWin(Pyramid pyramid) {
         this.pyramid = pyramid;
         super(String.valueOf(pyramid.getSeed()), "Pyramid", new HashMap<>());
-        stats = pyramid.newStats();
+        Pyramid.Stats stats = pyramid.newStats();
 
         addStat("Seed", String.valueOf(pyramid.getSeed()));
         addStat("Moves", String.valueOf(stats.moves));
