@@ -93,12 +93,24 @@ public class UnoEngine {
                                             if (all.isEmpty()) continue;
                                             List<UnoCard> playable = getPlayableCards(hands[turn]);
 
-                                            // TODO: actual bot logic
                                             if (playable.isEmpty()) {
                                                 drawCard(turn);
                                                 lastTurn = turnTracking;
-                                            } else if (playCard(turn, playable.getFirst()))
-                                                if (!waitingForWild) lastTurn = turnTracking;
+                                            } else {
+                                                UnoCard card;
+
+                                                if (playable.size() == 1)
+                                                    card = playable.getFirst();
+                                                else
+                                                    card =
+                                                            playable.get(
+                                                                    new Random(SEED)
+                                                                            .nextInt(
+                                                                                    playable.size()
+                                                                                            - 1));
+                                                if (playCard(turn, card))
+                                                    if (!waitingForWild) lastTurn = turnTracking;
+                                            }
 
                                             // ensure the bot calls at a random point under
                                             // BOT_MAX_SELF_CALL if they have one card left
