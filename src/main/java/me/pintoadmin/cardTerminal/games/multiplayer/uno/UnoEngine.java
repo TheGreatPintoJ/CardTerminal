@@ -27,7 +27,7 @@ public class UnoEngine {
             };
 
     private int startingPlayer = 0;
-    private int playerTurn = 0;
+    private volatile int playerTurn = 0;
     private final Supplier<Integer> currentPlayerTurn =
             () -> Math.floorMod(startingPlayer + playerTurn, 4);
 
@@ -99,8 +99,10 @@ public class UnoEngine {
                                             List<UnoCard> playable = getPlayableCards(hands[turn]);
 
                                             // TODO: actual bot logic
-                                            if (playable.isEmpty()) drawCard(turn);
-                                            else if (playCard(turn, playable.getFirst()))
+                                            if (playable.isEmpty()) {
+                                                drawCard(turn);
+                                                lastTurn = turnTracking;
+                                            } else if (playCard(turn, playable.getFirst()))
                                                 if (!waitingForWild) lastTurn = turnTracking;
 
                                             // ensure the bot calls at a random point under
