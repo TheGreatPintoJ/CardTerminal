@@ -102,6 +102,7 @@ Create an issue on this project's repository
 - Freecell
 - Spades
 - Gin Rummy
-- UNO
 - Cribbage
-- Poker
+- Texas Hold'em
+- Golf
+- Trash
