@@ -8,6 +8,15 @@ import me.pintoadmin.cardTerminal.networking.*;
 public class UnoEngine {
     private final UnoDeck deck;
 
+    /**
+     * One shared source of randomness for the bot threads, seeded once from the game seed.
+     *
+     * <p>Must be a single long-lived instance: {@code new Random(SEED)} created fresh on each use
+     * always returns the same first value, which made every "random" bot choice a constant. {@link
+     * Random} is thread-safe, so the autoplay and autocall threads may share it.
+     */
+    private final Random random;
+
     private final UnoServer server;
 
     private final Thread autoplay;
@@ -54,6 +63,7 @@ public class UnoEngine {
     public UnoEngine(long SEED, int endingScore) {
         this.endingScore = endingScore;
         deck = new UnoDeck(SEED);
+        random = new Random(SEED);
 
         activeColor = () -> deck.getTopDiscard() != null ? deck.getTopDiscard().getColor() : null;
         activeRank = () -> deck.getTopDiscard() != null ? deck.getTopDiscard().getRank() : null;
@@ -79,14 +89,14 @@ public class UnoEngine {
                                         if (paused) continue;
 
                                         if (waitingForWild) {
+                                            // Pick one of the four real colors (exclude NONE, the
+                                            // last enum value).
                                             selectColor(
                                                     turn,
                                                     UnoCard.Color.values()[
-                                                            new Random(SEED)
-                                                                    .nextInt(
-                                                                            UnoCard.Color.values()
-                                                                                            .length
-                                                                                    - 2)]);
+                                                            random.nextInt(
+                                                                    UnoCard.Color.values().length
+                                                                            - 1)]);
                                             lastTurn = turnTracking;
                                         } else {
                                             List<UnoCard> all = getCards(turn);
@@ -104,10 +114,8 @@ public class UnoEngine {
                                                 else
                                                     card =
                                                             playable.get(
-                                                                    new Random(SEED)
-                                                                            .nextInt(
-                                                                                    playable.size()
-                                                                                            - 1));
+                                                                    random.nextInt(
+                                                                            playable.size()));
                                                 if (playCard(turn, card))
                                                     if (!waitingForWild) lastTurn = turnTracking;
                                             }
@@ -116,10 +124,8 @@ public class UnoEngine {
                                             // BOT_MAX_SELF_CALL if they have one card left
                                             if (callable[turn])
                                                 timeline.after(
-                                                        new Random(SEED)
-                                                                .nextLong(
-                                                                        UnoTiming
-                                                                                .BOT_MAX_SELF_CALL),
+                                                        random.nextLong(
+                                                                UnoTiming.BOT_MAX_SELF_CALL),
                                                         () -> {
                                                             if (callable[turn]) call(turn);
                                                         });
@@ -134,18 +140,21 @@ public class UnoEngine {
                         () -> {
                             while (state != GameState.ENDED
                                     && !Thread.currentThread().isInterrupted()) {
-                                int bot = 0;
-                                int target = new Random(SEED).nextInt(4);
-                                // ensure a valid bot
-                                while (!server.isRemotePlayerConnected(bot))
-                                    bot = new Random(SEED).nextInt(4);
+                                // Stops cleanly (restores the interrupt flag and returns false)
+                                // when the game ends, instead of swallowing the interrupt.
+                                if (!Timeline.sleep(UnoTiming.ms(UnoTiming.BOT_CALL))) return;
+                                if (paused) continue;
 
-                                try {
-                                    //noinspection BusyWait
-                                    Thread.sleep(UnoTiming.BOT_CALL);
-                                } catch (InterruptedException e) {
-                                    System.out.println("Ignored exception: " + e.getMessage());
-                                }
+                                // A bot is a seat no human controls (the host seat 0 always counts
+                                // as a human, so it is never picked). With no bots, nobody can
+                                // call.
+                                List<Integer> bots = new ArrayList<>();
+                                for (int i = 0; i < 4; i++)
+                                    if (!server.isRemotePlayerConnected(i)) bots.add(i);
+                                if (bots.isEmpty()) continue;
+
+                                int bot = bots.get(random.nextInt(bots.size()));
+                                int target = random.nextInt(4);
 
                                 if (callable[target]) call(bot);
                             }
@@ -329,9 +338,10 @@ public class UnoEngine {
     public void endGame() {
         state = GameState.ENDED;
         paused = false;
-        // Drop any pending pauses and stop the bot thread
+        // Drop any pending pauses and stop the bot threads
         timeline.close();
         if (Thread.currentThread() != autoplay) autoplay.interrupt();
+        if (Thread.currentThread() != autocall) autocall.interrupt();
 
         server.updateClients();
         server.endGameClients();
