@@ -31,9 +31,9 @@ public class UnoOptions extends GameOptions {
             new LinkedHashMap<>() {
                 {
                     put("Move cursor", "◀ ▲ ▼ ▶");
+                    put("Draw Card", "Backtick (`)");
                     put("Select/Deselect Card (play card)", "Space");
                     put("Pass selected cards", "Enter");
-                    put("Show scores", "Tab");
                     put("Leave/End", "Escape (x3)");
                 }
             };
@@ -130,7 +130,6 @@ public class UnoOptions extends GameOptions {
             String elapsed =
                     String.format("%.3f", Integer.parseInt(game.get("elapsed").toString()) / 1000.0)
                             + "s";
-            String deals = game.get("deals").toString();
             String remote = game.get("remote").toString();
 
             col2.add(
@@ -141,7 +140,6 @@ public class UnoOptions extends GameOptions {
                                     put("Seed", seed);
                                     put("Score", score);
                                     put("Time", elapsed);
-                                    put("Deals", deals);
                                     put("Remote", remote);
                                 }
                             }));

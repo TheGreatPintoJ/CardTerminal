@@ -11,7 +11,6 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import java.util.stream.*;
-
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
 
@@ -465,10 +464,11 @@ public class UnoLocal extends Game {
     public class Stats {
         public final String seed = String.valueOf(UnoLocal.this.SEED);
         public final int player = UnoLocal.this.localPlayer;
-        public final int winner = IntStream.range(0, wonDeals.length)
-                .boxed()
-                .max(Comparator.comparingInt(i -> wonDeals[i]))
-                .orElse(-1);
+        public final int winner =
+                IntStream.range(0, wonDeals.length)
+                        .boxed()
+                        .max(Comparator.comparingInt(i -> wonDeals[i]))
+                        .orElse(-1);
         public final long elapsed = UnoLocal.this.time.get();
         public final String time =
                 LocalDateTime.now().format(DateTimeFormatter.ofPattern("MM-dd-yyyy, hh:mm:ss a"));

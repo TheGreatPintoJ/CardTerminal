@@ -1,18 +1,17 @@
 package me.pintoadmin.cardTerminal.games.multiplayer.uno;
 
+import static me.pintoadmin.cardTerminal.Main.*;
+
 import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.graphics.*;
 import com.googlecode.lanterna.input.*;
 import com.googlecode.lanterna.screen.*;
-import me.pintoadmin.cardTerminal.*;
-import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
-import me.pintoadmin.cardTerminal.screens.*;
-
 import java.io.*;
 import java.util.*;
 import java.util.stream.*;
-
-import static me.pintoadmin.cardTerminal.Main.*;
+import me.pintoadmin.cardTerminal.*;
+import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
+import me.pintoadmin.cardTerminal.screens.*;
 
 public class UnoEnd extends EndScreen {
     private final Screen screen = Main.screen;
@@ -90,8 +89,7 @@ public class UnoEnd extends EndScreen {
             g.disableModifiers(SGR.BLINK);
 
             int startY = 15;
-            Main.drawText(
-                    W / 2, startY - 2, "Uno" + (unoLocal.isRemoteGame() ? " (remote)" : ""));
+            Main.drawText(W / 2, startY - 2, "Uno" + (unoLocal.isRemoteGame() ? " (remote)" : ""));
             Main.drawRectangle(W / 4 - 1, startY - 1, 3 * W / 4 + 1, startY + gameStats.size());
             for (Map.Entry<String, String> stat : gameStats.entrySet()) {
                 String k = stat.getKey(), v = stat.getValue();
