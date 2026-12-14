@@ -12,7 +12,7 @@ import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
 public abstract class GameOptions extends CustomScreen {
     private final String name;
 
-    private int W = this.WIDTH.get(), H = this.HEIGHT.get();
+    private final int W = this.WIDTH.get(), H = this.HEIGHT.get();
 
     public GameOptions(String name) {
         this.name = name;

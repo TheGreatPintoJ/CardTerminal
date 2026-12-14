@@ -34,7 +34,7 @@ public class MainMenu extends CustomScreen {
     public MainMenu() {
         allGames.put(
                 new SolitaireOptions("Solitaire"),
-                (x, y, w, h) -> {
+                (x, y, _, _) -> {
                     // Solitaire
                     int cw = 4, ch = 3; // card with/height
                     columnLoop:
@@ -54,7 +54,7 @@ public class MainMenu extends CustomScreen {
                 });
         allGames.put(
                 new SpiderOptions("Spider"),
-                (x, y, w, h) -> {
+                (x, y, _, _) -> {
                     // Spider
                     int cw = 4, ch = 3; // card with/height
                     for (int column = 0; column < 10; column++) {
@@ -106,7 +106,7 @@ public class MainMenu extends CustomScreen {
                 });
         allGames.put(
                 new GapsOptions("Gaps"),
-                (x, y, w, h) -> {
+                (x, y, _, _) -> {
                     // Gaps
                     int cw = 4, ch = 3; // card with/height
                     for (int column = 0; column < 14; column++) {

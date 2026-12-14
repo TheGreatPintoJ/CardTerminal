@@ -19,7 +19,7 @@ public class SolitaireOptions extends GameOptions {
     private final Supplier<Integer> W = () -> g.getSize().getColumns();
     private final Supplier<Integer> H = () -> g.getSize().getRows();
 
-    private long suggestedSeed = new Random().nextLong();
+    private final long suggestedSeed = new Random().nextLong();
     private String SEED = "";
     private Solitaire.GameType type = Solitaire.GameType.KLONDIKE1;
     private boolean autoPlay = false;

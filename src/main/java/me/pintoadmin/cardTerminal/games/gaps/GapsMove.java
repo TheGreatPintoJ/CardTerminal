@@ -12,7 +12,6 @@ class GapsMove {
     private final Integer[] fromLoc;
     private final Integer[] toLoc;
     private LinkedList<LinkedList<Card>> preStock;
-    private LinkedList<LinkedList<Card>> postStock;
     private long preShuffleIndex;
 
     public enum Type {
@@ -82,7 +81,6 @@ class GapsMove {
                         .start();
                 ri++;
             }
-            postStock = copyStock(gaps.stock);
         }
     }
 
@@ -101,14 +99,6 @@ class GapsMove {
             gaps.stock.addAll(copyStock(preStock));
             deck.setNextShuffleIndex(preShuffleIndex);
         }
-    }
-
-    public void setPostStock(LinkedList<LinkedList<Card>> postStock) {
-        this.postStock = postStock;
-    }
-
-    public void setPreStock(LinkedList<LinkedList<Card>> preStock) {
-        this.preStock = preStock;
     }
 
     public Type getType() {

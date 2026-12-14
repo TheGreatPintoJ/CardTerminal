@@ -64,7 +64,7 @@ public class UnoRemote extends UnoLocal {
             case "showScores" -> endRound();
             case "endGame" -> endGame();
             case null, default ->
-                    System.err.println("Unknown Hearts server message type: " + message.type);
+                    System.err.println("Unknown Uno server message type: " + message.type);
         }
     }
 

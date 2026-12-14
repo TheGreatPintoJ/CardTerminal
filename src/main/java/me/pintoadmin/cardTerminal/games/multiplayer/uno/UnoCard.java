@@ -13,7 +13,6 @@ public class UnoCard {
     private final TextGraphics g = Main.g;
 
     private final UUID uuid;
-    private int deckNumber;
     private final Rank rank;
     private Color color;
 
@@ -97,10 +96,6 @@ public class UnoCard {
         uuid = UUID.randomUUID();
         this.rank = rank;
         this.color = color;
-    }
-
-    public void redraw() {
-        draw(x, y, faceup);
     }
 
     public void draw(int x, int y) {
@@ -203,16 +198,6 @@ public class UnoCard {
         }
     }
 
-    public void flip(boolean faceup) {
-        setFlipped(faceup);
-        draw(x, y, faceup);
-    }
-
-    public void flip() {
-        faceup = !faceup;
-        draw(x, y, faceup);
-    }
-
     public void setFlipped(boolean faceup) {
         if (this.faceup != faceup) {
             this.faceup = !this.faceup;
@@ -230,10 +215,6 @@ public class UnoCard {
 
     public Color getColor() {
         return color;
-    }
-
-    public int getDeckNumber() {
-        return deckNumber;
     }
 
     public boolean isFaceup() {

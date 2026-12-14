@@ -205,7 +205,7 @@ public class Solitaire extends Game {
                 deck.redrawDeck();
                 nextDrawShuffles = true;
                 return;
-            } else if (drawnCard != null) {
+            } else {
                 deck.discardCard(drawnCard);
                 if (logged && i == 0) {
                     SolitaireMove move =
@@ -417,7 +417,7 @@ public class Solitaire extends Game {
                     selectedCard.isFaceup() ? TextColor.ANSI.GREEN : TextColor.ANSI.RED);
     }
 
-    private boolean checkHandleWin() throws IOException {
+    private void checkHandleWin() throws IOException {
         if (foundation.checkWin()) { // || true for testing
             // Player won
             clearSelected();
@@ -428,9 +428,7 @@ public class Solitaire extends Game {
             }
             new Solitaire(type, SEED, moves);
             Main.getInstance().setCurrentScreen(new SolitaireWin(this));
-            return true;
         }
-        return false;
     }
 
     private void moveSelected(Location toLocation, int index) {

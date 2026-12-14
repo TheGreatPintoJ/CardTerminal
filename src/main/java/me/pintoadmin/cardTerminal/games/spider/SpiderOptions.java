@@ -15,9 +15,6 @@ public class SpiderOptions extends GameOptions {
     private final Screen screen = Main.screen;
     private final TextGraphics g = Main.g;
 
-    private final Supplier<Integer> W = () -> g.getSize().getColumns();
-    private final Supplier<Integer> H = () -> g.getSize().getRows();
-
     private final long suggestedSeed = new Random().nextLong();
     private String SEED = "";
     private Spider.GameType type = Spider.GameType.SUIT1;

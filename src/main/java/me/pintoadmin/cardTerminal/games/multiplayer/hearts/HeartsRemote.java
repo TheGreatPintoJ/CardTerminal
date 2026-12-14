@@ -67,16 +67,12 @@ public class HeartsRemote extends HeartsLocal {
     }
 
     private void handleMessage(HeartsProtocol.Message message) {
-        if (GameProtocol.TYPE_GAME_STATE.equals(message.type)) {
-            applySnapshot(message);
-        } else if ("resizeScreen".equals(message.type)) {
-            resize();
-        } else if ("showScores".equals(message.type)) {
-            holdScores();
-        } else if ("endGame".equals(message.type)) {
-            endGame();
-        } else {
-            System.err.println("Unknown Hearts server message type: " + message.type);
+        switch (message.type) {
+            case GameProtocol.TYPE_GAME_STATE -> applySnapshot(message);
+            case "resizeScreen" -> resize();
+            case "showScores" -> holdScores();
+            case "endGame" -> endGame();
+            case null, default -> System.err.println("Unknown Hearts server message type: " + message.type);
         }
     }
 

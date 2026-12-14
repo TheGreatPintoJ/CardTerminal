@@ -84,7 +84,7 @@ public class Main {
     public static TextColor BLACK;
 
     private volatile CustomScreen currentScreen;
-    private Supplier<Game> currentGame =
+    private final Supplier<Game> currentGame =
             () -> currentScreen instanceof Game ? (Game) currentScreen : null;
 
     public enum OS {

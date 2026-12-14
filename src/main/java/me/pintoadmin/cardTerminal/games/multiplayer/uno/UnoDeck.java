@@ -62,11 +62,6 @@ public class UnoDeck {
         return card;
     }
 
-    public void addTopDeck(UnoCard card) {
-        if (cardsInDeck.contains(card)) return;
-        cardsInDeck.addFirst(card);
-    }
-
     public void discardCard(UnoCard card) {
         if (cardsInDiscard.contains(card)) return;
         cardsInDiscard.add(card);
@@ -78,32 +73,14 @@ public class UnoDeck {
         return cardsInDiscard.getLast();
     }
 
-    public void removeTopDiscard() {
-        if (cardsInDiscard.isEmpty()) return;
-        cardsInDiscard.removeLast();
-    }
-
-    public void clearDiscard() {
-        cardsInDiscard.clear();
-    }
-
     public UnoCard getCard(UnoCard.Rank rank, UnoCard.Color color) {
-        return getCard(rank, color, 0);
-    }
-
-    public UnoCard getCard(UnoCard.Rank rank, UnoCard.Color color, int index) {
         return allCards.stream()
                 .filter(
                         c ->
                                 c.getRank() == rank
-                                        && c.getColor() == color
-                                        && c.getDeckNumber() == index)
+                                        && c.getColor() == color)
                 .findFirst()
                 .orElse(null);
-    }
-
-    public void removeCard(UnoCard card) {
-        cardsInDeck.remove(card);
     }
 
     public List<UnoCard> restartAll() {

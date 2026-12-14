@@ -60,7 +60,6 @@ public class UnoLocal extends Game {
         ourCards = new ArrayList<>();
         topDiscard = null;
         wonDeals = new int[4];
-        state = UnoEngine.GameState.PREGAME;
     }
 
     protected int selectedCard = 0;

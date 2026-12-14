@@ -6,7 +6,6 @@ import java.util.concurrent.atomic.*;
 import me.pintoadmin.cardTerminal.*;
 
 class SpiderMove {
-    private final UUID uuid = UUID.randomUUID();
     private final Spider spider;
     private final Card card;
     private final Integer toIndex;

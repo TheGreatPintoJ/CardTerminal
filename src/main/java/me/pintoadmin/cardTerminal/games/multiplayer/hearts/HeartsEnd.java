@@ -110,7 +110,7 @@ public class HeartsEnd extends EndScreen {
                                     Collectors.toMap(
                                             Map.Entry::getKey,
                                             Map.Entry::getValue,
-                                            (oldValue, newValue) -> oldValue,
+                                            (oldValue, _) -> oldValue,
                                             LinkedHashMap::new));
 
             for (Map.Entry<Integer, Integer> score : sorted.entrySet()) {

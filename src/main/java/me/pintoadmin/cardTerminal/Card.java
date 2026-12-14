@@ -11,7 +11,7 @@ public class Card {
     private final TextGraphics g = Main.g;
 
     private final UUID uuid;
-    private int deckNumber;
+    private final int deckNumber;
     private final Rank rank;
     private final Suit suit;
 
@@ -141,10 +141,6 @@ public class Card {
         this.deckNumber = deckNumber;
     }
 
-    public void redraw() {
-        draw(x, y, faceup);
-    }
-
     public void draw(int x, int y) {
         draw(x, y, faceup);
     }
@@ -223,7 +219,7 @@ public class Card {
         drawCardBack(x, y, cardTextColor);
     }
 
-    public static void drawCardBack(int x, int y, TextColor color) throws IOException {
+    public static void drawCardBack(int x, int y, TextColor color) {
         Main.g.setBackgroundColor(BLACK);
         Main.g.setForegroundColor(color);
 
@@ -268,11 +264,11 @@ public class Card {
         }
     }
 
-    public static void drawCardSpace(int x, int y) throws IOException {
+    public static void drawCardSpace(int x, int y) {
         drawCardSpace(x, y, new TextColor.RGB(50, 50, 50));
     }
 
-    public static void drawCardSpace(int x, int y, TextColor color) throws IOException {
+    public static void drawCardSpace(int x, int y, TextColor color) {
         Main.g.setBackgroundColor(Main.BLACK);
         Main.g.setForegroundColor(color);
 
