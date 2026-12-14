@@ -75,10 +75,7 @@ public class UnoDeck {
 
     public UnoCard getCard(UnoCard.Rank rank, UnoCard.Color color) {
         return allCards.stream()
-                .filter(
-                        c ->
-                                c.getRank() == rank
-                                        && c.getColor() == color)
+                .filter(c -> c.getRank() == rank && c.getColor() == color)
                 .findFirst()
                 .orElse(null);
     }

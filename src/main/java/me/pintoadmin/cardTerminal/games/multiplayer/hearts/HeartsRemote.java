@@ -72,7 +72,8 @@ public class HeartsRemote extends HeartsLocal {
             case "resizeScreen" -> resize();
             case "showScores" -> holdScores();
             case "endGame" -> endGame();
-            case null, default -> System.err.println("Unknown Hearts server message type: " + message.type);
+            case null, default ->
+                    System.err.println("Unknown Hearts server message type: " + message.type);
         }
     }
 

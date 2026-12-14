@@ -83,11 +83,7 @@ public abstract class GameOptions extends CustomScreen {
                         containerActive = false;
                         Main.drawRectangle(
                                 startX, containerStart, endX, (tooLong ? H - 2 : optionY));
-                        Main.drawText(
-                                W / columns.size() / 2 + (index * (W / columns.size())),
-                                containerStart,
-                                " " + containerName + " ");
-                        if (!containerName.isEmpty())
+                        if (!containerName.isBlank())
                             Main.drawText(middleX, containerStart, " " + containerName + " ");
                         increment.accept(1);
                     }
