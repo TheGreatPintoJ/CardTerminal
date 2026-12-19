@@ -234,7 +234,8 @@ public class Main {
 
     public static void refresh(Screen.RefreshType type) throws IOException {
         switch (getOS()) {
-            case WINDOWS, MAC -> screen.refresh(type);
+            case WINDOWS -> screen.refresh(type);
+            case MAC -> screen.refresh(Screen.RefreshType.COMPLETE);
             case LINUX -> screen.refresh(Screen.RefreshType.DELTA);
         }
     }
