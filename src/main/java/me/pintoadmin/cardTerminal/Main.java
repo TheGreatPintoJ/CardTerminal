@@ -200,6 +200,10 @@ public class Main {
                                     System.err.println(
                                             "Could not read terminal input: " + e.getMessage());
                                     e.printStackTrace();
+                                } catch (Exception e) {
+                                    Thread.currentThread().interrupt();
+                                    resizeHandler.interrupt();
+                                    throw e;
                                 }
                             }
                         });

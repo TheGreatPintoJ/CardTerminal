@@ -1,0 +1,158 @@
+package me.pintoadmin.cardTerminal.games.multiplayer.trash;
+
+import java.util.*;
+import java.util.function.*;
+import me.pintoadmin.cardTerminal.*;
+import me.pintoadmin.cardTerminal.networking.*;
+
+public class TrashEngine {
+    private final long SEED;
+    private final Deck deck;
+    private final TrashServer server;
+
+    private final Timeline timeline = new Timeline("Trash engine timeline");
+
+    private volatile boolean paused = false;
+
+    private final List<Card[]> stocks = new ArrayList<>(); // Player:Cards
+    private Card holdingCard = null;
+    private final Map<Integer, Integer> progress =
+            new HashMap<>(); // Player (integer) to amount dealt <11
+    /**NOTE: in count, not index*/
+    private final Supplier<Integer> numPlayers = stocks::size;
+
+    private int startingPlayer = 0;
+    private int playerTurn = 0;
+    private final Supplier<Integer> currentPlayerTurn =
+            () -> (startingPlayer + playerTurn) % numPlayers.get();
+
+    private TrashEngine.GameState state = TrashEngine.GameState.PREGAME;
+
+    public enum GameState {
+        PREGAME,
+        PLAYING,
+        NEW_DEAL,
+        ENDED
+    }
+
+    public TrashEngine() {
+        this(new Random().nextLong());
+    }
+
+    public TrashEngine(long SEED) {
+        this.SEED = SEED;
+        this.deck = new Deck(SEED);
+        this.server = new TrashServer(51337, this);
+    }
+
+    public synchronized void start() {
+        if (state == TrashEngine.GameState.PREGAME) {
+            for (int i = 0; i < numPlayers.get(); i++) progress.put(i, 10);
+
+            newDeal();
+            server.updateClients();
+        }
+    }
+
+    private void newDeal() {
+        for (Card[] arr : stocks) Arrays.fill(arr, null);
+
+        server.updateClients();
+        server.resizeClients();
+
+        deck.shuffleAll();
+        // todo: animation
+        for (int i = 0; i < numPlayers.get(); i++) {
+            for (int j = 0; j < progress.get(i); j++) {
+                stocks.get(i)[j] = deck.drawCard();
+            }
+        }
+
+        server.updateClients();
+        server.resizeClients();
+    }
+
+    public boolean moveCard(int player, int toIndex) {
+        if (holdingCard == null) return false;
+        if (player >= numPlayers.get()) return false;
+
+        if (stocks.get(player)[toIndex].getRank().toInt() != toIndex) return false;
+
+        Card tempCard = stocks.get(player)[toIndex];
+        stocks.get(player)[toIndex] = holdingCard;
+        holdingCard = tempCard;
+
+        checkEndTurn();
+        return true;
+    }
+
+    private void checkEndTurn() {
+        stocks.forEach(
+                arr -> {
+                    if (isInOrder(arr)) endDeal();
+                });
+        if (stocks.get(currentPlayerTurn.get())[holdingCard.getRank().toInt()].isFaceup()) {
+            playerTurn++;
+        }
+    }
+
+    private void endDeal() {
+        // todo: show scores and deal winner
+
+        newDeal();
+    }
+
+    public int addPlayer() {
+        int newPlayer = numPlayers.get();
+        progress.put(newPlayer, 10);
+        stocks.add(newPlayer, new Card[10]);
+        for (int j = 0; j < 10; j++) {
+            stocks.get(newPlayer)[j] = deck.drawCard();
+        }
+        return newPlayer;
+    }
+
+    private boolean isInOrder(Card[] arr) {
+        for (int i = 0; i < arr.length; i++) {
+            int v = arr[i].getRank().toInt();
+            if (v != i) return false;
+        }
+        return true;
+    }
+
+    public Card[] getStock(int player) {
+        return stocks.get(player);
+    }
+
+    public GameState getState() {
+        return state;
+    }
+
+    public int getCurrentPlayerTurn() {
+        return currentPlayerTurn.get();
+    }
+
+    public int getStartingPlayer() {
+        return startingPlayer;
+    }
+
+    public int getPlayers() {
+        return numPlayers.get();
+    }
+
+    public List<Card[]> getStocks() {
+        return stocks;
+    }
+
+    public Card getHoldingCard() {
+        return holdingCard;
+    }
+
+    public Map<Integer, Integer> getProgress() {
+        return progress;
+    }
+
+    public TrashServer getServer() {
+        return server;
+    }
+}

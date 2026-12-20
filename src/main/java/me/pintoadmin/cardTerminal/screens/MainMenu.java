@@ -10,6 +10,7 @@ import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.games.gaps.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
+import me.pintoadmin.cardTerminal.games.multiplayer.trash.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.uno.*;
 import me.pintoadmin.cardTerminal.games.pyramid.*;
 import me.pintoadmin.cardTerminal.games.solitaire.*;
@@ -188,6 +189,7 @@ public class MainMenu extends CustomScreen {
                         Main.drawRectangle(sX, sY, sX + cw, sY + ch);
                     }
                 });
+        allGames.put(new TrashOptions("Trash"), (x, y, w, h) -> {});
 
         resize();
     }
