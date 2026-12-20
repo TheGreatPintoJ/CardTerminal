@@ -18,7 +18,8 @@ public class TrashEngine {
     private Card holdingCard = null;
     private final Map<Integer, Integer> progress =
             new HashMap<>(); // Player (integer) to amount dealt <11
-    /**NOTE: in count, not index*/
+
+    /** NOTE: in count, not index */
     private final Supplier<Integer> numPlayers = stocks::size;
 
     private int startingPlayer = 0;
@@ -55,6 +56,7 @@ public class TrashEngine {
     }
 
     private void newDeal() {
+        state = GameState.NEW_DEAL;
         for (Card[] arr : stocks) Arrays.fill(arr, null);
 
         server.updateClients();
@@ -70,19 +72,32 @@ public class TrashEngine {
 
         server.updateClients();
         server.resizeClients();
+        state = GameState.PLAYING;
     }
 
     public boolean moveCard(int player, int toIndex) {
         if (holdingCard == null) return false;
         if (player >= numPlayers.get()) return false;
 
-        if (stocks.get(player)[toIndex].getRank().toInt() != toIndex) return false;
+        if (holdingCard.getRank().ordinal() != toIndex) return false;
 
         Card tempCard = stocks.get(player)[toIndex];
         stocks.get(player)[toIndex] = holdingCard;
         holdingCard = tempCard;
 
+        server.updateClients();
+        server.resizeClients();
+
         checkEndTurn();
+        return true;
+    }
+
+    public boolean drawCard(int player) {
+        if (player != currentPlayerTurn.get()) return false;
+
+        holdingCard = deck.drawCard();
+        server.updateClients();
+        server.resizeClients();
         return true;
     }
 
@@ -91,7 +106,9 @@ public class TrashEngine {
                 arr -> {
                     if (isInOrder(arr)) endDeal();
                 });
-        if (stocks.get(currentPlayerTurn.get())[holdingCard.getRank().toInt()].isFaceup()) {
+        if (holdingCard.getRank().ordinal() > 10
+                || stocks.get(currentPlayerTurn.get())[holdingCard.getRank().ordinal()]
+                        .isFaceup()) {
             playerTurn++;
         }
     }
@@ -101,6 +118,8 @@ public class TrashEngine {
 
         newDeal();
     }
+
+    public void endGame() {}
 
     public int addPlayer() {
         int newPlayer = numPlayers.get();

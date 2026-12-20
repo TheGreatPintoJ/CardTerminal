@@ -2,6 +2,7 @@ package me.pintoadmin.cardTerminal.games.multiplayer.trash;
 
 import static me.pintoadmin.cardTerminal.Main.g;
 
+import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.input.*;
 import com.googlecode.lanterna.screen.*;
 import java.io.*;
@@ -19,8 +20,12 @@ public class TrashLocal extends Game {
     private final Supplier<Long> time =
             () -> TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
 
+    private final Timeline animations = new Timeline("Trash Local animations");
+
     private final Supplier<Integer> WIDTH = () -> g.getSize().getColumns();
     private final Supplier<Integer> HEIGHT = () -> g.getSize().getRows();
+
+    private int escapeCount = 0;
 
     private int selectedCard = 0;
 
@@ -72,6 +77,12 @@ public class TrashLocal extends Game {
 
             if (!isRemoteGame()) Main.drawText(W / 2, H / 2 + 5, "Press enter to start game");
         } else if (state == TrashEngine.GameState.PLAYING) {
+            Card.drawCardBack(
+                    (W / 2) - (Card.width / 2) - 1, H - Card.height, TextColor.ANSI.WHITE);
+            if (holdingCard == null)
+                Card.drawCardSpace((W / 2) + (Card.width / 2), H - Card.height);
+            else holdingCard.draw((W / 2) + (Card.width / 2), H - Card.height, true);
+
             int columns = Math.max(1, Math.min(3, (int) Math.ceil(Math.sqrt(players))));
             int rows = Math.max(1, (players + columns - 1) / columns);
             for (int i = 0; i < players; i++) {
@@ -84,13 +95,40 @@ public class TrashLocal extends Game {
                 int sY = y - Card.height;
                 for (Card card : stocks.get(i)) {
                     int idx = indexOf(stocks.get(i), card);
-                    int cX = sX + (Card.width * idx);
-                    int cY = y + (idx > 5 ? Card.height : 0);
+                    int cX = sX + (Card.width * (idx % 5));
+                    int cY = sY + (idx > 4 ? Card.height : 0);
 
                     if (card == null) Card.drawCardSpace(cX, cY);
-                    else card.draw(cX, cY);
+                    else {
+                        if (selectedCard == idx) card.setTextColor(TextColor.ANSI.YELLOW);
+                        else card.setTextColor(TextColor.ANSI.WHITE);
+
+                        card.draw(cX, cY);
+                        if (!card.isFaceup()) {
+                            g.enableModifiers(SGR.REVERSE);
+                            g.putString(
+                                    cX + (Card.width / 2),
+                                    cY + (Card.height / 2),
+                                    String.valueOf(idx + 1));
+                            g.disableModifiers(SGR.REVERSE);
+                        }
+                    }
                 }
             }
+        }
+
+        if (escapeCount > 0) {
+            g.setForegroundColor(TextColor.ANSI.RED);
+            int timesLeft = 2 - escapeCount + 1;
+            Main.drawTextLeft(
+                    0,
+                    H - 1,
+                    "Press escape "
+                            + timesLeft
+                            + " more time"
+                            + (timesLeft == 1 ? "" : "s")
+                            + " to leave");
+            g.setForegroundColor(TextColor.ANSI.WHITE);
         }
 
         Main.refresh(Screen.RefreshType.DELTA);
@@ -124,34 +162,51 @@ public class TrashLocal extends Game {
         return false;
     }
 
+    protected void submitDrawCard() {
+        engine.drawCard(localPlayer);
+    }
+
+    protected void submitMoveCard() {
+        engine.moveCard(localPlayer, selectedCard);
+    }
+
     @Override
     public Action handleInput(KeyStroke keyStroke) {
-        //        if (keyStroke.getKeyType() != KeyType.Escape) escapeCount = 0;
+        if (keyStroke.getKeyType() != KeyType.Escape) escapeCount = 0;
         boolean cursorValid =
                 selectedCard >= 0
                         && (!stocks.isEmpty() && selectedCard < stocks.get(localPlayer).length);
         switch (keyStroke.getKeyType()) {
             case Escape:
-            //                if (escapeCount < 2) {
-            //                    escapeCount++;
-            //                    resize();
-            //                    return Action.NULL;
-            //                } else {
-            //                    animations.close();
-            //                    if (!isRemoteGame()) engine.endGame();
-            //                    return Action.BACK_TO_MENU;
-            //                }
+                if (escapeCount < 2) {
+                    escapeCount++;
+                    resize();
+                    return Action.NULL;
+                } else {
+                    animations.close();
+                    if (!isRemoteGame()) engine.endGame();
+                    return Action.BACK_TO_MENU;
+                }
             case ArrowLeft:
-                //                if (selectedCard > 0) selectedCard--;
+                if (selectedCard > 0) selectedCard--;
                 break;
             case ArrowRight:
-                //                if (selectedCard < ourCards.size() - 1) selectedCard++;
+                if (selectedCard < 10) selectedCard++;
+                break;
+            case ArrowUp:
+                if (selectedCard > 4) selectedCard -= 5;
+                break;
+            case ArrowDown:
+                if (selectedCard < 5) selectedCard += 5;
                 break;
             case Character:
                 // Ignore cards while paused or if the cursor is stale (e.g. empty hand during the
                 // score pause). An exception here would kill the key-handler thread.
                 if (keyStroke.getCharacter() == ' ' && cursorValid) {
                     // TODO: fill out
+                    submitMoveCard();
+                } else if (keyStroke.getCharacter() == '`') {
+                    submitDrawCard();
                 }
                 break;
             case Tab:
