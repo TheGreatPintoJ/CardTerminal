@@ -145,7 +145,7 @@ public class TrashOptions extends GameOptions {
     }
 
     private void join() {
-        //        Main.getInstance().setCurrentScreen(new TrashRemote(host, joinPort));
+        Main.getInstance().setCurrentScreen(new TrashRemote(host, joinPort));
     }
 
     @Override

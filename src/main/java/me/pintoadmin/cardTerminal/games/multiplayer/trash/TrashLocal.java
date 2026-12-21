@@ -31,7 +31,7 @@ public class TrashLocal extends Game {
     private final Supplier<Integer> HEIGHT = () -> g.getSize().getRows();
 
     private int escapeCount = 0;
-    private int selectedCard = 0;
+    protected int selectedCard = 0;
     protected int localPlayer = 0;
     private volatile boolean holdingEnd = false;
 
@@ -57,6 +57,12 @@ public class TrashLocal extends Game {
         updateLocals();
 
         resize();
+    }
+
+    public TrashLocal(boolean remote) {
+        SEED = 0;
+        engine = null;
+        players = 1;
     }
 
     public void updateLocals() {
@@ -117,7 +123,8 @@ public class TrashLocal extends Game {
 
                     if (card == null) Card.drawCardSpace(cX, cY);
                     else {
-                        if (selectedCard == idx) card.setTextColor(TextColor.ANSI.YELLOW);
+                        if (selectedCard == idx && i == localPlayer)
+                            card.setTextColor(TextColor.ANSI.YELLOW);
                         else card.setTextColor(TextColor.ANSI.WHITE);
 
                         card.draw(cX, cY);

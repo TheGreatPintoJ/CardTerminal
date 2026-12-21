@@ -1,5 +1,6 @@
 package me.pintoadmin.cardTerminal.networking;
 
+import java.util.*;
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.trash.*;
@@ -59,8 +60,20 @@ public class TrashServer extends GameServer<TrashProtocol.Message> {
             message.currentPlayer = engine.getCurrentPlayerTurn();
             message.startingPlayer = engine.getStartingPlayer();
             message.players = engine.getPlayers();
-            message.gameState = engine.getState().name();
-            message.scores = new int[4];
+            message.state = engine.getState().name();
+            message.progress = engine.getProgress();
+            message.stocks = new ArrayList<>();
+            for (Card[] stock : engine.getStocks()) {
+                List<GameProtocol.CardData> list = new ArrayList<>();
+                for (Card card : stock) {
+                    list.add(card != null ? new GameProtocol.CardData(card) : null);
+                }
+                message.stocks.add(list.toArray(GameProtocol.CardData[]::new));
+            }
+            message.holdingCard =
+                    engine.getHoldingCard() != null
+                            ? new GameProtocol.CardData(engine.getHoldingCard())
+                            : null;
         }
         return message;
     }
