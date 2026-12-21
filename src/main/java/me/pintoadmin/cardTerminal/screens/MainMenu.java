@@ -37,7 +37,7 @@ public class MainMenu extends CustomScreen {
                 new SolitaireOptions("Solitaire"),
                 (x, y, _, _) -> {
                     // Solitaire
-                    int cw = 4, ch = 3; // card with/height
+                    int cw = 4, ch = 3; // card width/height
                     columnLoop:
                     for (int column = 0; column < 20; column++) {
                         int sX = 1 + x + column * cw + column;
@@ -57,7 +57,7 @@ public class MainMenu extends CustomScreen {
                 new SpiderOptions("Spider"),
                 (x, y, _, _) -> {
                     // Spider
-                    int cw = 4, ch = 3; // card with/height
+                    int cw = 4, ch = 3; // card width/height
                     for (int column = 0; column < 10; column++) {
                         int sX = 1 + x + column * cw + column;
                         int eX = sX + cw;
@@ -75,7 +75,7 @@ public class MainMenu extends CustomScreen {
                 new HeartsOptions("Hearts"),
                 (x, y, w, h) -> {
                     // Hearts
-                    int cw = 4, ch = 3; // card with/height
+                    int cw = 4, ch = 3; // card width/height
                     for (int i = 0; i < 13; i++) {
                         int sX = x + w / 2 - (13 / 2) - (cw / 2) + i;
                         int sY = y + 1;
@@ -109,7 +109,7 @@ public class MainMenu extends CustomScreen {
                 new GapsOptions("Gaps"),
                 (x, y, _, _) -> {
                     // Gaps
-                    int cw = 4, ch = 3; // card with/height
+                    int cw = 4, ch = 3; // card width/height
                     for (int column = 0; column < 14; column++) {
                         int sX = 1 + x + column * cw + column;
                         int eX = sX + cw;
@@ -159,7 +159,7 @@ public class MainMenu extends CustomScreen {
                 new UnoOptions("Uno"),
                 (x, y, w, h) -> {
                     // Uno
-                    int cw = 4, ch = 3; // card with/height
+                    int cw = 4, ch = 3; // card width/height
                     for (int i = 0; i < 13; i++) {
                         int sX = x + w / 2 - (13 / 2) - (cw / 2) + i;
                         int sY = y + 1;
@@ -189,7 +189,22 @@ public class MainMenu extends CustomScreen {
                         Main.drawRectangle(sX, sY, sX + cw, sY + ch);
                     }
                 });
-        allGames.put(new TrashOptions("Trash"), (x, y, w, h) -> {});
+        allGames.put(
+                new TrashOptions("Trash"),
+                (x, y, w, h) -> {
+                    int cw = 4, ch = 3; // card width/height
+                    int startX = x + (w - 5 * cw) / 2;
+                    int startY = y + (h - 2 * ch) / 2;
+                    for (int row = 0; row < 2; row++) {
+                        for (int col = 0; col < 5; col++) {
+                            int cX = startX + cw * col + col;
+                            int cY = startY + ch * row + row;
+                            g.fillRectangle(
+                                    new TerminalPosition(cX, cY), new TerminalSize(cw, ch), ' ');
+                            Main.drawRectangle(cX, cY, cX + cw, cY + ch);
+                        }
+                    }
+                });
 
         resize();
     }
