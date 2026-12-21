@@ -30,9 +30,9 @@ public class TrashOptions extends GameOptions {
             new LinkedHashMap<>() {
                 {
                     put("Move cursor", "◀ ▲ ▼ ▶");
-                    put("Select/Deselect Card (play card)", "Space");
-                    put("Pass selected cards", "Enter");
-                    put("Show scores", "Tab");
+                    put("Move Card", "Space");
+                    put("Draw Card", "Backtick (`)");
+                    put("Start Game (Host only)", "Enter");
                     put("Leave/End", "Escape (x3)");
                 }
             };
