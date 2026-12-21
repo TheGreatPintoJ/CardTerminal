@@ -75,8 +75,6 @@ public class TrashRemote extends TrashLocal {
             if (message.playerIndex < 0
                     || message.playerIndex > 3
                     || message.stocks == null
-                    || message.currentPlayer < 0
-                    || message.currentPlayer > 3
                     || message.state == null
                     || message.progress == null
                     || message.players <= 0
@@ -98,6 +96,7 @@ public class TrashRemote extends TrashLocal {
             holdingCard = message.holdingCard != null ? message.holdingCard.toCard() : null;
             progress = message.progress;
             players = message.players;
+            turn = message.turn;
 
             handleUpdate();
             resize();

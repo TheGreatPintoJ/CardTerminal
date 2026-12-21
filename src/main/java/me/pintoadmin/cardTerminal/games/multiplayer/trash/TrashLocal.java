@@ -41,6 +41,7 @@ public class TrashLocal extends Game {
             new HashMap<>(); // Player (integer) to amount dealt <11
     protected TrashEngine.GameState state = TrashEngine.GameState.PREGAME;
     protected int players;
+    protected int turn;
 
     private EndScreen endScreen;
 
@@ -71,6 +72,7 @@ public class TrashLocal extends Game {
         progress = engine.getProgress();
         state = engine.getState();
         players = engine.getPlayers();
+        turn = engine.getCurrentPlayerTurn();
         handleUpdate();
     }
 
@@ -124,7 +126,10 @@ public class TrashLocal extends Game {
                     if (card == null) Card.drawCardSpace(cX, cY);
                     else {
                         if (selectedCard == idx && i == localPlayer)
-                            card.setTextColor(TextColor.ANSI.YELLOW);
+                            card.setTextColor(
+                                    turn == localPlayer
+                                            ? TextColor.ANSI.YELLOW
+                                            : Main.dimColor(TextColor.ANSI.WHITE, 0.5f));
                         else card.setTextColor(TextColor.ANSI.WHITE);
 
                         card.draw(cX, cY);
@@ -282,7 +287,6 @@ public class TrashLocal extends Game {
                 // Ignore cards while paused or if the cursor is stale (e.g. empty hand during the
                 // score pause). An exception here would kill the key-handler thread.
                 if (keyStroke.getCharacter() == ' ' && cursorValid) {
-                    // TODO: fill out
                     submitMoveCard();
                 } else if (keyStroke.getCharacter() == '`') {
                     submitDrawCard();

@@ -56,19 +56,23 @@ public class GameProtocol {
     public static class CardData {
         public String suit;
         public String rank;
+        public boolean faceup;
 
         public CardData() {}
 
         public CardData(Card card) {
             suit = card.getSuit().name();
             rank = card.getRank().name();
+            faceup = card.isFaceup();
         }
 
         public Card toCard() {
             if (rank == null || suit == null) {
                 throw new IllegalArgumentException("Card data must include rank and suit");
             }
-            return new Card(Card.Rank.valueOf(rank), Card.Suit.valueOf(suit));
+            Card c = new Card(Card.Rank.valueOf(rank), Card.Suit.valueOf(suit));
+            c.setFlipped(faceup);
+            return c;
         }
     }
 }

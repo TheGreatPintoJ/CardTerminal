@@ -57,7 +57,6 @@ public class TrashServer extends GameServer<TrashProtocol.Message> {
         TrashProtocol.Message message = new TrashProtocol.Message();
         synchronized (engine) {
             message.playerIndex = player;
-            message.currentPlayer = engine.getCurrentPlayerTurn();
             message.startingPlayer = engine.getStartingPlayer();
             message.players = engine.getPlayers();
             message.state = engine.getState().name();
@@ -74,6 +73,7 @@ public class TrashServer extends GameServer<TrashProtocol.Message> {
                     engine.getHoldingCard() != null
                             ? new GameProtocol.CardData(engine.getHoldingCard())
                             : null;
+            message.turn = engine.getCurrentPlayerTurn();
         }
         return message;
     }
@@ -82,6 +82,8 @@ public class TrashServer extends GameServer<TrashProtocol.Message> {
     protected void handleMessage(Client client, TrashProtocol.Message message) {
         if (message.type.equals("moveCard")) {
             moveCard(client, message);
+        } else if (message.type.equals("drawCard")) {
+            drawCard(client);
         } else {
             sendError(client, "Unknown message type: " + message.type);
         }
@@ -98,6 +100,13 @@ public class TrashServer extends GameServer<TrashProtocol.Message> {
         }
         if (!engine.moveCard(player, message.cardIndex)) {
             sendError(client, "Card play was not accepted");
+        }
+    }
+
+    private void drawCard(Client client) {
+        int player = client.playerId();
+        if (!engine.drawCard(player)) {
+            sendError(client, "Draw was not accepted");
         }
     }
 }

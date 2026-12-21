@@ -26,6 +26,7 @@ public class TrashEngine {
     private int playerTurn = 0;
     private final Supplier<Integer> currentPlayerTurn =
             () -> (startingPlayer + playerTurn) % numPlayers.get();
+    private int drawsLeft = 1;
 
     private TrashEngine.GameState state = TrashEngine.GameState.PREGAME;
 
@@ -90,6 +91,7 @@ public class TrashEngine {
 
     public boolean moveCard(int player, int toIndex) {
         if (holdingCard == null) return false;
+        if (player != currentPlayerTurn.get()) return false;
         if (player >= numPlayers.get()) return false;
         if (toIndex >= progress.get(player)) return false;
 
@@ -100,15 +102,20 @@ public class TrashEngine {
         stocks.get(player)[toIndex] = holdingCard;
         holdingCard = tempCard;
 
+        int turn = currentPlayerTurn.get();
+        if (checkEndTurn(turn)) {
+            drawsLeft = 1;
+            playerTurn++;
+        }
         server.updateClients();
         server.resizeClients();
-
-        checkEndTurn();
+        checkEndDeal(turn);
         return true;
     }
 
     public boolean drawCard(int player) {
         if (player != currentPlayerTurn.get()) return false;
+        if (drawsLeft <= 0) return false;
 
         deck.discardCard(holdingCard);
         holdingCard = deck.drawCard();
@@ -117,34 +124,46 @@ public class TrashEngine {
             holdingCard = deck.drawCard();
         }
 
+        drawsLeft--;
+
+        int turn = currentPlayerTurn.get();
+        if (checkEndTurn(turn)) {
+            drawsLeft = 1;
+            playerTurn++;
+        }
         server.updateClients();
         server.resizeClients();
+        checkEndDeal(turn);
         return true;
     }
 
-    private void checkEndTurn() {
-        stocks.forEach(
-                arr -> {
-                    int i = stocks.indexOf(arr);
-                    if (isInOrder(arr)) {
-                        progress.put(i, progress.getOrDefault(i, 10) - 1);
-                        endDeal();
-                    } else if (i == currentPlayerTurn.get()) {
-                        if (holdingCard.getRank().ordinal()
-                                        > progress.get(currentPlayerTurn.get()) - 1
-                                || stocks
-                                        .get(currentPlayerTurn.get())[
-                                        holdingCard.getRank().ordinal()]
-                                        .isFaceup()) {
-                            playerTurn++;
-                        }
-                    }
-                });
+    private boolean checkEndTurn(int player) {
+        // if holding card is king, turn's not over (no exceptions)
+        if (holdingCard.getRank() == Card.Rank.KING) return false;
+        // if holding card's index is too high, next turn
+        boolean idxTooHigh = holdingCard.getRank().ordinal() > progress.get(player) - 1;
+        if (idxTooHigh) return true;
+        Card c = stocks.get(player)[holdingCard.getRank().ordinal()];
+        boolean isFaceup = c.isFaceup();
+        boolean isKing = c.getRank() == Card.Rank.KING;
+        // return if the card at the position of holdingCard (corresponding with ordinal) is
+        // faceup and not a wild
+        return (isFaceup && !isKing);
+    }
+
+    private boolean checkEndDeal(int player) {
+        if (isInOrder(stocks.get(player))) {
+            progress.put(player, progress.getOrDefault(player, 10) - 1);
+            endDeal();
+            return true;
+        }
+        return false;
     }
 
     private void endDeal() {
         if (progress.values().stream().anyMatch(i -> i <= 0)) endGame();
         else {
+            server.updateClients();
             server.showScoresClients();
             timeline.after(2000, this::newDeal);
         }
