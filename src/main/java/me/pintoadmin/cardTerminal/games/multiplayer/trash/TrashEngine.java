@@ -3,10 +3,10 @@ package me.pintoadmin.cardTerminal.games.multiplayer.trash;
 import java.util.*;
 import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
+import me.pintoadmin.cardTerminal.games.multiplayer.uno.*;
 import me.pintoadmin.cardTerminal.networking.*;
 
 public class TrashEngine {
-    private final long SEED;
     private final Deck deck;
     private final TrashServer server;
 
@@ -41,7 +41,6 @@ public class TrashEngine {
     }
 
     public TrashEngine(long SEED) {
-        this.SEED = SEED;
         this.deck = new Deck(SEED);
         this.server = new TrashServer(51337, this);
 
@@ -68,7 +67,6 @@ public class TrashEngine {
         server.resizeClients();
 
         deck.shuffleAll();
-        // todo: animation
 
         Timeline.Sequence sequence = timeline.sequence();
         sequence.pause(150);
@@ -145,13 +143,23 @@ public class TrashEngine {
     }
 
     private void endDeal() {
-        // todo: show scores and deal winner
-
-        newDeal();
+        if (progress.values().stream().anyMatch(i -> i <= 0)) endGame();
+        else {
+            server.showScoresClients();
+            timeline.after(2000, this::newDeal);
+        }
     }
 
     public void endGame() {
-        // todo: show scores and send end to clients
+        state = GameState.ENDED;
+        paused = false;
+        // Drop any pending pauses and stop the bot threads
+        timeline.close();
+
+        server.updateClients();
+        server.endGameClients();
+
+        server.deinit();
     }
 
     public int addPlayer() {

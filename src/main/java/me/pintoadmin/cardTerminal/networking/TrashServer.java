@@ -29,15 +29,15 @@ public class TrashServer extends GameServer<TrashProtocol.Message> {
         broadcastEvent("resizeScreen");
     }
 
-    //    public void showScoresClients() {
-    //        if (local != null) local.holdScores();
-    //        broadcastEvent("showScores");
-    //    }
-    //
-    //    public void endGameClients() {
-    //        if (local != null) local.endGame();
-    //        broadcastEvent("endGame");
-    //    }
+    public void showScoresClients() {
+        if (local != null) local.holdScores();
+        broadcastEvent("showScores");
+    }
+
+    public void endGameClients() {
+        if (local != null) local.endGame();
+        broadcastEvent("endGame");
+    }
 
     @Override
     protected TrashProtocol.Message newMessage() {

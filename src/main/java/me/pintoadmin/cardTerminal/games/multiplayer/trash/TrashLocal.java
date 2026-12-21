@@ -6,11 +6,16 @@ import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.input.*;
 import com.googlecode.lanterna.screen.*;
 import java.io.*;
+import java.time.*;
+import java.time.format.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
+import java.util.stream.*;
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
+import me.pintoadmin.cardTerminal.games.multiplayer.uno.*;
+import me.pintoadmin.cardTerminal.screens.*;
 
 public class TrashLocal extends Game {
     private final long SEED;
@@ -26,10 +31,9 @@ public class TrashLocal extends Game {
     private final Supplier<Integer> HEIGHT = () -> g.getSize().getRows();
 
     private int escapeCount = 0;
-
     private int selectedCard = 0;
-
     protected int localPlayer = 0;
+    private volatile boolean holdingEnd = false;
 
     protected List<Card[]> stocks = new ArrayList<>(); // Player:Cards
     protected Card holdingCard = null;
@@ -37,6 +41,8 @@ public class TrashLocal extends Game {
             new HashMap<>(); // Player (integer) to amount dealt <11
     protected TrashEngine.GameState state = TrashEngine.GameState.PREGAME;
     protected int players;
+
+    private EndScreen endScreen;
 
     public TrashLocal() {
         this(new Random().nextLong());
@@ -59,10 +65,20 @@ public class TrashLocal extends Game {
         progress = engine.getProgress();
         state = engine.getState();
         players = engine.getPlayers();
+        handleUpdate();
+    }
+
+    protected void handleUpdate() {
+        holdingEnd = false;
     }
 
     private void drawGame() throws IOException {
+        if (holdingEnd) {
+            showScores();
+            return;
+        }
         screen.clear();
+        Arrays.stream(SGR.values()).toList().forEach(g::disableModifiers);
 
         int W = WIDTH.get(), H = HEIGHT.get();
 
@@ -116,6 +132,12 @@ public class TrashLocal extends Game {
                     }
                 }
             }
+        } else if (state == TrashEngine.GameState.ENDED) {
+            if (endScreen == null) {
+                endScreen = new TrashEnd(this);
+                Main.getInstance().setCurrentScreen(endScreen);
+                holdingEnd = false;
+            } else endScreen.show();
         }
 
         if (escapeCount > 0) {
@@ -133,6 +155,55 @@ public class TrashLocal extends Game {
         }
 
         Main.refresh(Screen.RefreshType.DELTA);
+    }
+
+    public synchronized void showScores() {
+        try {
+            screen.clear();
+            int W = WIDTH.get(), H = HEIGHT.get();
+
+            g.enableModifiers(SGR.BOLD);
+            Main.drawText(W / 2, H / 2 - 7, "End of round progress");
+
+            Map<Integer, Integer> scores = this.progress;
+            Map<Integer, Integer> sorted =
+                    scores.entrySet().stream()
+                            .sorted(Map.Entry.comparingByValue())
+                            .collect(
+                                    Collectors.toMap(
+                                            Map.Entry::getKey,
+                                            Map.Entry::getValue,
+                                            (oldValue, _) -> oldValue,
+                                            LinkedHashMap::new));
+
+            int i = 0;
+            for (Map.Entry<Integer, Integer> entry : sorted.entrySet()) {
+                int player = entry.getKey();
+                int value = entry.getValue();
+
+                String name = "Player " + player;
+                if (player == localPlayer) name = "You";
+                Main.drawTextLeft(W / 2 - 11, H / 2 - 4 + i, name);
+                Main.drawTextRight(W / 2 + 5, H / 2 - 4 + i, String.valueOf(value));
+
+                i++;
+            }
+
+            g.disableModifiers(SGR.BOLD);
+            Main.refresh(Screen.RefreshType.COMPLETE);
+        } catch (IOException e) {
+            System.err.println("IOException: " + e.getMessage());
+        }
+    }
+
+    public void holdScores() {
+        holdingEnd = true;
+        resize();
+    }
+
+    public void endGame() {
+        holdingEnd = false;
+        resize();
     }
 
     @Override
@@ -230,5 +301,21 @@ public class TrashLocal extends Game {
             i++;
         }
         return -1;
+    }
+
+    public Stats newStats() {
+        return new TrashLocal.Stats();
+    }
+
+    @SuppressWarnings("unused")
+    public class Stats {
+        public final String seed = String.valueOf(TrashLocal.this.SEED);
+        public final int player = TrashLocal.this.localPlayer;
+        public final int winner =
+                Collections.min(progress.entrySet(), Map.Entry.comparingByValue()).getKey();
+        public final long elapsed = TrashLocal.this.time.get();
+        public final String time =
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("MM-dd-yyyy, hh:mm:ss a"));
+        public final boolean remote = localPlayer != 0;
     }
 }

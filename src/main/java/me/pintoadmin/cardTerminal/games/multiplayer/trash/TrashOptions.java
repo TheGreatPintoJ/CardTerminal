@@ -105,10 +105,6 @@ public class TrashOptions extends GameOptions {
                                         String.valueOf(
                                                 StatsManager.getAverageLong("elapsed", "trash")
                                                         / 1000.0));
-                                put(
-                                        "Average Score",
-                                        String.valueOf(
-                                                StatsManager.getAverageInt("score", "trash")));
                                 put("Win Percentage", winPercent + "%");
                             }
                         }));
@@ -116,11 +112,9 @@ public class TrashOptions extends GameOptions {
         col2.startContainer("History");
         for (Map<String, Object> game : games.reversed()) {
             String seed = game.get("seed").toString();
-            String score = game.get("score").toString();
             String elapsed =
                     String.format("%.3f", Integer.parseInt(game.get("elapsed").toString()) / 1000.0)
                             + "s";
-            String deals = game.get("deals").toString();
             String remote = game.get("remote").toString();
 
             col2.add(
@@ -129,9 +123,7 @@ public class TrashOptions extends GameOptions {
                             new LinkedHashMap<>() {
                                 {
                                     put("Seed", seed);
-                                    put("Score", score);
                                     put("Time", elapsed);
-                                    put("Deals", deals);
                                     put("Remote", remote);
                                 }
                             }));
