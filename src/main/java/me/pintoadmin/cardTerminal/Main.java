@@ -200,11 +200,11 @@ public class Main {
                                     System.err.println(
                                             "Could not read terminal input: " + e.getMessage());
                                     e.printStackTrace();
-                                } catch (Exception e) {
-                                    Thread.currentThread().interrupt();
-                                    resizeHandler.interrupt();
-                                    throw e;
-                                }
+                                } /* catch (Exception e) {
+                                      Thread.currentThread().interrupt();
+                                      resizeHandler.interrupt();
+                                      throw e;
+                                  }*/
                             }
                         });
         keyHandlers.start();
@@ -290,8 +290,9 @@ public class Main {
         g.drawLine(startX, startY, startX, endY, '│');
         g.drawLine(endX, startY, endX, endY, '│');
 
-        // Switch corner characters to square for windows (curved corner don't display correctly)
-        if (getOS() != OS.WINDOWS) {
+        // Switch corner characters to square for windows & mac (curved corner don't display
+        // correctly)
+        if (getOS() == OS.LINUX) {
             g.setCharacter(startX, startY, '╭');
             g.setCharacter(endX, startY, '╮');
             g.setCharacter(startX, endY, '╰');

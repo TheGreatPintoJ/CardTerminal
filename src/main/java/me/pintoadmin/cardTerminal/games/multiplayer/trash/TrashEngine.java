@@ -44,6 +44,8 @@ public class TrashEngine {
         this.SEED = SEED;
         this.deck = new Deck(SEED);
         this.server = new TrashServer(51337, this);
+
+        System.out.println("Trash engine started with seed: " + SEED);
     }
 
     public synchronized void start() {
@@ -57,29 +59,44 @@ public class TrashEngine {
 
     private void newDeal() {
         state = GameState.NEW_DEAL;
-        for (Card[] arr : stocks) Arrays.fill(arr, null);
+        for (Card[] arr : stocks) {
+            for (Card card : arr) deck.discardCard(card);
+            Arrays.fill(arr, null);
+        }
 
         server.updateClients();
         server.resizeClients();
 
         deck.shuffleAll();
         // todo: animation
+
+        Timeline.Sequence sequence = timeline.sequence();
+        sequence.pause(150);
+
         for (int i = 0; i < numPlayers.get(); i++) {
             for (int j = 0; j < progress.get(i); j++) {
-                stocks.get(i)[j] = deck.drawCard();
+                int finalI = i;
+                int finalJ = j;
+                sequence.then(
+                        () -> {
+                            stocks.get(finalI)[finalJ] = deck.drawCard();
+                            server.updateClients();
+                            server.resizeClients();
+                        });
+                sequence.pause(150);
             }
         }
-
-        server.updateClients();
-        server.resizeClients();
-        state = GameState.PLAYING;
+        sequence.then(() -> state = GameState.PLAYING);
+        sequence.start();
     }
 
     public boolean moveCard(int player, int toIndex) {
         if (holdingCard == null) return false;
         if (player >= numPlayers.get()) return false;
+        if (toIndex >= progress.get(player)) return false;
 
-        if (holdingCard.getRank().ordinal() != toIndex) return false;
+        if (holdingCard.getRank() != Card.Rank.KING && holdingCard.getRank().ordinal() != toIndex)
+            return false;
 
         Card tempCard = stocks.get(player)[toIndex];
         stocks.get(player)[toIndex] = holdingCard;
@@ -95,7 +112,13 @@ public class TrashEngine {
     public boolean drawCard(int player) {
         if (player != currentPlayerTurn.get()) return false;
 
+        deck.discardCard(holdingCard);
         holdingCard = deck.drawCard();
+        if (holdingCard == null) {
+            deck.shuffleAll();
+            holdingCard = deck.drawCard();
+        }
+
         server.updateClients();
         server.resizeClients();
         return true;
@@ -104,13 +127,21 @@ public class TrashEngine {
     private void checkEndTurn() {
         stocks.forEach(
                 arr -> {
-                    if (isInOrder(arr)) endDeal();
+                    int i = stocks.indexOf(arr);
+                    if (isInOrder(arr)) {
+                        progress.put(i, progress.getOrDefault(i, 10) - 1);
+                        endDeal();
+                    } else if (i == currentPlayerTurn.get()) {
+                        if (holdingCard.getRank().ordinal()
+                                        > progress.get(currentPlayerTurn.get()) - 1
+                                || stocks
+                                        .get(currentPlayerTurn.get())[
+                                        holdingCard.getRank().ordinal()]
+                                        .isFaceup()) {
+                            playerTurn++;
+                        }
+                    }
                 });
-        if (holdingCard.getRank().ordinal() > 10
-                || stocks.get(currentPlayerTurn.get())[holdingCard.getRank().ordinal()]
-                        .isFaceup()) {
-            playerTurn++;
-        }
     }
 
     private void endDeal() {
@@ -119,7 +150,9 @@ public class TrashEngine {
         newDeal();
     }
 
-    public void endGame() {}
+    public void endGame() {
+        // todo: show scores and send end to clients
+    }
 
     public int addPlayer() {
         int newPlayer = numPlayers.get();
@@ -133,8 +166,11 @@ public class TrashEngine {
 
     private boolean isInOrder(Card[] arr) {
         for (int i = 0; i < arr.length; i++) {
-            int v = arr[i].getRank().toInt();
-            if (v != i) return false;
+            Card c = arr[i];
+            if (c == null) continue;
+            if (!c.isFaceup()) return false;
+            int v = c.getRank().ordinal();
+            if (v != Card.Rank.KING.ordinal() && v != i) return false;
         }
         return true;
     }

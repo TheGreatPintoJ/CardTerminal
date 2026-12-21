@@ -107,9 +107,14 @@ public class Deck {
     }
 
     public List<Card> shuffleAll() {
-        List<Card> list = List.copyOf(cardsInDiscard);
-        cardsInDeck.addAll(cardsInDiscard);
+        List<Card> list = List.copyOf(cardsInDiscard.stream().filter(Objects::nonNull).toList());
+        cardsInDeck.addAll(list);
         cardsInDiscard.clear();
+
+        cardsInDeck.forEach(
+                c -> {
+                    if (c != null) c.setFlipped(false);
+                });
 
         long index = nextShuffleIndex++;
         Collections.shuffle(cardsInDeck, new Random(SEED ^ index));

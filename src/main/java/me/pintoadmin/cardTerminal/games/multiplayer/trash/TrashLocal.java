@@ -76,7 +76,8 @@ public class TrashLocal extends Game {
             }
 
             if (!isRemoteGame()) Main.drawText(W / 2, H / 2 + 5, "Press enter to start game");
-        } else if (state == TrashEngine.GameState.PLAYING) {
+        } else if (state == TrashEngine.GameState.PLAYING
+                || state == TrashEngine.GameState.NEW_DEAL) {
             Card.drawCardBack(
                     (W / 2) - (Card.width / 2) - 1, H - Card.height, TextColor.ANSI.WHITE);
             if (holdingCard == null)
@@ -191,7 +192,7 @@ public class TrashLocal extends Game {
                 if (selectedCard > 0) selectedCard--;
                 break;
             case ArrowRight:
-                if (selectedCard < 10) selectedCard++;
+                if (selectedCard < progress.get(localPlayer) - 1) selectedCard++;
                 break;
             case ArrowUp:
                 if (selectedCard > 4) selectedCard -= 5;
