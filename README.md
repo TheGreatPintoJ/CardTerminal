@@ -8,7 +8,7 @@ This project will eventually be expanded to many different card games.
 __Built with Lanterna, packaged with Jpackage__
 
 ## Running
-Go to releases, download and execute the suitable file for your operating system.
+Go to [releases](https://github.com/TheGreatPintoJ/CardTerminal/releases), download and execute the suitable file for your operating system.
 MSI for windows, DMG for mac, DEB for linux, and JAR if you have JRE installed.
 
 ### MacOS:
