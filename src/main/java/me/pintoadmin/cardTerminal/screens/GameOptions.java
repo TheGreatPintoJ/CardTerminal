@@ -30,8 +30,8 @@ public abstract class GameOptions extends CustomScreen {
 
     protected void mainBorder(String title) {
         g.disableModifiers(SGR.REVERSE);
-        Main.drawRectangle(0, 0, W - 1, H - 1);
-        Main.drawText(W / 2, 0, " " + title + " ");
+        drawRectangle(0, 0, W - 1, H - 1);
+        drawText(W / 2, 0, " " + title + " ");
     }
 
     protected class Column {
@@ -81,14 +81,13 @@ public abstract class GameOptions extends CustomScreen {
                 } else if (entry instanceof EndContainer || tooLong) {
                     if (containerActive) {
                         containerActive = false;
-                        Main.drawRectangle(
-                                startX, containerStart, endX, (tooLong ? H - 2 : optionY));
+                        drawRectangle(startX, containerStart, endX, (tooLong ? H - 2 : optionY));
                         if (!containerName.isBlank())
-                            Main.drawText(middleX, containerStart, " " + containerName + " ");
+                            drawText(middleX, containerStart, " " + containerName + " ");
                         increment.accept(1);
                     }
                     if (tooLong) {
-                        Main.drawText(middleX, optionY - 1, " ● ● ● ");
+                        drawText(middleX, optionY - 1, " ● ● ● ");
                         break;
                     }
                 } else if (entry instanceof StringMapInfo i) {
@@ -116,11 +115,11 @@ public abstract class GameOptions extends CustomScreen {
                 endX += (container ? -1 : 0);
                 if (selected.getAsBoolean()) g.enableModifiers(SGR.REVERSE);
                 int xOffset = startX + name.length() + 2;
-                Main.drawRectangle(xOffset, startY, endX, startY + 2);
+                drawRectangle(xOffset, startY, endX, startY + 2);
                 g.disableModifiers(SGR.REVERSE);
-                Main.drawTextLeft(startX, startY + 1, name + ":");
+                drawTextLeft(startX, startY + 1, name + ":");
                 if (value.isBlank()) g.setForegroundColor(new TextColor.RGB(100, 100, 100));
-                Main.drawTextLeft(
+                drawTextLeft(
                         xOffset + 1, startY + 1, String.valueOf(value.isBlank() ? def : value));
                 if (value.isBlank()) g.setForegroundColor(TextColor.ANSI.WHITE);
 
@@ -142,11 +141,11 @@ public abstract class GameOptions extends CustomScreen {
                 endX += (container ? -1 : 0);
                 if (selected.getAsBoolean()) g.enableModifiers(SGR.REVERSE);
                 int xOffset = startX + name.length() + 2;
-                Main.drawRectangle(xOffset, startY, endX, startY + 2);
+                drawRectangle(xOffset, startY, endX, startY + 2);
                 g.disableModifiers(SGR.REVERSE);
-                Main.drawTextLeft(startX, startY + 1, name + ":");
+                drawTextLeft(startX, startY + 1, name + ":");
                 g.setCharacter(xOffset + 1, startY + 1, '<');
-                Main.drawText(Math.abs((xOffset + W) / 4), startY + 1, String.valueOf(value));
+                drawText(Math.abs((xOffset + W) / 4), startY + 1, String.valueOf(value));
                 g.setCharacter(endX - 1, startY + 1, '>');
 
                 increment.accept(3);
@@ -168,11 +167,11 @@ public abstract class GameOptions extends CustomScreen {
                 endX += (container ? -1 : 0);
                 if (selected.getAsBoolean()) g.enableModifiers(SGR.REVERSE);
                 int xOffset = startX + name.length() + 2;
-                Main.drawRectangle(xOffset, startY, endX, startY + 2);
+                drawRectangle(xOffset, startY, endX, startY + 2);
                 g.disableModifiers(SGR.REVERSE);
-                Main.drawTextLeft(startX, startY + 1, name + ":");
+                drawTextLeft(startX, startY + 1, name + ":");
                 g.setCharacter(xOffset + 1, startY + 1, '<');
-                Main.drawText(
+                drawText(
                         W / columns.size() / 2 + (index * (W / columns.size())),
                         startY + 1,
                         String.valueOf(value));
@@ -194,10 +193,10 @@ public abstract class GameOptions extends CustomScreen {
                 startX += (container ? 1 : 0);
                 endX += (container ? -1 : 0);
                 if (selected.getAsBoolean()) g.enableModifiers(SGR.REVERSE);
-                Main.drawRectangle(endX - 4, startY, endX, startY + 2);
-                Main.drawText(endX - 2, startY + 1, value ? " X " : "   ");
+                drawRectangle(endX - 4, startY, endX, startY + 2);
+                drawText(endX - 2, startY + 1, value ? " X " : "   ");
                 g.disableModifiers(SGR.REVERSE);
-                Main.drawTextLeft(startX, startY + 1, name + ":");
+                drawTextLeft(startX, startY + 1, name + ":");
 
                 increment.accept(3);
             }
@@ -209,7 +208,7 @@ public abstract class GameOptions extends CustomScreen {
 
             public void draw(/*Consumer<Integer> increment,*/ int index, int startY) {
                 if (selected.getAsBoolean()) g.enableModifiers(SGR.REVERSE);
-                Main.drawText(
+                drawText(
                         W / columns.size() / 2 + (index * (W / columns.size())),
                         startY + yOffset,
                         " " + name + " ");
@@ -236,8 +235,8 @@ public abstract class GameOptions extends CustomScreen {
                     int endX) {
                 startX += (container ? 1 : 0);
                 endX += (container ? -1 : 0);
-                Main.drawRectangle(startX, y, endX, y + stringMap.size() + 1);
-                Main.drawText(
+                drawRectangle(startX, y, endX, y + stringMap.size() + 1);
+                drawText(
                         W / columns.size() / 2 + (index * (W / columns.size())),
                         y,
                         " " + title + " ");
@@ -246,8 +245,8 @@ public abstract class GameOptions extends CustomScreen {
                     String k = entry.getKey();
                     String v = entry.getValue();
 
-                    Main.drawTextLeft(startX + 2, y, k);
-                    Main.drawTextRight(endX - 1, y, v);
+                    drawTextLeft(startX + 2, y, k);
+                    drawTextRight(endX - 1, y, v);
 
                     y++;
                 }

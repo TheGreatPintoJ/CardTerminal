@@ -1,5 +1,7 @@
 package me.pintoadmin.cardTerminal.games.spider;
 
+import static me.pintoadmin.cardTerminal.CustomScreen.dimColor;
+
 import com.googlecode.lanterna.*;
 import java.util.*;
 import java.util.concurrent.atomic.*;
@@ -72,8 +74,7 @@ class SpiderMove {
                                         if (card != null) {
                                             if (!spider.getStock().get(col).add(card))
                                                 res.set(false);
-                                            card.setTextColor(
-                                                    Main.dimColor(TextColor.ANSI.CYAN, 0.7f));
+                                            card.setTextColor(dimColor(TextColor.ANSI.CYAN, 0.7f));
                                         }
                                         spider.resize();
                                     }

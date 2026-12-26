@@ -75,7 +75,7 @@ class Spider extends Game {
     private Spider(long SEED, GameType type, LinkedList<SpiderMove> moves) {
         this(SEED, type);
         try {
-            Main.refresh(Screen.RefreshType.COMPLETE);
+            refresh(Screen.RefreshType.COMPLETE);
         } catch (IOException e) {
             System.out.println("Ignored exception: " + e.getMessage());
         }
@@ -100,7 +100,7 @@ class Spider extends Game {
             move.execute();
             try {
                 drawGame();
-                Main.refresh(Screen.RefreshType.DELTA);
+                refresh(Screen.RefreshType.DELTA);
             } catch (IOException e) {
                 System.out.println("Ignored exception: " + e.getMessage());
             }
@@ -169,7 +169,7 @@ class Spider extends Game {
             startingX += 9;
             index++;
         }
-        Main.refresh(Screen.RefreshType.AUTOMATIC);
+        refresh(Screen.RefreshType.AUTOMATIC);
     }
 
     @Override

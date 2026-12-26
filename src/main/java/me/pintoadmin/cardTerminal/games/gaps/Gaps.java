@@ -136,10 +136,9 @@ class Gaps extends Game {
         }
 
         g.setForegroundColor(TextColor.ANSI.WHITE);
-        Main.drawText(
-                W / 2, (H / 2) + (Card.height * 2) + 1, "Redeals left: " + (maxRedeals - redeals));
+        drawText(W / 2, (H / 2) + (Card.height * 2) + 1, "Redeals left: " + (maxRedeals - redeals));
 
-        Main.refresh(Screen.RefreshType.DELTA);
+        refresh(Screen.RefreshType.DELTA);
     }
 
     @Override

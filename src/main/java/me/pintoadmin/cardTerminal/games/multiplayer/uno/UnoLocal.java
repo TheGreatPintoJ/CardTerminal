@@ -139,9 +139,9 @@ public class UnoLocal extends Game {
             }
 
             if (state == UnoEngine.GameState.PREGAME) {
-                Main.drawText(W / 2, H / 2 - 1, "Players:");
+                drawText(W / 2, H / 2 - 1, "Players:");
                 for (int i = 0; i < 4; i++) {
-                    Main.drawText(
+                    drawText(
                             W / 2,
                             H / 2 + i,
                             "Player "
@@ -152,7 +152,7 @@ public class UnoLocal extends Game {
                                             : remotePlayers[i] ? "Remote" : "Bot"));
                 }
 
-                if (!isRemoteGame()) Main.drawText(W / 2, H / 2 + 5, "Press enter to start game");
+                if (!isRemoteGame()) drawText(W / 2, H / 2 + 5, "Press enter to start game");
             } else {
                 Card.drawCardBack(W / 2 - UnoCard.width, H / 2, TextColor.ANSI.WHITE);
                 Card.drawCardSpace(W / 2 + 1, H / 2);
@@ -187,9 +187,9 @@ public class UnoLocal extends Game {
                     }
                     g.enableModifiers(SGR.BOLD);
                 }
-                Main.drawText(W / 2, H - 10, "Choose a color");
+                drawText(W / 2, H - 10, "Choose a color");
             } else {
-                Main.drawText(W / 2, H / 2, "Player " + currentPlayerTurn + " is choosing a color");
+                drawText(W / 2, H / 2, "Player " + currentPlayerTurn + " is choosing a color");
             }
 
             // draw second player's cards
@@ -203,8 +203,8 @@ public class UnoLocal extends Game {
                 g.setForegroundColor(TextColor.ANSI.WHITE);
                 int infoX = 4 + (UnoCard.width / 2);
                 int infoY = y - 16;
-                Main.drawText(infoX, infoY, "Player " + ((thisPlayer) % 4));
-                if (calling[thisPlayer]) Main.drawText(infoX, infoY + 1, "UNO!");
+                drawText(infoX, infoY, "Player " + ((thisPlayer) % 4));
+                if (calling[thisPlayer]) drawText(infoX, infoY + 1, "UNO!");
             }
             // draw third player's cards
             {
@@ -217,8 +217,8 @@ public class UnoLocal extends Game {
                 g.setForegroundColor(TextColor.ANSI.WHITE);
                 int infoX = x - 7 - (39 / 2);
                 int infoY = 2 + (UnoCard.height / 2);
-                Main.drawText(infoX, infoY, "Player " + thisPlayer);
-                if (calling[thisPlayer]) Main.drawText(infoX, infoY + 1, "UNO!");
+                drawText(infoX, infoY, "Player " + thisPlayer);
+                if (calling[thisPlayer]) drawText(infoX, infoY + 1, "UNO!");
             }
             // draw fourth player's cards
             {
@@ -231,8 +231,8 @@ public class UnoLocal extends Game {
                 g.setForegroundColor(TextColor.ANSI.WHITE);
                 int infoX = W - (4 + (UnoCard.width / 2));
                 int infoY = y - 16;
-                Main.drawText(infoX, infoY, "Player " + thisPlayer);
-                if (calling[thisPlayer]) Main.drawText(infoX, infoY + 1, "UNO!");
+                drawText(infoX, infoY, "Player " + thisPlayer);
+                if (calling[thisPlayer]) drawText(infoX, infoY + 1, "UNO!");
             }
 
             // Our cards
@@ -260,19 +260,19 @@ public class UnoLocal extends Game {
                     currentPlayerTurn != localPlayer
                             ? "It is Player " + currentPlayerTurn + "'s turn"
                             : "It is your turn";
-            Main.drawText(W / 2, H - 11, turnString);
+            drawText(W / 2, H - 11, turnString);
 
             if (invalidPlayError) {
                 g.setForegroundColor(TextColor.ANSI.RED);
-                Main.drawText(W / 2, H - 10, "You cannot play this card");
+                drawText(W / 2, H - 10, "You cannot play this card");
                 g.setForegroundColor(TextColor.ANSI.WHITE);
             }
             if (falseCallError) {
                 g.setForegroundColor(TextColor.ANSI.RED);
-                Main.drawText(W / 2, H - 10, "Failed call! +2 cards...");
+                drawText(W / 2, H - 10, "Failed call! +2 cards...");
                 g.setForegroundColor(TextColor.ANSI.WHITE);
             }
-            if (calling[localPlayer]) Main.drawText(W / 2, H - 9, "UNO!");
+            if (calling[localPlayer]) drawText(W / 2, H - 9, "UNO!");
         } else if (state == UnoEngine.GameState.ENDED) {
             if (endScreen == null) {
                 endScreen = new UnoEnd(this);
@@ -284,7 +284,7 @@ public class UnoLocal extends Game {
         if (escapeCount > 0) {
             g.setForegroundColor(TextColor.ANSI.RED);
             int timesLeft = 2 - escapeCount + 1;
-            Main.drawTextLeft(
+            drawTextLeft(
                     0,
                     H - 1,
                     "Press escape "
@@ -295,20 +295,20 @@ public class UnoLocal extends Game {
             g.setForegroundColor(TextColor.ANSI.WHITE);
         }
 
-        Main.refresh(Screen.RefreshType.AUTOMATIC);
+        refresh(Screen.RefreshType.AUTOMATIC);
     }
 
     private void showEnd() throws IOException {
         screen.clear();
         int W = WIDTH.get(), H = HEIGHT.get();
 
-        Main.drawText(W / 2, H / 2 - 1, "End of round scores");
+        drawText(W / 2, H / 2 - 1, "End of round scores");
         for (int i = 0; i < 4; i++) {
-            Main.drawTextLeft(W / 2 - 15, H / 2 + i, "Player " + i);
-            Main.drawTextRight(W / 2 + 5, H / 2 + i, String.valueOf(wonDeals[i]));
+            drawTextLeft(W / 2 - 15, H / 2 + i, "Player " + i);
+            drawTextRight(W / 2 + 5, H / 2 + i, String.valueOf(wonDeals[i]));
         }
 
-        Main.refresh(Screen.RefreshType.COMPLETE);
+        refresh(Screen.RefreshType.COMPLETE);
     }
 
     public void endGame() {

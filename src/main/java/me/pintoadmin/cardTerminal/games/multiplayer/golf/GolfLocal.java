@@ -86,15 +86,15 @@ public class GolfLocal extends Game {
         int W = WIDTH.get(), H = HEIGHT.get();
 
         if (state == GolfEngine.GameState.PREGAME) {
-            Main.drawText(W / 2, H / 2 - 1, "Players:");
+            drawText(W / 2, H / 2 - 1, "Players:");
             for (int i = 0; i < players; i++) {
-                Main.drawText(
+                drawText(
                         W / 2,
                         H / 2 + i,
                         "Player " + i + " - " + (i == localPlayer ? "Local" : "Connected"));
             }
 
-            if (!isRemoteGame()) Main.drawText(W / 2, H / 2 + 5, "Press enter to start game");
+            if (!isRemoteGame()) drawText(W / 2, H / 2 + 5, "Press enter to start game");
         } else if (state == GolfEngine.GameState.PLAYING
                 || state == GolfEngine.GameState.NEW_DEAL) {
             Card.drawCardBack(
@@ -123,7 +123,7 @@ public class GolfLocal extends Game {
                             card.setTextColor(
                                     turn == localPlayer
                                             ? TextColor.ANSI.YELLOW
-                                            : Main.dimColor(TextColor.ANSI.WHITE, 0.5f));
+                                            : dimColor(TextColor.ANSI.WHITE, 0.5f));
                         else card.setTextColor(TextColor.ANSI.WHITE);
 
                         card.draw(cX, cY);
@@ -141,7 +141,7 @@ public class GolfLocal extends Game {
         if (escapeCount > 0) {
             g.setForegroundColor(TextColor.ANSI.RED);
             int timesLeft = 2 - escapeCount + 1;
-            Main.drawTextLeft(
+            drawTextLeft(
                     0,
                     H - 1,
                     "Press escape "
@@ -152,7 +152,7 @@ public class GolfLocal extends Game {
             g.setForegroundColor(TextColor.ANSI.WHITE);
         }
 
-        Main.refresh(Screen.RefreshType.DELTA);
+        refresh(Screen.RefreshType.DELTA);
     }
 
     private void showScores() {
@@ -161,7 +161,7 @@ public class GolfLocal extends Game {
             int W = WIDTH.get(), H = HEIGHT.get();
 
             g.enableModifiers(SGR.BOLD);
-            Main.drawText(W / 2, H / 2 - 7, "End of round scores");
+            drawText(W / 2, H / 2 - 7, "End of round scores");
 
             Map<Integer, Integer> scores = this.scores;
             Map<Integer, Integer> sorted =
@@ -181,14 +181,14 @@ public class GolfLocal extends Game {
 
                 String name = "Player " + player;
                 if (player == localPlayer) name = "You";
-                Main.drawTextLeft(W / 2 - 11, H / 2 - 4 + i, name);
-                Main.drawTextRight(W / 2 + 5, H / 2 - 4 + i, String.valueOf(value));
+                drawTextLeft(W / 2 - 11, H / 2 - 4 + i, name);
+                drawTextRight(W / 2 + 5, H / 2 - 4 + i, String.valueOf(value));
 
                 i++;
             }
 
             g.disableModifiers(SGR.BOLD);
-            Main.refresh(Screen.RefreshType.COMPLETE);
+            refresh(Screen.RefreshType.COMPLETE);
         } catch (IOException e) {
             System.err.println("IOException: " + e.getMessage());
         }

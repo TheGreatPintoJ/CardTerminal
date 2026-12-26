@@ -97,7 +97,7 @@ public class PyramidOptions extends GameOptions {
         col.draw();
         col2.draw();
 
-        Main.refresh(Screen.RefreshType.AUTOMATIC);
+        refresh(Screen.RefreshType.AUTOMATIC);
     }
 
     @Override

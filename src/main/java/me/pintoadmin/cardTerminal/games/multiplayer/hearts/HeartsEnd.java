@@ -70,38 +70,37 @@ public class HeartsEnd extends EndScreen {
             if (stats.winner == stats.player) {
                 // @formatter:off
                 // https://patorjk.com/software/taag (coder mini)
-                Main.drawText(W/2, 3, "▄▄▄   ▄▄▄   ▄▄▄▄▄   ▄▄▄  ▄▄▄   ▄▄▄▄  ▄▄▄  ▄▄▄▄ ▄▄▄▄▄ ▄▄▄    ▄▄▄");
-                Main.drawText(W/2, 4, "███   ███ ▄███████▄ ███  ███   ▀███  ███  ███▀  ███  ████▄  ███");
-                Main.drawText(W/2, 5, "▀███▄███▀ ███   ███ ███  ███    ███  ███  ███   ███  ███▀██▄███");
-                Main.drawText(W/2, 6, "  ▀███▀   ███▄▄▄███ ███▄▄███    ███▄▄███▄▄███   ███  ███  ▀████");
-                Main.drawText(W/2, 7, "   ███     ▀█████▀  ▀██████▀     ▀████▀████▀   ▄███▄ ███    ███");
+                drawText(W/2, 3, "▄▄▄   ▄▄▄   ▄▄▄▄▄   ▄▄▄  ▄▄▄   ▄▄▄▄  ▄▄▄  ▄▄▄▄ ▄▄▄▄▄ ▄▄▄    ▄▄▄");
+                drawText(W/2, 4, "███   ███ ▄███████▄ ███  ███   ▀███  ███  ███▀  ███  ████▄  ███");
+                drawText(W/2, 5, "▀███▄███▀ ███   ███ ███  ███    ███  ███  ███   ███  ███▀██▄███");
+                drawText(W/2, 6, "  ▀███▀   ███▄▄▄███ ███▄▄███    ███▄▄███▄▄███   ███  ███  ▀████");
+                drawText(W/2, 7, "   ███     ▀█████▀  ▀██████▀     ▀████▀████▀   ▄███▄ ███    ███");
                 // @formatter:on
             } else {
                 // @formatter:off
-                Main.drawText(W/2, 3, " ▄▄▄▄▄▄▄    ▄▄▄▄   ▄▄▄      ▄▄▄  ▄▄▄▄▄▄▄     ▄▄▄▄▄   ▄▄▄▄  ▄▄▄▄  ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄  ");
-                Main.drawText(W/2, 4, "███▀▀▀▀▀  ▄██▀▀██▄ ████▄  ▄████ ███▀▀▀▀▀   ▄███████▄ ▀███  ███▀ ███▀▀▀▀▀ ███▀▀███▄");
-                Main.drawText(W/2, 5, "███       ███  ███ ███▀████▀███ ███▄▄      ███   ███  ███  ███  ███▄▄    ███▄▄███▀");
-                Main.drawText(W/2, 6, "███  ███▀ ███▀▀███ ███  ▀▀  ███ ███        ███▄▄▄███  ███▄▄███  ███      ███▀▀██▄ ");
-                Main.drawText(W/2, 7, "▀██████▀  ███  ███ ███      ███ ▀███████    ▀█████▀    ▀████▀   ▀███████ ███  ▀███");
+                drawText(W/2, 3, " ▄▄▄▄▄▄▄    ▄▄▄▄   ▄▄▄      ▄▄▄  ▄▄▄▄▄▄▄     ▄▄▄▄▄   ▄▄▄▄  ▄▄▄▄  ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄  ");
+                drawText(W/2, 4, "███▀▀▀▀▀  ▄██▀▀██▄ ████▄  ▄████ ███▀▀▀▀▀   ▄███████▄ ▀███  ███▀ ███▀▀▀▀▀ ███▀▀███▄");
+                drawText(W/2, 5, "███       ███  ███ ███▀████▀███ ███▄▄      ███   ███  ███  ███  ███▄▄    ███▄▄███▀");
+                drawText(W/2, 6, "███  ███▀ ███▀▀███ ███  ▀▀  ███ ███        ███▄▄▄███  ███▄▄███  ███      ███▀▀██▄ ");
+                drawText(W/2, 7, "▀██████▀  ███  ███ ███      ███ ▀███████    ▀█████▀    ▀████▀   ▀███████ ███  ▀███");
                 // @formatter:on
             }
             terminal.bell();
             g.disableModifiers(SGR.BLINK);
 
             int startY = 15;
-            Main.drawText(
-                    W / 2, startY - 2, "Hearts" + (heartsLocal.isRemoteGame() ? " (remote)" : ""));
-            Main.drawRectangle(W / 4 - 1, startY - 1, 3 * W / 4 + 1, startY + gameStats.size());
+            drawText(W / 2, startY - 2, "Hearts" + (heartsLocal.isRemoteGame() ? " (remote)" : ""));
+            drawRectangle(W / 4 - 1, startY - 1, 3 * W / 4 + 1, startY + gameStats.size());
             for (Map.Entry<String, String> stat : gameStats.entrySet()) {
                 String k = stat.getKey(), v = stat.getValue();
 
-                Main.drawTextLeft(W / 4, startY, k);
-                Main.drawTextRight(3 * W / 4, startY, v);
+                drawTextLeft(W / 4, startY, k);
+                drawTextRight(3 * W / 4, startY, v);
 
                 startY++;
             }
 
-            Main.drawRectangle(W / 4 - 1, startY + 1, 3 * W / 4 + 1, startY + 6);
+            drawRectangle(W / 4 - 1, startY + 1, 3 * W / 4 + 1, startY + 6);
 
             Map<Integer, Integer> sorted =
                     heartsLocal.scores.entrySet().stream()
@@ -114,15 +113,15 @@ public class HeartsEnd extends EndScreen {
                                             LinkedHashMap::new));
 
             for (Map.Entry<Integer, Integer> score : sorted.entrySet()) {
-                Main.drawTextLeft(W / 4, startY + 2, "Player " + score.getKey());
-                Main.drawTextRight(3 * W / 4, startY + 2, String.valueOf(score.getValue()));
+                drawTextLeft(W / 4, startY + 2, "Player " + score.getKey());
+                drawTextRight(3 * W / 4, startY + 2, String.valueOf(score.getValue()));
 
                 startY++;
             }
 
-            Main.drawText(W / 2, H - 5, "Press N for a new game, or R to restart this seed");
+            drawText(W / 2, H - 5, "Press N for a new game, or R to restart this seed");
 
-            Main.refresh(Screen.RefreshType.COMPLETE);
+            refresh(Screen.RefreshType.COMPLETE);
         } catch (IOException e) {
             System.out.println("Ignored exception: " + e.getMessage());
         }

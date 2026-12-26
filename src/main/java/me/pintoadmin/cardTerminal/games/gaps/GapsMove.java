@@ -1,5 +1,7 @@
 package me.pintoadmin.cardTerminal.games.gaps;
 
+import static me.pintoadmin.cardTerminal.CustomScreen.dimColor;
+
 import com.googlecode.lanterna.*;
 import java.util.*;
 import me.pintoadmin.cardTerminal.*;
@@ -72,7 +74,7 @@ class GapsMove {
                                 c -> {
                                     Card card = dealt.next();
                                     if (card != null)
-                                        card.setTextColor(Main.dimColor(TextColor.ANSI.CYAN, 0.9f));
+                                        card.setTextColor(dimColor(TextColor.ANSI.CYAN, 0.9f));
                                     row.set(kept[finalRi] + c, card);
                                     gaps.resize();
                                 })

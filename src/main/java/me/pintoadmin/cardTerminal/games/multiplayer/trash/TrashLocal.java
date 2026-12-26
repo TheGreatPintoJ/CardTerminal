@@ -91,15 +91,15 @@ public class TrashLocal extends Game {
         int W = WIDTH.get(), H = HEIGHT.get();
 
         if (state == TrashEngine.GameState.PREGAME) {
-            Main.drawText(W / 2, H / 2 - 1, "Players:");
+            drawText(W / 2, H / 2 - 1, "Players:");
             for (int i = 0; i < players; i++) {
-                Main.drawText(
+                drawText(
                         W / 2,
                         H / 2 + i,
                         "Player " + i + " - " + (i == localPlayer ? "Local" : "Connected"));
             }
 
-            if (!isRemoteGame()) Main.drawText(W / 2, H / 2 + 5, "Press enter to start game");
+            if (!isRemoteGame()) drawText(W / 2, H / 2 + 5, "Press enter to start game");
         } else if (state == TrashEngine.GameState.PLAYING
                 || state == TrashEngine.GameState.NEW_DEAL) {
             Card.drawCardBack(
@@ -129,7 +129,7 @@ public class TrashLocal extends Game {
                             card.setTextColor(
                                     turn == localPlayer
                                             ? TextColor.ANSI.YELLOW
-                                            : Main.dimColor(TextColor.ANSI.WHITE, 0.5f));
+                                            : dimColor(TextColor.ANSI.WHITE, 0.5f));
                         else card.setTextColor(TextColor.ANSI.WHITE);
 
                         card.draw(cX, cY);
@@ -155,7 +155,7 @@ public class TrashLocal extends Game {
         if (escapeCount > 0) {
             g.setForegroundColor(TextColor.ANSI.RED);
             int timesLeft = 2 - escapeCount + 1;
-            Main.drawTextLeft(
+            drawTextLeft(
                     0,
                     H - 1,
                     "Press escape "
@@ -166,7 +166,7 @@ public class TrashLocal extends Game {
             g.setForegroundColor(TextColor.ANSI.WHITE);
         }
 
-        Main.refresh(Screen.RefreshType.DELTA);
+        refresh(Screen.RefreshType.DELTA);
     }
 
     public synchronized void showScores() {
@@ -175,7 +175,7 @@ public class TrashLocal extends Game {
             int W = WIDTH.get(), H = HEIGHT.get();
 
             g.enableModifiers(SGR.BOLD);
-            Main.drawText(W / 2, H / 2 - 7, "End of round progress");
+            drawText(W / 2, H / 2 - 7, "End of round progress");
 
             Map<Integer, Integer> scores = this.progress;
             Map<Integer, Integer> sorted =
@@ -195,14 +195,14 @@ public class TrashLocal extends Game {
 
                 String name = "Player " + player;
                 if (player == localPlayer) name = "You";
-                Main.drawTextLeft(W / 2 - 11, H / 2 - 4 + i, name);
-                Main.drawTextRight(W / 2 + 5, H / 2 - 4 + i, String.valueOf(value));
+                drawTextLeft(W / 2 - 11, H / 2 - 4 + i, name);
+                drawTextRight(W / 2 + 5, H / 2 - 4 + i, String.valueOf(value));
 
                 i++;
             }
 
             g.disableModifiers(SGR.BOLD);
-            Main.refresh(Screen.RefreshType.COMPLETE);
+            refresh(Screen.RefreshType.COMPLETE);
         } catch (IOException e) {
             System.err.println("IOException: " + e.getMessage());
         }

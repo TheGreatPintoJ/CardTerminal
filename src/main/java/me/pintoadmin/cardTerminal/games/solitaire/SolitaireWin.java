@@ -64,30 +64,30 @@ class SolitaireWin extends EndScreen {
             g.setBackgroundColor(BLACK);
             g.setForegroundColor(TextColor.ANSI.WHITE);
             // @formatter:off
-            Main.drawText(W/2, 3, "▄▄▄   ▄▄▄   ▄▄▄▄▄   ▄▄▄  ▄▄▄   ▄▄▄▄  ▄▄▄  ▄▄▄▄ ▄▄▄▄▄ ▄▄▄    ▄▄▄");
-            Main.drawText(W/2, 4, "███   ███ ▄███████▄ ███  ███   ▀███  ███  ███▀  ███  ████▄  ███");
-            Main.drawText(W/2, 5, "▀███▄███▀ ███   ███ ███  ███    ███  ███  ███   ███  ███▀██▄███");
-            Main.drawText(W/2, 6, "  ▀███▀   ███▄▄▄███ ███▄▄███    ███▄▄███▄▄███   ███  ███  ▀████");
-            Main.drawText(W/2, 7, "   ███     ▀█████▀  ▀██████▀     ▀████▀████▀   ▄███▄ ███    ███");
+            drawText(W/2, 3, "▄▄▄   ▄▄▄   ▄▄▄▄▄   ▄▄▄  ▄▄▄   ▄▄▄▄  ▄▄▄  ▄▄▄▄ ▄▄▄▄▄ ▄▄▄    ▄▄▄");
+            drawText(W/2, 4, "███   ███ ▄███████▄ ███  ███   ▀███  ███  ███▀  ███  ████▄  ███");
+            drawText(W/2, 5, "▀███▄███▀ ███   ███ ███  ███    ███  ███  ███   ███  ███▀██▄███");
+            drawText(W/2, 6, "  ▀███▀   ███▄▄▄███ ███▄▄███    ███▄▄███▄▄███   ███  ███  ▀████");
+            drawText(W/2, 7, "   ███     ▀█████▀  ▀██████▀     ▀████▀████▀   ▄███▄ ███    ███");
             // @formatter:on
             terminal.bell();
             g.disableModifiers(SGR.BLINK);
 
             int startY = 15;
-            Main.drawText(W / 2, startY - 2, "Solitaire");
-            Main.drawRectangle(W / 4 - 1, startY - 1, 3 * W / 4 + 1, startY + gameStats.size());
+            drawText(W / 2, startY - 2, "Solitaire");
+            drawRectangle(W / 4 - 1, startY - 1, 3 * W / 4 + 1, startY + gameStats.size());
             for (Map.Entry<String, String> stat : gameStats.entrySet()) {
                 String k = stat.getKey(), v = stat.getValue();
 
-                Main.drawTextLeft(W / 4, startY, k);
-                Main.drawTextRight(3 * W / 4, startY, v);
+                drawTextLeft(W / 4, startY, k);
+                drawTextRight(3 * W / 4, startY, v);
 
                 startY++;
             }
 
-            Main.drawText(W / 2, H - 5, "Press N for a new game, or R to restart this seed");
+            drawText(W / 2, H - 5, "Press N for a new game, or R to restart this seed");
 
-            Main.refresh(Screen.RefreshType.COMPLETE);
+            refresh(Screen.RefreshType.COMPLETE);
         } catch (IOException e) {
             System.out.println("Ignored exception: " + e.getMessage());
         }

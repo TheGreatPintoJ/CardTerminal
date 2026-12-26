@@ -92,7 +92,7 @@ public class Solitaire extends Game {
     private Solitaire(GameType type, long SEED, LinkedList<SolitaireMove> moves) {
         this(type, SEED);
         try {
-            Main.refresh(Screen.RefreshType.COMPLETE);
+            refresh(Screen.RefreshType.COMPLETE);
         } catch (IOException e) {
             System.out.println("Ignored exception: " + e.getMessage());
         }
@@ -130,7 +130,7 @@ public class Solitaire extends Game {
             }
             move.execute();
             try {
-                Main.refresh(Screen.RefreshType.DELTA);
+                refresh(Screen.RefreshType.DELTA);
             } catch (IOException e) {
                 System.out.println("Ignored exception: " + e.getMessage());
             }
@@ -273,7 +273,7 @@ public class Solitaire extends Game {
         int foundationY = HEIGHT.get() - 7;
 
         foundation.draw(foundationX, foundationY);
-        Main.refresh(Screen.RefreshType.AUTOMATIC);
+        refresh(Screen.RefreshType.AUTOMATIC);
     }
 
     /*
@@ -378,7 +378,7 @@ public class Solitaire extends Game {
         }
         resize();
         try {
-            Main.refresh(Screen.RefreshType.DELTA);
+            refresh(Screen.RefreshType.DELTA);
             checkHandleWin();
         } catch (IOException e) {
             System.out.println("Ignored exception: " + e.getMessage());

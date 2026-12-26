@@ -56,8 +56,8 @@ public class GolfOptions extends GameOptions {
 
         int W = this.W.get(), H = this.H.get();
 
-        Main.drawRectangle(0, 0, W - 1, H - 1);
-        Main.drawText(W / 2, 0, " " + getName() + " ");
+        drawRectangle(0, 0, W - 1, H - 1);
+        drawText(W / 2, 0, " " + getName() + " ");
 
         reset();
         Column col = new Column();
@@ -130,7 +130,7 @@ public class GolfOptions extends GameOptions {
         col2.endContainer();
         col2.draw();
 
-        Main.refresh(Screen.RefreshType.AUTOMATIC);
+        refresh(Screen.RefreshType.AUTOMATIC);
     }
 
     private void host() {

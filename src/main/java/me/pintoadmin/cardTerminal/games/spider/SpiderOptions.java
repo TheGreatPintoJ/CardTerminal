@@ -104,7 +104,7 @@ public class SpiderOptions extends GameOptions {
         col2.endContainer();
         col2.draw();
 
-        Main.refresh(Screen.RefreshType.AUTOMATIC);
+        refresh(Screen.RefreshType.AUTOMATIC);
     }
 
     public void start() {

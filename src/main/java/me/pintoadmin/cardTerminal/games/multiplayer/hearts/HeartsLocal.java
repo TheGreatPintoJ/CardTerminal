@@ -208,9 +208,9 @@ public class HeartsLocal extends Game {
                 }
             }
 
-            Main.drawText(W / 2, H / 2 - 1, "Players:");
+            drawText(W / 2, H / 2 - 1, "Players:");
             for (int i = 0; i < 4; i++) {
-                Main.drawText(
+                drawText(
                         W / 2,
                         H / 2 + i,
                         "Player "
@@ -221,7 +221,7 @@ public class HeartsLocal extends Game {
                                         : remotePlayers[i] ? "Remote" : "Bot"));
             }
 
-            if (!isRemoteGame()) Main.drawText(W / 2, H / 2 + 5, "Press enter to start game");
+            if (!isRemoteGame()) drawText(W / 2, H / 2 + 5, "Press enter to start game");
         } else if (gameState == HeartsEngine.GameState.TRICKS
                 || gameState == HeartsEngine.GameState.PASSING) {
             // draw second player's cards
@@ -234,8 +234,8 @@ public class HeartsLocal extends Game {
                 g.setForegroundColor(TextColor.ANSI.WHITE);
                 int infoX = 4 + (Card.width / 2);
                 int infoY = y - 16;
-                Main.drawText(infoX, infoY, "Player " + ((localPlayer + 1) % 4));
-                Main.drawText(
+                drawText(infoX, infoY, "Player " + ((localPlayer + 1) % 4));
+                drawText(
                         infoX,
                         infoY + 1,
                         "Score: " + HeartsEngine.getScore(wonTricks.get(((localPlayer + 1) % 4))));
@@ -250,8 +250,8 @@ public class HeartsLocal extends Game {
                 g.setForegroundColor(TextColor.ANSI.WHITE);
                 int infoX = x - 7 - (39 / 2);
                 int infoY = 2 + (Card.height / 2);
-                Main.drawText(infoX, infoY, "Player " + ((localPlayer + 2) % 4));
-                Main.drawText(
+                drawText(infoX, infoY, "Player " + ((localPlayer + 2) % 4));
+                drawText(
                         infoX,
                         infoY + 1,
                         "Score: " + HeartsEngine.getScore(wonTricks.get((localPlayer + 2) % 4)));
@@ -266,8 +266,8 @@ public class HeartsLocal extends Game {
                 g.setForegroundColor(TextColor.ANSI.WHITE);
                 int infoX = W - (4 + (Card.width / 2));
                 int infoY = y - 16;
-                Main.drawText(infoX, infoY, "Player " + ((localPlayer + 3) % 4));
-                Main.drawText(
+                drawText(infoX, infoY, "Player " + ((localPlayer + 3) % 4));
+                drawText(
                         infoX,
                         infoY + 1,
                         "Score: " + HeartsEngine.getScore(wonTricks.get(((localPlayer + 3) % 4))));
@@ -301,13 +301,13 @@ public class HeartsLocal extends Game {
                     }
                     if (!getPlayableCards(cards).contains(card)
                             && gameState == HeartsEngine.GameState.TRICKS)
-                        cardColor = Main.dimColor(cardColor, 0.5f);
+                        cardColor = dimColor(cardColor, 0.5f);
 
                     card.setTextColor(cardColor);
                     card.draw(x, y, true);
                 }
                 g.setForegroundColor(TextColor.ANSI.WHITE);
-                Main.drawText(
+                drawText(
                         W / 2,
                         H - Card.height - 4,
                         "Score: " + HeartsEngine.getScore(wonTricks.get(localPlayer)));
@@ -327,7 +327,7 @@ public class HeartsLocal extends Game {
                             case 2 -> "across (Player " + ((localPlayer + 2) % 4) + ")";
                             default -> "NO PASSING";
                         };
-                Main.drawText(W / 2, H / 2, "Select cards to pass " + toString);
+                drawText(W / 2, H / 2, "Select cards to pass " + toString);
             } else if (gameState == HeartsEngine.GameState.TRICKS) {
                 // During the end-of-trick pause, point at who takes the trick instead of
                 // showing a turn that can't be played yet
@@ -346,7 +346,7 @@ public class HeartsLocal extends Game {
                             turn != localPlayer
                                     ? "It is Player " + turn + "'s turn"
                                     : "It is your turn";
-                Main.drawText(W / 2, H - Card.height - 3, turnString);
+                drawText(W / 2, H - Card.height - 3, turnString);
                 switch ((turn + (4 - localPlayer)) % 4) {
                     case 0 -> g.setCharacter(W / 2, H / 2, '▼');
                     case 1 -> g.setCharacter(W / 2, H / 2, '◀');
@@ -359,7 +359,7 @@ public class HeartsLocal extends Game {
             // Hearts broken text
             if (heartsBroken) {
                 g.setForegroundColor(TextColor.ANSI.RED);
-                Main.drawText(W / 2, H / 2 - (Card.height * 15 / 10) - 1, "Hearts are broken");
+                drawText(W / 2, H / 2 - (Card.height * 15 / 10) - 1, "Hearts are broken");
                 g.setForegroundColor(TextColor.ANSI.WHITE);
             }
 
@@ -402,7 +402,7 @@ public class HeartsLocal extends Game {
         if (escapeCount > 0) {
             g.setForegroundColor(TextColor.ANSI.RED);
             int timesLeft = 2 - escapeCount + 1;
-            Main.drawTextLeft(
+            drawTextLeft(
                     0,
                     H - 1,
                     "Press escape "
@@ -413,7 +413,7 @@ public class HeartsLocal extends Game {
             g.setForegroundColor(TextColor.ANSI.WHITE);
         }
 
-        Main.refresh(Screen.RefreshType.DELTA);
+        refresh(Screen.RefreshType.DELTA);
     }
 
     public synchronized void showScores() {
@@ -422,7 +422,7 @@ public class HeartsLocal extends Game {
             int W = WIDTH.get(), H = HEIGHT.get();
 
             g.enableModifiers(SGR.BOLD);
-            Main.drawText(W / 2, H / 2 - 7, "End of last round scores");
+            drawText(W / 2, H / 2 - 7, "End of last round scores");
 
             Map<Integer, Integer> scores = this.scores;
             Map<Integer, Integer> sorted =
@@ -442,14 +442,14 @@ public class HeartsLocal extends Game {
 
                 String name = "Player " + player;
                 if (player == localPlayer) name = "You";
-                Main.drawTextLeft(W / 2 - 11, H / 2 - 4 + i, name);
-                Main.drawTextRight(W / 2 + 5, H / 2 - 4 + i, String.valueOf(value));
+                drawTextLeft(W / 2 - 11, H / 2 - 4 + i, name);
+                drawTextRight(W / 2 + 5, H / 2 - 4 + i, String.valueOf(value));
 
                 i++;
             }
 
             g.disableModifiers(SGR.BOLD);
-            Main.refresh(Screen.RefreshType.COMPLETE);
+            refresh(Screen.RefreshType.COMPLETE);
         } catch (IOException e) {
             System.err.println("IOException: " + e.getMessage());
         }

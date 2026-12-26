@@ -133,7 +133,7 @@ public class Main {
             screen.clear();
             g.fill(' ');
 
-            Main.refresh(Screen.RefreshType.COMPLETE);
+            CustomScreen.refresh(Screen.RefreshType.COMPLETE);
             currentScreen = new Startup();
             Thread resizeHandler = getResizeHandler();
             Thread keyHandlers = getKeyHandlers(resizeHandler);
@@ -141,7 +141,7 @@ public class Main {
 
             currentScreen = new MainMenu();
 
-            Main.refresh(Screen.RefreshType.COMPLETE);
+            CustomScreen.refresh(Screen.RefreshType.COMPLETE);
 
             if (terminal instanceof SwingTerminalFrame swingTerminalFrame) {
                 swingTerminalFrame.addWindowListener(
@@ -178,13 +178,13 @@ public class Main {
                                             screen.clear();
                                             if (currentGame.get() != null)
                                                 currentScreen = currentGame.get().restart();
-                                            Main.refresh(Screen.RefreshType.COMPLETE);
+                                            CustomScreen.refresh(Screen.RefreshType.COMPLETE);
                                             break;
                                         case CustomScreen.Action.NEW_GAME:
                                             screen.clear();
                                             if (currentGame.get() != null)
                                                 currentScreen = currentGame.get().newGame();
-                                            Main.refresh(Screen.RefreshType.COMPLETE);
+                                            CustomScreen.refresh(Screen.RefreshType.COMPLETE);
                                             break;
                                         case CustomScreen.Action.NONE:
                                             if (keystroke.getKeyType() == KeyType.Escape) {
@@ -220,7 +220,7 @@ public class Main {
                                 if (newSize != null) {
                                     currentScreen.resize();
                                     try {
-                                        Main.refresh(Screen.RefreshType.COMPLETE);
+                                        CustomScreen.refresh(Screen.RefreshType.COMPLETE);
                                         Thread.sleep(50);
                                     } catch (IOException | InterruptedException e) {
                                         System.out.println("Ignored Exception: " + e.getMessage());
@@ -234,14 +234,6 @@ public class Main {
 
     public void setCurrentScreen(CustomScreen screen) {
         currentScreen = screen;
-    }
-
-    public static void refresh(Screen.RefreshType type) throws IOException {
-        switch (getOS()) {
-            case WINDOWS -> screen.refresh(type);
-            case MAC -> screen.refresh(Screen.RefreshType.COMPLETE);
-            case LINUX -> screen.refresh(Screen.RefreshType.DELTA);
-        }
     }
 
     public static Card.Rank intToRank(Integer i) {
@@ -262,58 +254,6 @@ public class Main {
             case 14 -> JOKER;
             default -> null;
         };
-    }
-
-    public static void drawText(int x, int y, String text) {
-        x -= (text.length() / 2);
-        for (char c : text.toCharArray()) {
-            g.setCharacter(x++, y, c);
-        }
-    }
-
-    public static void drawTextLeft(int x, int y, String text) {
-        for (char c : text.toCharArray()) {
-            g.setCharacter(x++, y, c);
-        }
-    }
-
-    public static void drawTextRight(int x, int y, String text) {
-        x -= text.length();
-        for (char c : text.toCharArray()) {
-            g.setCharacter(x++, y, c);
-        }
-    }
-
-    public static void drawRectangle(int startX, int startY, int endX, int endY) {
-        g.drawLine(startX, startY, endX, startY, '─');
-        g.drawLine(startX, endY, endX, endY, '─');
-        g.drawLine(startX, startY, startX, endY, '│');
-        g.drawLine(endX, startY, endX, endY, '│');
-
-        // Switch corner characters to square for windows & mac (curved corner don't display
-        // correctly)
-        if (getOS() == OS.LINUX) {
-            g.setCharacter(startX, startY, '╭');
-            g.setCharacter(endX, startY, '╮');
-            g.setCharacter(startX, endY, '╰');
-            g.setCharacter(endX, endY, '╯');
-        } else {
-            g.setCharacter(startX, startY, '┌');
-            g.setCharacter(endX, startY, '┐');
-            g.setCharacter(startX, endY, '└');
-            g.setCharacter(endX, endY, '┘');
-        }
-    }
-
-    public static TextColor dimColor(TextColor color, float factor) {
-        // Clamp factor between 0.0 (black) and 1.0 (original)
-        factor = Math.max(0f, Math.min(1f, factor));
-
-        int r = Math.round(color.getRed() * factor);
-        int g = Math.round(color.getGreen() * factor);
-        int b = Math.round(color.getBlue() * factor);
-
-        return new TextColor.RGB(r, g, b);
     }
 
     public static OS getOS() {

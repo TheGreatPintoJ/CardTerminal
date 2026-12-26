@@ -50,7 +50,7 @@ public class MainMenu extends CustomScreen {
                             if (eY >= y + (H.get() - 2) / gridH - 2) break columnLoop;
                             g.fillRectangle(
                                     new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
-                            Main.drawRectangle(sX, sY, eX, eY);
+                            drawRectangle(sX, sY, eX, eY);
                         }
                     }
                 });
@@ -68,7 +68,7 @@ public class MainMenu extends CustomScreen {
                             int eY = sY + ch;
                             g.fillRectangle(
                                     new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
-                            Main.drawRectangle(sX, sY, eX, eY);
+                            drawRectangle(sX, sY, eX, eY);
                         }
                     }
                 });
@@ -82,28 +82,28 @@ public class MainMenu extends CustomScreen {
                         int sY = y + 1;
                         g.fillRectangle(
                                 new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
-                        Main.drawRectangle(sX, sY, sX + cw, sY + ch);
+                        drawRectangle(sX, sY, sX + cw, sY + ch);
                     }
                     for (int i = 0; i < 13; i++) {
                         int sX = x + w / 2 - (13 / 2) - (cw / 2) + i;
                         int sY = y + h - ch - 1;
                         g.fillRectangle(
                                 new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
-                        Main.drawRectangle(sX, sY, sX + cw, sY + ch);
+                        drawRectangle(sX, sY, sX + cw, sY + ch);
                     }
                     for (int i = 0; i < 8; i++) {
                         int sX = x + 1;
                         int sY = y + (h / 2) - (8 / 2) - (ch / 2) + i;
                         g.fillRectangle(
                                 new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
-                        Main.drawRectangle(sX, sY, sX + cw, sY + ch);
+                        drawRectangle(sX, sY, sX + cw, sY + ch);
                     }
                     for (int i = 0; i < 8; i++) {
                         int sX = x + w - cw - 1;
                         int sY = y + (h / 2) - (8 / 2) - (ch / 2) + i;
                         g.fillRectangle(
                                 new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
-                        Main.drawRectangle(sX, sY, sX + cw, sY + ch);
+                        drawRectangle(sX, sY, sX + cw, sY + ch);
                     }
                 });
         allGames.put(
@@ -121,7 +121,7 @@ public class MainMenu extends CustomScreen {
                             if (eY >= y + H.get() / gridH) break;
                             g.fillRectangle(
                                     new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
-                            Main.drawRectangle(sX, sY, eX, eY);
+                            drawRectangle(sX, sY, eX, eY);
                         }
                     }
                 });
@@ -152,7 +152,7 @@ public class MainMenu extends CustomScreen {
                                     new TerminalPosition(sx, sy),
                                     new TerminalSize(cardWidth, cardHeight),
                                     ' ');
-                            Main.drawRectangle(sx, sy, ex, ey);
+                            drawRectangle(sx, sy, ex, ey);
                         }
                     }
                 });
@@ -166,28 +166,28 @@ public class MainMenu extends CustomScreen {
                         int sY = y + 1;
                         g.fillRectangle(
                                 new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
-                        Main.drawRectangle(sX, sY, sX + cw, sY + ch);
+                        drawRectangle(sX, sY, sX + cw, sY + ch);
                     }
                     for (int i = 0; i < 13; i++) {
                         int sX = x + w / 2 - (13 / 2) - (cw / 2) + i;
                         int sY = y + h - ch - 1;
                         g.fillRectangle(
                                 new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
-                        Main.drawRectangle(sX, sY, sX + cw, sY + ch);
+                        drawRectangle(sX, sY, sX + cw, sY + ch);
                     }
                     for (int i = 0; i < 8; i++) {
                         int sX = x + 1;
                         int sY = y + (h / 2) - (8 / 2) - (ch / 2) + i;
                         g.fillRectangle(
                                 new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
-                        Main.drawRectangle(sX, sY, sX + cw, sY + ch);
+                        drawRectangle(sX, sY, sX + cw, sY + ch);
                     }
                     for (int i = 0; i < 8; i++) {
                         int sX = x + w - cw - 1;
                         int sY = y + (h / 2) - (8 / 2) - (ch / 2) + i;
                         g.fillRectangle(
                                 new TerminalPosition(sX, sY), new TerminalSize(cw, ch), ' ');
-                        Main.drawRectangle(sX, sY, sX + cw, sY + ch);
+                        drawRectangle(sX, sY, sX + cw, sY + ch);
                     }
                 });
         allGames.put(
@@ -202,7 +202,7 @@ public class MainMenu extends CustomScreen {
                             int cY = startY + ch * row + row;
                             g.fillRectangle(
                                     new TerminalPosition(cX, cY), new TerminalSize(cw, ch), ' ');
-                            Main.drawRectangle(cX, cY, cX + cw, cY + ch);
+                            drawRectangle(cX, cY, cX + cw, cY + ch);
                         }
                     }
                 });
@@ -237,10 +237,10 @@ public class MainMenu extends CustomScreen {
 
         int W = this.W.get(), H = this.H.get();
 
-        Main.drawRectangle(0, 0, W - 1, H - 1);
-        Main.drawText(W / 2, 0, " Games ");
+        drawRectangle(0, 0, W - 1, H - 1);
+        drawText(W / 2, 0, " Games ");
 
-        if (allGames.size() > totalSpaces) Main.drawText(W / 2, H - 1, " < --- > ");
+        if (allGames.size() > totalSpaces) drawText(W / 2, H - 1, " < --- > ");
 
         for (Map.Entry<GameOptions, QuadConsumer<Integer, Integer, Integer, Integer>> game :
                 allGames.entrySet()) {
@@ -254,15 +254,15 @@ public class MainMenu extends CustomScreen {
 
             if (i == selectedGame) g.enableModifiers(SGR.REVERSE);
 
-            Main.drawRectangle(x, y, x + (W - 2) / gridW - 1, y + (H - 2) / gridH - 1);
-            Main.drawText(
+            drawRectangle(x, y, x + (W - 2) / gridW - 1, y + (H - 2) / gridH - 1);
+            drawText(
                     (x + (W - 2) / gridW / 2 + 1),
                     y + (H - 2) / gridH - 1,
                     " " + game.getKey().getName() + " ");
         }
 
         g.disableModifiers(SGR.BOLD);
-        Main.refresh(Screen.RefreshType.COMPLETE);
+        refresh(Screen.RefreshType.COMPLETE);
     }
 
     @Override
