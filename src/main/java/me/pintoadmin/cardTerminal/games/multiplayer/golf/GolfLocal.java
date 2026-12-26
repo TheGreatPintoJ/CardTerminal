@@ -228,15 +228,69 @@ public class GolfLocal extends Game {
 
     @Override
     public long getSeed() {
-        return 0;
+        return SEED;
     }
 
     public boolean isRemoteGame() {
         return false;
     }
 
+    protected void submitMoveCard() {
+        engine.moveCard(localPlayer, selectedCard);
+    }
+
+    protected void submitDrawCard() {
+        engine.drawCard(localPlayer);
+    }
+
     @Override
     public Action handleInput(KeyStroke keyStroke) {
+        if (keyStroke.getKeyType() != KeyType.Escape) escapeCount = 0;
+        boolean cursorValid =
+                selectedCard >= 0
+                        && (!stocks.isEmpty() && selectedCard < stocks.get(localPlayer).length);
+        switch (keyStroke.getKeyType()) {
+            case Escape:
+                if (escapeCount < 2) {
+                    escapeCount++;
+                    resize();
+                    return Action.NULL;
+                } else {
+                    animations.close();
+                    if (!isRemoteGame()) engine.endGame();
+                    return Action.BACK_TO_MENU;
+                }
+            case ArrowLeft:
+                if (selectedCard > 0) selectedCard--;
+                break;
+            case ArrowRight:
+                if (selectedCard < 6) selectedCard++;
+                break;
+            case ArrowUp:
+                if (selectedCard > 2) selectedCard -= 5;
+                break;
+            case ArrowDown:
+                if (selectedCard < 3) selectedCard += 5;
+                break;
+            case Character:
+                // Ignore cards while paused or if the cursor is stale (e.g. empty hand during the
+                // score pause). An exception here would kill the key-handler thread.
+                if (keyStroke.getCharacter() == ' ' && cursorValid) {
+                    submitMoveCard();
+                } else if (keyStroke.getCharacter() == '`') {
+                    submitDrawCard();
+                }
+                break;
+            case Tab:
+                resize();
+                return Action.NONE;
+            case Enter:
+                if (state == GolfEngine.GameState.PREGAME) {
+                    if (!isRemoteGame()) engine.start();
+                }
+                break;
+        }
+        resize();
         return Action.NONE;
     }
 
