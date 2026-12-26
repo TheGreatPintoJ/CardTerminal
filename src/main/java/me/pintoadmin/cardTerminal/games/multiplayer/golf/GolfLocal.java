@@ -11,7 +11,6 @@ import java.util.concurrent.*;
 import java.util.function.*;
 import java.util.stream.*;
 import me.pintoadmin.cardTerminal.*;
-import me.pintoadmin.cardTerminal.games.multiplayer.trash.*;
 import me.pintoadmin.cardTerminal.screens.*;
 
 public class GolfLocal extends Game {
@@ -115,8 +114,8 @@ public class GolfLocal extends Game {
                 int sY = y - Card.height;
                 for (Card card : stocks.get(i)) {
                     int idx = indexOf(stocks.get(i), card);
-                    int cX = sX + (Card.width * (idx % 5));
-                    int cY = sY + (idx > 4 ? Card.height : 0);
+                    int cX = sX + (Card.width * (idx % 3));
+                    int cY = sY + (idx > 2 ? Card.height : 0);
 
                     if (card == null) Card.drawCardSpace(cX, cY);
                     else {
@@ -128,14 +127,6 @@ public class GolfLocal extends Game {
                         else card.setTextColor(TextColor.ANSI.WHITE);
 
                         card.draw(cX, cY);
-                        if (!card.isFaceup()) {
-                            g.enableModifiers(SGR.REVERSE);
-                            g.putString(
-                                    cX + (Card.width / 2),
-                                    cY + (Card.height / 2),
-                                    String.valueOf(idx + 1));
-                            g.disableModifiers(SGR.REVERSE);
-                        }
                     }
                 }
             }
@@ -203,9 +194,15 @@ public class GolfLocal extends Game {
         }
     }
 
-    public void holdScores() {}
+    public void holdScores() {
+        holdingEnd = true;
+        resize();
+    }
 
-    public void endGame() {}
+    public void endGame() {
+        holdingEnd = false;
+        resize();
+    }
 
     @Override
     public Game newGame() {
@@ -243,6 +240,10 @@ public class GolfLocal extends Game {
         engine.drawCard(localPlayer);
     }
 
+    protected void submitEndTurn() {
+        engine.endTurn(localPlayer);
+    }
+
     @Override
     public Action handleInput(KeyStroke keyStroke) {
         if (keyStroke.getKeyType() != KeyType.Escape) escapeCount = 0;
@@ -267,10 +268,10 @@ public class GolfLocal extends Game {
                 if (selectedCard < 6) selectedCard++;
                 break;
             case ArrowUp:
-                if (selectedCard > 2) selectedCard -= 5;
+                if (selectedCard > 2) selectedCard -= 3;
                 break;
             case ArrowDown:
-                if (selectedCard < 3) selectedCard += 5;
+                if (selectedCard < 3) selectedCard += 3;
                 break;
             case Character:
                 // Ignore cards while paused or if the cursor is stale (e.g. empty hand during the
@@ -282,8 +283,8 @@ public class GolfLocal extends Game {
                 }
                 break;
             case Tab:
-                resize();
-                return Action.NONE;
+                submitEndTurn();
+                break;
             case Enter:
                 if (state == GolfEngine.GameState.PREGAME) {
                     if (!isRemoteGame()) engine.start();

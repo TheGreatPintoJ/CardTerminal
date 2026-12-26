@@ -14,6 +14,7 @@ public class GolfProtocol {
         public int players;
         public String state;
         public Integer cardIndex;
+        public Map<Integer, Integer> scores;
         public GameProtocol.CardData topDiscard;
         public int deal;
         public int turn;

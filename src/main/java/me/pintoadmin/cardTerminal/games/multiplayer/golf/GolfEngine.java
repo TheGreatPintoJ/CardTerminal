@@ -95,8 +95,6 @@ public class GolfEngine {
 
         Card top = deck.getTopDiscard();
 
-        if (top.getRank() != Card.Rank.KING && top.getRank().ordinal() != toIndex) return false;
-
         stocks.get(player)[toIndex] = top;
 
         int turn = currentPlayerTurn.get();
@@ -134,7 +132,7 @@ public class GolfEngine {
     }
 
     private boolean checkEndDeal(int player) {
-        if (Arrays.stream(stocks.get(player)).noneMatch(Card::isFaceup)) {
+        if (allFaceup(stocks.get(player))) {
             endDeal();
             return true;
         }
@@ -154,6 +152,14 @@ public class GolfEngine {
         }
     }
 
+    private boolean allFaceup(Card[] arr) {
+        for (Card c : arr) {
+            if (c == null) continue;
+            if (!c.isFaceup()) return false;
+        }
+        return true;
+    }
+
     public void endGame() {
         state = GameState.ENDED;
         paused = false;
@@ -168,7 +174,7 @@ public class GolfEngine {
 
     public int addPlayer() {
         int newPlayer = numPlayers.get();
-        stocks.add(newPlayer, new Card[10]);
+        stocks.add(newPlayer, new Card[6]);
         for (int j = 0; j < 6; j++) {
             stocks.get(newPlayer)[j] = deck.drawCard();
         }
@@ -178,6 +184,7 @@ public class GolfEngine {
     private int score(Card[] cards) {
         int total = 0;
         for (Card card : cards) {
+            if (card == null) continue;
             switch (card.getRank()) {
                 case ACE -> total += 1;
                 case TWO -> total -= 2;
@@ -189,8 +196,8 @@ public class GolfEngine {
         return total;
     }
 
-    public Card[] getStock(int player) {
-        return stocks.get(player);
+    public Map<Integer, Integer> getScores() {
+        return scores;
     }
 
     public GameState getState() {

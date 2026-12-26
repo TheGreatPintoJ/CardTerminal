@@ -1,5 +1,7 @@
 package me.pintoadmin.cardTerminal.networking;
 
+import java.util.*;
+import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.golf.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.trash.*;
 
@@ -15,12 +17,33 @@ public class GolfServer extends GameServer<GolfProtocol.Message> {
 
     @Override
     protected GolfProtocol.Message newMessage() {
-        return null;
+        return new GolfProtocol.Message();
     }
 
     @Override
     protected GolfProtocol.Message createSnapshot(int player) {
-        return null;
+        GolfProtocol.Message message = newMessage();
+        synchronized (engine) {
+            message.playerIndex = player;
+            message.startingPlayer = engine.getStartingPlayer();
+            message.players = engine.getPlayers();
+            message.state = engine.getState().name();
+            message.scores = engine.getScores();
+            message.stocks = new ArrayList<>();
+            for (Card[] stock : engine.getStocks()) {
+                List<GameProtocol.CardData> list = new ArrayList<>();
+                for (Card card : stock) {
+                    list.add(card != null ? new GameProtocol.CardData(card) : null);
+                }
+                message.stocks.add(list.toArray(GameProtocol.CardData[]::new));
+            }
+            message.topDiscard =
+                    engine.getTopDiscard() != null
+                            ? new GameProtocol.CardData(engine.getTopDiscard())
+                            : null;
+            message.turn = engine.getCurrentPlayerTurn();
+        }
+        return message;
     }
 
     @Override
