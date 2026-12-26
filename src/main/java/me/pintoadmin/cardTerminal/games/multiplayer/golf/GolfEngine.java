@@ -23,6 +23,7 @@ public class GolfEngine {
     private int playerTurn = 0;
     private final Supplier<Integer> currentPlayerTurn =
             () -> (startingPlayer + playerTurn) % numPlayers.get();
+    private final Map<Integer, Integer> scores = new HashMap<>();
     private int deal = 0;
     private int drawsLeft = 1;
 
@@ -142,6 +143,10 @@ public class GolfEngine {
     }
 
     private void endDeal() {
+        for (int i = 0; i < numPlayers.get(); i++) {
+            scores.put(i, score(stocks.get(i)));
+        }
+
         if (deal >= 9) endGame();
         else {
             server.updateClients();
@@ -169,6 +174,20 @@ public class GolfEngine {
             stocks.get(newPlayer)[j] = deck.drawCard();
         }
         return newPlayer;
+    }
+
+    private int score(Card[] cards){
+        int total = 0;
+        for (Card card : cards) {
+            switch (card.getRank()){
+                case ACE -> total += 1;
+                case TWO -> total -= 2;
+                case JACK, QUEEN -> total += 10;
+                case KING -> total += 0;
+                default -> total += card.getRank().toInt();
+            }
+        }
+        return total;
     }
 
     public Card[] getStock(int player) {
