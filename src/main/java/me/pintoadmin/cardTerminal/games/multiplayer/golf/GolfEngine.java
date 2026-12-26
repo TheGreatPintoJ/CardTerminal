@@ -1,10 +1,9 @@
 package me.pintoadmin.cardTerminal.games.multiplayer.golf;
 
-import me.pintoadmin.cardTerminal.*;
-import me.pintoadmin.cardTerminal.networking.*;
-
 import java.util.*;
 import java.util.function.*;
+import me.pintoadmin.cardTerminal.*;
+import me.pintoadmin.cardTerminal.networking.*;
 
 public class GolfEngine {
     private final Deck deck;
@@ -36,11 +35,11 @@ public class GolfEngine {
         ENDED
     }
 
-    public GolfEngine(){
+    public GolfEngine() {
         this(new Random().nextLong());
     }
 
-    public GolfEngine(long SEED){
+    public GolfEngine(long SEED) {
         this.deck = new Deck(SEED);
         server = new GolfServer(51337, this);
     }
@@ -80,10 +79,11 @@ public class GolfEngine {
                 sequence.pause(150);
             }
         }
-        sequence.then(() -> {
-            state = GameState.PLAYING;
-            deal++;
-        });
+        sequence.then(
+                () -> {
+                    state = GameState.PLAYING;
+                    deal++;
+                });
         sequence.start();
     }
 
@@ -95,8 +95,7 @@ public class GolfEngine {
 
         Card top = deck.getTopDiscard();
 
-        if (top.getRank() != Card.Rank.KING && top.getRank().ordinal() != toIndex)
-            return false;
+        if (top.getRank() != Card.Rank.KING && top.getRank().ordinal() != toIndex) return false;
 
         stocks.get(player)[toIndex] = top;
 
@@ -127,7 +126,7 @@ public class GolfEngine {
         return true;
     }
 
-    public boolean endTurn(int player){
+    public boolean endTurn(int player) {
         if (player != currentPlayerTurn.get()) return false;
         playerTurn++;
         drawsLeft = 1;
@@ -176,10 +175,10 @@ public class GolfEngine {
         return newPlayer;
     }
 
-    private int score(Card[] cards){
+    private int score(Card[] cards) {
         int total = 0;
         for (Card card : cards) {
-            switch (card.getRank()){
+            switch (card.getRank()) {
                 case ACE -> total += 1;
                 case TWO -> total -= 2;
                 case JACK, QUEEN -> total += 10;

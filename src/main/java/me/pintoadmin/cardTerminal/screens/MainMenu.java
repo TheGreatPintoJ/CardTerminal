@@ -9,6 +9,7 @@ import java.util.*;
 import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.games.gaps.*;
+import me.pintoadmin.cardTerminal.games.multiplayer.golf.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.trash.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.uno.*;
@@ -204,6 +205,24 @@ public class MainMenu extends CustomScreen {
                             Main.drawRectangle(cX, cY, cX + cw, cY + ch);
                         }
                     }
+                });
+
+        allGames.put(
+                new GolfOptions("Golf"),
+                (x, y, w, h) -> {
+                    int cw = 4, ch = 3; // card width/height
+                    //                    int startX = x + (w - 5 * cw) / 2;
+                    //                    int startY = y + (h - 2 * ch) / 2;
+                    //                    for (int row = 0; row < 2; row++) {
+                    //                        for (int col = 0; col < 5; col++) {
+                    //                            int cX = startX + cw * col + col;
+                    //                            int cY = startY + ch * row + row;
+                    //                            g.fillRectangle(
+                    //                                    new TerminalPosition(cX, cY), new
+                    // TerminalSize(cw, ch), ' ');
+                    //                            Main.drawRectangle(cX, cY, cX + cw, cY + ch);
+                    //                        }
+                    //                    }
                 });
 
         resize();

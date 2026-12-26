@@ -9,7 +9,7 @@ public class GolfServer extends GameServer<GolfProtocol.Message> {
     private GolfLocal local;
 
     public GolfServer(int port, GolfEngine engine) {
-        super("Golf Server", 51337, 4, GolfProtocol.Message.class);
+        super("Golf Server", port, 4, GolfProtocol.Message.class);
         this.engine = engine;
     }
 
@@ -24,9 +24,8 @@ public class GolfServer extends GameServer<GolfProtocol.Message> {
     }
 
     @Override
-    protected void handleMessage(GameServer<GolfProtocol.Message>.Client client, GolfProtocol.Message message) {
-
-    }
+    protected void handleMessage(
+            GameServer<GolfProtocol.Message>.Client client, GolfProtocol.Message message) {}
 
     public void addLocalClient(GolfLocal local) {
         this.local = local;

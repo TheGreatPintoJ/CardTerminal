@@ -1,17 +1,16 @@
 package me.pintoadmin.cardTerminal.games.multiplayer.golf;
 
+import static me.pintoadmin.cardTerminal.Main.*;
+
 import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.graphics.*;
 import com.googlecode.lanterna.input.*;
 import com.googlecode.lanterna.screen.*;
+import java.io.*;
+import java.util.*;
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.games.multiplayer.trash.*;
 import me.pintoadmin.cardTerminal.screens.*;
-
-import java.io.*;
-import java.util.*;
-
-import static me.pintoadmin.cardTerminal.Main.*;
 
 public class GolfEnd extends EndScreen {
     private final Screen screen = Main.screen;

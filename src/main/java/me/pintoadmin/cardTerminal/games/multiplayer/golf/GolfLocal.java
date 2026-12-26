@@ -3,10 +3,6 @@ package me.pintoadmin.cardTerminal.games.multiplayer.golf;
 import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.input.*;
 import com.googlecode.lanterna.screen.*;
-import me.pintoadmin.cardTerminal.*;
-import me.pintoadmin.cardTerminal.games.multiplayer.trash.*;
-import me.pintoadmin.cardTerminal.screens.*;
-
 import java.io.*;
 import java.time.*;
 import java.time.format.*;
@@ -14,6 +10,9 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import java.util.stream.*;
+import me.pintoadmin.cardTerminal.*;
+import me.pintoadmin.cardTerminal.games.multiplayer.trash.*;
+import me.pintoadmin.cardTerminal.screens.*;
 
 public class GolfLocal extends Game {
     private final long SEED;
@@ -41,12 +40,12 @@ public class GolfLocal extends Game {
     protected int turn;
 
     private EndScreen endScreen;
-    
-    public GolfLocal(){
+
+    public GolfLocal() {
         this(new Random().nextLong());
     }
 
-    public GolfLocal(long SEED){
+    public GolfLocal(long SEED) {
         this.SEED = SEED;
         this.engine = new GolfEngine(SEED);
 
@@ -57,13 +56,13 @@ public class GolfLocal extends Game {
         resize();
     }
 
-    public GolfLocal(boolean remote){
+    public GolfLocal(boolean remote) {
         SEED = 0;
         engine = null;
         players = 1;
     }
 
-    public void updateLocals(){
+    public void updateLocals() {
         stocks = engine.getStocks();
         topDiscard = engine.getTopDiscard();
         state = engine.getState();
@@ -77,7 +76,7 @@ public class GolfLocal extends Game {
         holdingEnd = false;
     }
 
-    public synchronized void drawGame() throws IOException{
+    public synchronized void drawGame() throws IOException {
         if (holdingEnd) {
             showScores();
             return;
@@ -101,8 +100,7 @@ public class GolfLocal extends Game {
                 || state == GolfEngine.GameState.NEW_DEAL) {
             Card.drawCardBack(
                     (W / 2) - (Card.width / 2) - 1, H - Card.height, TextColor.ANSI.WHITE);
-            if (topDiscard == null)
-                Card.drawCardSpace((W / 2) + (Card.width / 2), H - Card.height);
+            if (topDiscard == null) Card.drawCardSpace((W / 2) + (Card.width / 2), H - Card.height);
             else topDiscard.draw((W / 2) + (Card.width / 2), H - Card.height, true);
 
             int columns = Math.max(1, Math.min(3, (int) Math.ceil(Math.sqrt(players))));
@@ -166,7 +164,7 @@ public class GolfLocal extends Game {
         Main.refresh(Screen.RefreshType.DELTA);
     }
 
-    private void showScores(){
+    private void showScores() {
         try {
             screen.clear();
             int W = WIDTH.get(), H = HEIGHT.get();
@@ -205,9 +203,9 @@ public class GolfLocal extends Game {
         }
     }
 
-    public void holdScores(){}
+    public void holdScores() {}
 
-    public void endGame(){}
+    public void endGame() {}
 
     @Override
     public Game newGame() {
@@ -223,8 +221,8 @@ public class GolfLocal extends Game {
     public void resize() {
         try {
             drawGame();
-        } catch (IOException e){
-            System.out.println("Ignored exception: "+e.getMessage());
+        } catch (IOException e) {
+            System.out.println("Ignored exception: " + e.getMessage());
         }
     }
 
@@ -233,7 +231,7 @@ public class GolfLocal extends Game {
         return 0;
     }
 
-    public boolean isRemoteGame(){
+    public boolean isRemoteGame() {
         return false;
     }
 
@@ -260,7 +258,8 @@ public class GolfLocal extends Game {
         public final String seed = String.valueOf(GolfLocal.this.SEED);
         public final int player = GolfLocal.this.localPlayer;
         public final int winner =
-                Collections.min(GolfLocal.this.scores.entrySet(), Map.Entry.comparingByValue()).getKey();
+                Collections.min(GolfLocal.this.scores.entrySet(), Map.Entry.comparingByValue())
+                        .getKey();
         public final Map<Integer, Integer> scores = new HashMap<>(GolfLocal.this.scores);
         public final long elapsed = GolfLocal.this.time.get();
         public final String time =
