@@ -212,6 +212,10 @@ public class GolfEngine {
         return state;
     }
 
+    public int getDeal() {
+        return deal;
+    }
+
     public int getCurrentPlayerTurn() {
         return currentPlayerTurn.get();
     }

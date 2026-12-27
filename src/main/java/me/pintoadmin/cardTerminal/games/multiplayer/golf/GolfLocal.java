@@ -37,6 +37,7 @@ public class GolfLocal extends Game {
     protected GolfEngine.GameState state = GolfEngine.GameState.PREGAME;
     protected int players;
     protected int turn;
+    protected int deal;
 
     private EndScreen endScreen;
 
@@ -68,6 +69,7 @@ public class GolfLocal extends Game {
         players = engine.getPlayers();
         turn = engine.getCurrentPlayerTurn();
         scores = engine.getScores();
+        deal = engine.getDeal();
 
         handleUpdate();
     }
@@ -98,6 +100,9 @@ public class GolfLocal extends Game {
             if (!isRemoteGame()) drawText(W / 2, H / 2 + 5, "Press enter to start game");
         } else if (state == GolfEngine.GameState.PLAYING
                 || state == GolfEngine.GameState.NEW_DEAL) {
+            g.setForegroundColor(TextColor.ANSI.WHITE);
+            drawTextLeft(2, 1, "Hole " + (deal + 1));
+
             Card.drawCardBack(
                     (W / 2) - (Card.width / 2) - 1, H - Card.height, TextColor.ANSI.WHITE);
             if (topDiscard == null) Card.drawCardSpace((W / 2) + (Card.width / 2), H - Card.height);
@@ -111,7 +116,7 @@ public class GolfLocal extends Game {
                 int x = (column * W / columns + (column + 1) * W / columns) / 2;
                 int y = (row * H / rows + (row + 1) * H / rows) / 2;
 
-                int sX = x - (Card.width * 25 / 6);
+                int sX = x - (Card.width * 9 / 6);
                 int sY = y - Card.height;
                 for (Card card : stocks.get(i)) {
                     int idx = indexOf(stocks.get(i), card);
