@@ -11,7 +11,7 @@ public class TrashServer extends GameServer<TrashProtocol.Message> {
     private TrashLocal local;
 
     public TrashServer(int port, TrashEngine engine) {
-        super("Trash", port, 4, TrashProtocol.Message.class);
+        super("Trash Server", port, 4, TrashProtocol.Message.class);
         this.engine = engine;
         start();
     }
