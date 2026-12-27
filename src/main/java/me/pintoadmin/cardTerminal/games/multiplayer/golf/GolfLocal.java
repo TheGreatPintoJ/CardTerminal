@@ -67,6 +67,7 @@ public class GolfLocal extends Game {
         state = engine.getState();
         players = engine.getPlayers();
         turn = engine.getCurrentPlayerTurn();
+        scores = engine.getScores();
 
         handleUpdate();
     }

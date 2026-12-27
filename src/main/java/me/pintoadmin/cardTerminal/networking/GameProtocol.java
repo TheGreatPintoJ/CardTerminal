@@ -70,7 +70,12 @@ public class GameProtocol {
             if (rank == null || suit == null) {
                 throw new IllegalArgumentException("Card data must include rank and suit");
             }
-            Card c = new Card(Card.Rank.valueOf(rank), Card.Suit.valueOf(suit));
+            Card c;
+            if (faceup) {
+                c = new Card(Card.Rank.valueOf(rank), Card.Suit.valueOf(suit));
+            } else {
+                c = new Card(null, null);
+            }
             c.setFlipped(faceup);
             return c;
         }

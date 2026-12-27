@@ -94,7 +94,9 @@ public class GolfEngine {
         if (toIndex >= 6) return false;
 
         Card top = deck.getTopDiscard();
+        deck.removeTopDiscard();
 
+        deck.discardCard(stocks.get(player)[toIndex]);
         stocks.get(player)[toIndex] = top;
 
         int turn = currentPlayerTurn.get();
@@ -185,12 +187,18 @@ public class GolfEngine {
         int total = 0;
         for (Card card : cards) {
             if (card == null) continue;
-            switch (card.getRank()) {
-                case ACE -> total += 1;
-                case TWO -> total -= 2;
-                case JACK, QUEEN -> total += 10;
-                case KING -> total += 0;
-                default -> total += card.getRank().toInt();
+            int i = Arrays.stream(cards).toList().indexOf(card);
+            if ((i > 2 && cards[i - 3].getRank() == card.getRank())
+                    || (i < 3 && cards[i + 3].getRank() == card.getRank())) {
+                total += 0;
+            } else {
+                switch (card.getRank()) {
+                    case ACE -> total += 1;
+                    case TWO -> total -= 2;
+                    case JACK, QUEEN -> total += 10;
+                    case KING -> total += 0;
+                    default -> total += card.getRank().toInt();
+                }
             }
         }
         return total;
