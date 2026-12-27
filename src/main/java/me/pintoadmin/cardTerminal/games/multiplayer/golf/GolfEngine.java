@@ -114,6 +114,7 @@ public class GolfEngine {
             deck.shuffleAll();
             draw = deck.drawCard();
         }
+        draw.setFlipped(true);
 
         deck.discardCard(draw);
 
@@ -130,6 +131,9 @@ public class GolfEngine {
         if (player != currentPlayerTurn.get()) return false;
         playerTurn++;
         drawsLeft = 1;
+
+        server.updateClients();
+        server.resizeClients();
         return true;
     }
 

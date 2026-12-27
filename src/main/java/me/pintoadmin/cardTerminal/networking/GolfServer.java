@@ -13,6 +13,7 @@ public class GolfServer extends GameServer<GolfProtocol.Message> {
     public GolfServer(int port, GolfEngine engine) {
         super("Golf Server", port, 4, GolfProtocol.Message.class);
         this.engine = engine;
+        start();
     }
 
     @Override
@@ -42,13 +43,10 @@ public class GolfServer extends GameServer<GolfProtocol.Message> {
                             ? new GameProtocol.CardData(engine.getTopDiscard())
                             : null;
             message.turn = engine.getCurrentPlayerTurn();
+            message.deal = engine.getDeal();
         }
         return message;
     }
-
-    @Override
-    protected void handleMessage(
-            GameServer<GolfProtocol.Message>.Client client, GolfProtocol.Message message) {}
 
     public void addLocalClient(GolfLocal local) {
         this.local = local;
@@ -72,5 +70,54 @@ public class GolfServer extends GameServer<GolfProtocol.Message> {
     public void endGameClients() {
         if (local != null) local.endGame();
         broadcastEvent("endGame");
+    }
+
+    @Override
+    protected void onClientConnected(int player) {
+        engine.addPlayer();
+        updateClients();
+        resizeClients();
+    }
+
+    @Override
+    protected void handleMessage(
+            GameServer<GolfProtocol.Message>.Client client, GolfProtocol.Message message) {
+        if (message.type.equals("moveCard")) {
+            moveCard(client, message);
+        } else if (message.type.equals("drawCard")) {
+            drawCard(client);
+        } else if (message.type.equals("endTurn")) {
+            endTurn(client);
+        } else {
+            sendError(client, "Unknown message type: " + message.type);
+        }
+    }
+
+    private void moveCard(Client client, GolfProtocol.Message message) {
+        int player = client.playerId();
+        Card[] stock = engine.getStocks().get(player);
+        if (message.cardIndex == null
+                || message.cardIndex < 0
+                || message.cardIndex >= stock.length) {
+            sendError(client, "Card index is out of range");
+            return;
+        }
+        if (!engine.moveCard(player, message.cardIndex)) {
+            sendError(client, "Card play was not accepted");
+        }
+    }
+
+    private void drawCard(Client client) {
+        int player = client.playerId();
+        if (!engine.drawCard(player)) {
+            sendError(client, "Draw was not accepted");
+        }
+    }
+
+    private void endTurn(Client client) {
+        int player = client.playerId();
+        if (!engine.endTurn(player)) {
+            sendError(client, "End turn not accepted");
+        }
     }
 }

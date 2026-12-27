@@ -319,8 +319,12 @@ public class GolfLocal extends Game {
         public final String seed = String.valueOf(GolfLocal.this.SEED);
         public final int player = GolfLocal.this.localPlayer;
         public final int winner =
-                Collections.min(GolfLocal.this.scores.entrySet(), Map.Entry.comparingByValue())
-                        .getKey();
+                !GolfLocal.this.scores.isEmpty()
+                        ? Collections.min(
+                                        GolfLocal.this.scores.entrySet(),
+                                        Map.Entry.comparingByValue())
+                                .getKey()
+                        : -1;
         public final Map<Integer, Integer> scores = new HashMap<>(GolfLocal.this.scores);
         public final long elapsed = GolfLocal.this.time.get();
         public final String time =

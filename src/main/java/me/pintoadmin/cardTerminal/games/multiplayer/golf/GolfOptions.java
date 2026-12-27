@@ -144,7 +144,7 @@ public class GolfOptions extends GameOptions {
     }
 
     private void join() {
-        //        Main.getInstance().setCurrentScreen(new GolfRemote(host, joinPort));
+        Main.getInstance().setCurrentScreen(new GolfRemote(host, joinPort));
     }
 
     @Override
