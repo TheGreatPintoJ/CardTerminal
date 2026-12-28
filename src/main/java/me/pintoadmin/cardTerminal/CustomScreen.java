@@ -28,6 +28,27 @@ public abstract class CustomScreen {
 
     public abstract Action handleInput(KeyStroke keyStroke);
 
+    private int cursorX;
+    private int cursorY;
+    private int cursorPadding;
+
+    protected void setCursor(int x, int y, int padding) {
+        cursorX = x;
+        cursorY = y;
+        cursorPadding = padding;
+    }
+
+    protected void moveCursor(int x, int y) {
+        cursorX += x;
+        cursorY += y;
+    }
+
+    protected void cursorText(String text) {
+        cursorX += cursorPadding;
+        drawText(cursorX, cursorY, text);
+        cursorY += cursorPadding;
+    }
+
     public static void refresh(Screen.RefreshType type) throws IOException {
         Screen screen = Main.screen;
         switch (getOS()) {

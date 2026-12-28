@@ -12,7 +12,7 @@ import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
 public abstract class GameOptions extends CustomScreen {
     private final String name;
 
-    private final int W = this.WIDTH.get(), H = this.HEIGHT.get();
+    protected final int W = this.WIDTH.get(), H = this.HEIGHT.get();
 
     public GameOptions(String name) {
         this.name = name;
@@ -206,15 +206,13 @@ public abstract class GameOptions extends CustomScreen {
             private static final TextGraphics g = Main.g;
             private static final int W = g.getSize().getColumns();
 
-            public void draw(/*Consumer<Integer> increment,*/ int index, int startY) {
+            public void draw(int index, int startY) {
                 if (selected.getAsBoolean()) g.enableModifiers(SGR.REVERSE);
                 drawText(
                         W / columns.size() / 2 + (index * (W / columns.size())),
                         startY + yOffset,
                         " " + name + " ");
                 g.disableModifiers(SGR.REVERSE);
-
-                //                increment.accept(1);
             }
         }
 

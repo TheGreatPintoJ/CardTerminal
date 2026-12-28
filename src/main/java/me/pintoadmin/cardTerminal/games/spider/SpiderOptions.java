@@ -37,7 +37,8 @@ public class SpiderOptions extends GameOptions {
     private enum Option {
         SEED,
         TYPE,
-        PLAY
+        PLAY,
+        RULES
     }
 
     public SpiderOptions(String name) {
@@ -63,6 +64,13 @@ public class SpiderOptions extends GameOptions {
                         String.valueOf(suggestedSeed)));
         col.add(new Column.EnumOption(() -> selectedOption == Option.TYPE, "TYPE", type));
         col.add(new Column.ButtonOption(0, () -> selectedOption == Option.PLAY, "Play"));
+
+        col.add(
+                new Column.ButtonOption(
+                        H - col.getOptionY() - 7,
+                        () -> selectedOption == Option.RULES,
+                        "How to play"));
+
         col.draw();
 
         col2.add(new Column.StringMapInfo("Keybinds", keybinds));
@@ -173,19 +181,7 @@ public class SpiderOptions extends GameOptions {
                 }
                 build();
             } else if (keyStroke.getKeyType() == KeyType.Enter) {
-                /*if (selectedOption == SpiderOptions.Option.AUTOPLAY) {
-                    autoPlay = !autoPlay;
-                    build();
-                } else */
                 if (selectedOption == SpiderOptions.Option.PLAY) {
-                    /*if (autoPlay)
-                        AutoPlay.main(
-                                new String[] {
-                                        String.valueOf(SEED != 0 ? SEED : suggestedSeed),
-                                        String.valueOf(60),
-                                        type.name()
-                                });
-                    else*/
                     Main.getInstance()
                             .setCurrentScreen(
                                     !(SEED.isEmpty() || SEED.equals("-"))
@@ -196,6 +192,8 @@ public class SpiderOptions extends GameOptions {
                                                                     Math.min(18, SEED.length()))),
                                                     type)
                                             : new Spider(suggestedSeed, type));
+                } else if (selectedOption == Option.RULES) {
+                    Main.getInstance().setCurrentScreen(new SpiderHelp());
                 }
             } else if (keyStroke.getKeyType() == KeyType.Character) {
                 Character c = keyStroke.getCharacter();
