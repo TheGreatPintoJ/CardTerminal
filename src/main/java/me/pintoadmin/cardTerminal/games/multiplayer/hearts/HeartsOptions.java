@@ -10,6 +10,7 @@ import java.util.*;
 import java.util.List;
 import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
+import me.pintoadmin.cardTerminal.games.solitaire.*;
 import me.pintoadmin.cardTerminal.screens.*;
 
 public class HeartsOptions extends GameOptions {
@@ -46,7 +47,8 @@ public class HeartsOptions extends GameOptions {
         PLAY_HOST,
         HOST,
         JOIN_PORT,
-        PLAY_JOIN
+        PLAY_JOIN,
+        RULES
     }
 
     public HeartsOptions(String name) {
@@ -91,6 +93,11 @@ public class HeartsOptions extends GameOptions {
         col.endContainer();
         col.add(new Column.ButtonOption(-1, () -> selectedOption == Option.PLAY_JOIN, "Join"));
 
+        col.add(
+                new Column.ButtonOption(
+                        H - col.getTotalSize() - 1,
+                        () -> selectedOption == Option.RULES,
+                        "How to play"));
         col.draw();
 
         col2.add(new Column.StringMapInfo("Keybinds", keybinds));
@@ -214,6 +221,8 @@ public class HeartsOptions extends GameOptions {
                     host();
                 } else if (selectedOption == Option.PLAY_JOIN) {
                     join();
+                } else if (selectedOption == Option.RULES) {
+                    Main.getInstance().setCurrentScreen(new HeartsHelp());
                 }
             } else if (keyStroke.getKeyType() == KeyType.Character) {
                 Character c = keyStroke.getCharacter();
