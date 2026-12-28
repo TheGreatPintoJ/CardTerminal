@@ -104,6 +104,16 @@ MSI for windows, DMG for mac, DEB for linux, and JAR if you have JRE installed.
 - Enter: Start Game (Host only)
 - Escape (x3): back to main menu
 
+## Golf
+![golf.png](img/golf.png)
+
+### Keybinds
+- Arrows: move cursor (yellow)
+- Space: Move card
+- Backtick (`): Draw card
+- Enter: Start Game (Host only)
+- Escape (x3): back to main menu
+
 ## Bugs
 Create an issue on this project's repository
 
