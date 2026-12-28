@@ -194,8 +194,8 @@ public class MainMenu extends CustomScreen {
                 new TrashOptions("Trash"),
                 (x, y, w, h) -> {
                     int cw = 4, ch = 3; // card width/height
-                    int startX = x + (w - 5 * cw) / 2;
-                    int startY = y + (h - 2 * ch) / 2;
+                    int startX = x - 1 + 1 + (w - 5 * cw) / 2;
+                    int startY = y - 1 + 1 + (h - 2 * ch) / 2;
                     for (int row = 0; row < 2; row++) {
                         for (int col = 0; col < 5; col++) {
                             int cX = startX + cw * col + col;
@@ -211,18 +211,17 @@ public class MainMenu extends CustomScreen {
                 new GolfOptions("Golf"),
                 (x, y, w, h) -> {
                     int cw = 4, ch = 3; // card width/height
-                    //                    int startX = x + (w - 5 * cw) / 2;
-                    //                    int startY = y + (h - 2 * ch) / 2;
-                    //                    for (int row = 0; row < 2; row++) {
-                    //                        for (int col = 0; col < 5; col++) {
-                    //                            int cX = startX + cw * col + col;
-                    //                            int cY = startY + ch * row + row;
-                    //                            g.fillRectangle(
-                    //                                    new TerminalPosition(cX, cY), new
-                    // TerminalSize(cw, ch), ' ');
-                    //                            Main.drawRectangle(cX, cY, cX + cw, cY + ch);
-                    //                        }
-                    //                    }
+                    int startX = x - 1 + 1 + (w - 3 * cw) / 2;
+                    int startY = y - 1 + 1 + (h - 2 * ch) / 2;
+                    for (int row = 0; row < 2; row++) {
+                        for (int col = 0; col < 3; col++) {
+                            int cX = startX + cw * col + col;
+                            int cY = startY + ch * row + row;
+                            g.fillRectangle(
+                                    new TerminalPosition(cX, cY), new TerminalSize(cw, ch), ' ');
+                            drawRectangle(cX, cY, cX + cw, cY + ch);
+                        }
+                    }
                 });
 
         resize();
