@@ -58,6 +58,9 @@ public class GolfEngine {
             Arrays.fill(arr, null);
         }
 
+        drawsLeft = 1;
+        if (numPlayers.get() == 1) drawsLeft = Integer.MAX_VALUE;
+
         server.updateClients();
         server.resizeClients();
 
@@ -147,7 +150,8 @@ public class GolfEngine {
 
     private void endDeal() {
         for (int i = 0; i < numPlayers.get(); i++) {
-            scores.put(i, score(stocks.get(i)));
+            int preScore = scores.getOrDefault(i, 0);
+            scores.put(i, preScore + score(stocks.get(i)));
         }
 
         if (deal >= 9) endGame();

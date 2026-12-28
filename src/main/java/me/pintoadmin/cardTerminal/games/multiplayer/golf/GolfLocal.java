@@ -271,7 +271,7 @@ public class GolfLocal extends Game {
                 if (selectedCard > 0) selectedCard--;
                 break;
             case ArrowRight:
-                if (selectedCard < 6) selectedCard++;
+                if (selectedCard < 5) selectedCard++;
                 break;
             case ArrowUp:
                 if (selectedCard > 2) selectedCard -= 3;
