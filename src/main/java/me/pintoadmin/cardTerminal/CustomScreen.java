@@ -44,7 +44,7 @@ public abstract class CustomScreen {
     }
 
     protected void cursorText(String text) {
-        cursorX += cursorPadding;
+        cursorY += cursorPadding;
         drawText(cursorX, cursorY, text);
         cursorY += cursorPadding;
     }

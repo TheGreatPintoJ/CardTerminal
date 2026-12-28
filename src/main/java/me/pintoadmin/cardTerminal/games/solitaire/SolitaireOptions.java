@@ -10,6 +10,7 @@ import java.util.*;
 import java.util.function.Supplier;
 import me.pintoadmin.cardTerminal.*;
 import me.pintoadmin.cardTerminal.games.solitaire.dev.*;
+import me.pintoadmin.cardTerminal.games.spider.*;
 import me.pintoadmin.cardTerminal.screens.GameOptions;
 
 public class SolitaireOptions extends GameOptions {
@@ -45,7 +46,8 @@ public class SolitaireOptions extends GameOptions {
         SEED,
         TYPE,
         AUTOPLAY,
-        PLAY
+        PLAY,
+        RULES
     }
 
     public SolitaireOptions(String name) {
@@ -77,6 +79,11 @@ public class SolitaireOptions extends GameOptions {
                 new Column.BoolOption(
                         () -> selectedOption == Option.AUTOPLAY, "AutoPlay", autoPlay));
         col.add(new Column.ButtonOption(0, () -> selectedOption == Option.PLAY, "Play"));
+        col.add(
+                new Column.ButtonOption(
+                        H - col.getTotalSize() - 1,
+                        () -> selectedOption == Option.RULES,
+                        "How to play"));
         col.draw();
 
         col2.add(new Column.StringMapInfo("Keybinds", keybinds));
@@ -208,6 +215,8 @@ public class SolitaireOptions extends GameOptions {
                                                                                 18,
                                                                                 SEED.length()))))
                                                 : new Solitaire(type, suggestedSeed));
+                } else if (selectedOption == Option.RULES) {
+                    Main.getInstance().setCurrentScreen(new SolitaireHelp());
                 }
             } else if (keyStroke.getKeyType() == KeyType.Character) {
                 Character c = keyStroke.getCharacter();

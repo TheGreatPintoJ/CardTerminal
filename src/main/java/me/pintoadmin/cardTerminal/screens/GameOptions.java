@@ -2,12 +2,11 @@ package me.pintoadmin.cardTerminal.screens;
 
 import com.googlecode.lanterna.*;
 import com.googlecode.lanterna.graphics.*;
-import java.awt.*;
 import java.util.*;
 import java.util.List;
+import java.util.concurrent.atomic.*;
 import java.util.function.*;
 import me.pintoadmin.cardTerminal.*;
-import me.pintoadmin.cardTerminal.games.multiplayer.hearts.*;
 
 public abstract class GameOptions extends CustomScreen {
     private final String name;
@@ -257,6 +256,10 @@ public abstract class GameOptions extends CustomScreen {
             public void run(Consumer<Integer> increment) {
                 increment.accept(amount);
             }
+
+            public int get() {
+                return amount;
+            }
         }
 
         public void startContainer(String title) {
@@ -273,6 +276,41 @@ public abstract class GameOptions extends CustomScreen {
 
         public int getOptionY() {
             return optionY;
+        }
+
+        public int getTotalSize() {
+            AtomicInteger res = new AtomicInteger();
+            Consumer<Integer> increment = res::addAndGet;
+            boolean containerActive = false;
+            for (Record entry : entries) {
+                if (entry instanceof StringOption) {
+                    res.addAndGet(3);
+                } else if (entry instanceof IntegerOption) {
+                    res.addAndGet(3);
+                } else if (entry instanceof EnumOption) {
+                    res.addAndGet(3);
+                } else if (entry instanceof BoolOption) {
+                    res.addAndGet(3);
+                } else if (entry instanceof ButtonOption) {
+                    res.addAndGet(1);
+                } else if (entry instanceof Increment i) {
+                    res.addAndGet(i.get());
+                } else if (entry instanceof StartContainer) {
+                    if (!containerActive) {
+                        containerActive = true;
+                        increment.accept(1);
+                    }
+                } else if (entry instanceof EndContainer) {
+                    if (containerActive) {
+                        containerActive = false;
+                        res.addAndGet(1);
+                    }
+                } else if (entry instanceof StringMapInfo o) {
+                    res.addAndGet(o.stringMap.size());
+                }
+            }
+
+            return res.get();
         }
     }
 }

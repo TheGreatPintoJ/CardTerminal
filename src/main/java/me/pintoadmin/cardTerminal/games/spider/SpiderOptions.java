@@ -64,13 +64,11 @@ public class SpiderOptions extends GameOptions {
                         String.valueOf(suggestedSeed)));
         col.add(new Column.EnumOption(() -> selectedOption == Option.TYPE, "TYPE", type));
         col.add(new Column.ButtonOption(0, () -> selectedOption == Option.PLAY, "Play"));
-
         col.add(
                 new Column.ButtonOption(
-                        H - col.getOptionY() - 7,
+                        H - col.getTotalSize() - 1,
                         () -> selectedOption == Option.RULES,
                         "How to play"));
-
         col.draw();
 
         col2.add(new Column.StringMapInfo("Keybinds", keybinds));
